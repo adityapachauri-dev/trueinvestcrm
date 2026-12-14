@@ -6,13 +6,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="theme-color" content="#ffffff">
-    <title>True Invest CRM — Aditya</title>
+    <title>TRUE INVEST — Aditya</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase Compat SDKs for Login & Live Mobile/Web Sync -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -23,7 +28,7 @@
         }
     </script>
     <style>
-        * { -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f8fafc;
@@ -35,6 +40,8 @@
         header { padding-top: env(safe-area-inset-top); }
         @media (max-width: 768px) {
             input[type="text"],
+            input[type="email"],
+            input[type="password"],
             input[type="tel"],
             input[type="url"],
             input[type="date"],
@@ -56,263 +63,299 @@
 </head>
 <body class="flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-2">
-                <!-- Brand & Solo Profile -->
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <i data-lucide="building-2" class="w-5 h-5 text-emerald-400"></i>
-                    </div>
-                    <div class="truncate">
-                        <h1 id="brand-title" onclick="openSettingsModal()" title="Click to edit workspace name" class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate cursor-pointer hover:text-emerald-700 transition">True Invest CRM</h1>
-                        <p class="text-[11px] sm:text-xs text-slate-500">Solo Workspace • <span id="brand-owner" onclick="openSettingsModal()" class="font-semibold text-slate-700 cursor-pointer hover:underline">Aditya</span></p>
-                    </div>
-                </div>
-
-                <!-- Segmented Navigation -->
-                <nav class="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 shrink-0">
-                    <button id="tab-leads" onclick="switchTab('leads')" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-xs">
-                        <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
-                        <span>All Leads</span>
-                        <span id="nav-lead-count" class="text-[11px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-bold">0</span>
-                    </button>
-                    <button id="tab-kits" onclick="switchTab('kits')" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
-                        <i data-lucide="folder-kanban" class="w-4 h-4"></i>
-                        <span>Project Kit</span>
-                        <span id="nav-kit-count" class="text-[11px] bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded-full font-bold">0</span>
-                    </button>
-                </nav>
-
-                <!-- Edit Types & Statuses Button -->
-                <div class="flex items-center shrink-0">
-                    <button onclick="openSettingsModal()" title="Manage Property Types & Statuses" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
-                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
-                        <span class="hidden sm:inline">Edit Types</span>
-                    </button>
-                </div>
+    <!-- ========================================== -->
+    <!-- LOGIN SCREEN (FIREBASE AUTH)               -->
+    <!-- ========================================== -->
+    <div id="login-view" class="min-h-dvh flex items-center justify-center p-4 bg-slate-950">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-7 shadow-2xl border border-slate-200 text-center space-y-5 fade-in">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center mx-auto shadow-md border border-amber-400/40">
+                TI
             </div>
+            <div>
+                <h1 class="text-xl font-black tracking-tight text-slate-900">TRUE INVEST</h1>
+                <p class="text-xs font-semibold text-slate-500 mt-1">Aditya • Cloud Synced Workspace</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Work Email</label>
+                    <input type="email" id="login-email" required placeholder="Enter email" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
+                </div>
+                <button type="submit" id="login-btn" class="w-full py-3 mt-1 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition">
+                    Sign In
+                </button>
+            </form>
         </div>
-    </header>
+    </div>
 
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+    <!-- ========================================== -->
+    <!-- MAIN APP SHELL (SHOWN AFTER LOGIN)         -->
+    <!-- ========================================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col">
 
-        <!-- ========================================== -->
-        <!-- VIEW 1: ALL LEADS DASHBOARD                -->
-        <!-- ========================================== -->
-        <section id="view-leads" class="space-y-4 sm:space-y-5 fade-in">
-            
-            <!-- Clickable Top KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                <button type="button" onclick="filterByKPI('ALL')" id="kpi-ALL" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-xs transition hover:shadow-md active:scale-[0.99]">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Pipeline</span>
-                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
-                            <i data-lucide="briefcase" class="w-4 h-4"></i>
-                        </span>
-                    </div>
-                    <div class="mt-2 flex items-baseline gap-1.5">
-                        <span id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                        <span class="text-[11px] sm:text-xs text-slate-500 font-medium">buyers</span>
-                    </div>
-                </button>
-
-                <button type="button" onclick="filterByKPI('ACTIVE')" id="kpi-ACTIVE" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-blue-400 hover:shadow-md active:scale-[0.99]">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-blue-600 uppercase tracking-wider">New & Follow-up</span>
-                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-                            <i data-lucide="phone-call" class="w-4 h-4"></i>
-                        </span>
-                    </div>
-                    <div class="mt-2 flex items-baseline gap-1.5">
-                        <span id="stat-active" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                        <span id="stat-due-badge" class="text-[11px] sm:text-xs text-blue-600 font-semibold">to connect</span>
-                    </div>
-                </button>
-
-                <button type="button" onclick="filterByKPI('Site Visit')" id="kpi-Site Visit" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-amber-400 hover:shadow-md active:scale-[0.99]">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-amber-600 uppercase tracking-wider">Site Visits</span>
-                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
-                            <i data-lucide="map-pin" class="w-4 h-4"></i>
-                        </span>
-                    </div>
-                    <div class="mt-2 flex items-baseline gap-1.5">
-                        <span id="stat-visits" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                        <span class="text-[11px] sm:text-xs text-amber-700 font-medium">visits</span>
-                    </div>
-                </button>
-
-                <button type="button" onclick="filterByKPI('Closed')" id="kpi-Closed" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-emerald-400 hover:shadow-md active:scale-[0.99]">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Closed Deals</span>
-                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        </span>
-                    </div>
-                    <div class="mt-2 flex items-baseline gap-1.5">
-                        <span id="stat-closed" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                        <span class="text-[11px] sm:text-xs text-emerald-600 font-semibold">won</span>
-                    </div>
-                </button>
-            </div>
-
-            <!-- Action Toolbar & Filters -->
-            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <!-- Search & Dynamic Filters -->
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-                        <div class="relative flex-1 max-w-md">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="lead-search" oninput="renderLeads()" placeholder="Search name, phone, property, remark..." class="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
-                            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
-                                <i data-lucide="x" class="w-4 h-4"></i>
-                            </button>
+        <!-- Top Navigation Bar -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 gap-2">
+                    <!-- Company Brand & Solo Profile -->
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-amber-400 font-black text-sm tracking-wider flex items-center justify-center shadow-sm shrink-0 border border-amber-400/30">
+                            TI
                         </div>
-
-                        <div class="grid grid-cols-2 sm:flex items-center gap-2">
-                            <select id="filter-status" onchange="syncKpiFromDropdown(); renderLeads()" class="px-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
-
+                        <div class="truncate">
                             <div class="flex items-center gap-1.5">
-                                <select id="filter-property" onchange="renderLeads()" class="w-full px-3 py-2 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
-                                <button type="button" onclick="openSettingsModal('properties')" title="Add, Edit or Delete Property Types" class="p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition shrink-0">
-                                    <i data-lucide="settings-2" class="w-4 h-4"></i>
+                                <h1 id="brand-title" onclick="openSettingsModal()" title="Click to edit company name" class="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate cursor-pointer hover:text-emerald-700 transition">TRUE INVEST</h1>
+                                <span id="sync-dot" title="Cloud Synced" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Aditya • Live Sync</p>
+                        </div>
+                    </div>
+
+                    <!-- Segmented Navigation -->
+                    <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70 shrink-0">
+                        <button id="tab-leads" onclick="switchTab('leads')" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs">
+                            <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+                            <span>All Leads</span>
+                            <span id="nav-lead-count" class="text-[11px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+                        </button>
+                        <button id="tab-kits" onclick="switchTab('kits')" class="flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                            <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+                            <span>Project Kit</span>
+                            <span id="nav-kit-count" class="text-[11px] bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold">0</span>
+                        </button>
+                    </nav>
+
+                    <!-- Right Controls: Edit Types & Logout -->
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openSettingsModal()" title="Edit Property Types & Statuses" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600"></i>
+                            <span class="hidden sm:inline">Edit Types</span>
+                        </button>
+                        <button onclick="handleLogout()" title="Sign Out" class="p-2 text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 rounded-xl transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+            <!-- ========================================== -->
+            <!-- VIEW 1: ALL LEADS DASHBOARD                -->
+            <!-- ========================================== -->
+            <section id="view-leads" class="space-y-4 sm:space-y-5 fade-in">
+                
+                <!-- Clickable Top KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                    <button type="button" onclick="filterByKPI('ALL')" id="kpi-ALL" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-xs transition hover:shadow-md active:scale-[0.99]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Pipeline</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+                                <i data-lucide="briefcase" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                            <span class="text-[11px] sm:text-xs text-slate-500 font-medium">buyers</span>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="filterByKPI('ACTIVE')" id="kpi-ACTIVE" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-blue-400 hover:shadow-md active:scale-[0.99]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-blue-600 uppercase tracking-wider">New & Follow-up</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                                <i data-lucide="phone-call" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="stat-active" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                            <span id="stat-due-badge" class="text-[11px] sm:text-xs text-blue-600 font-semibold">to connect</span>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="filterByKPI('Site Visit')" id="kpi-Site Visit" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-amber-400 hover:shadow-md active:scale-[0.99]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-amber-600 uppercase tracking-wider">Site Visits</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="stat-visits" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                            <span class="text-[11px] sm:text-xs text-amber-700 font-medium">visits</span>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="filterByKPI('Closed')" id="kpi-Closed" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-emerald-400 hover:shadow-md active:scale-[0.99]">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Closed Deals</span>
+                            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span id="stat-closed" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                            <span class="text-[11px] sm:text-xs text-emerald-600 font-semibold">won</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Aligned Action Toolbar & Filters -->
+                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <!-- Search & Dynamic Filters -->
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
+                            <div class="relative flex-1 lg:max-w-sm">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="lead-search" oninput="renderLeads()" placeholder="Search name, phone, property, remark..." class="w-full h-10 pl-9 pr-8 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
+                                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
                                 </button>
                             </div>
+
+                            <div class="grid grid-cols-2 sm:flex items-center gap-2">
+                                <select id="filter-status" onchange="syncKpiFromDropdown(); renderLeads()" class="h-10 px-3 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
+
+                                <div class="flex items-center gap-1.5">
+                                    <select id="filter-property" onchange="renderLeads()" class="w-full h-10 px-3 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
+                                    <button type="button" onclick="openSettingsModal('properties')" title="Add, Edit or Delete Property Types" class="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition shrink-0">
+                                        <i data-lucide="settings-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Primary Action Buttons -->
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+                            <label class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+                                <span>Import Excel</span>
+                                <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden">
+                            </label>
+
+                            <button onclick="exportLeadsToExcel('xlsx')" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                                <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+                                <span>Export Excel</span>
+                            </button>
+
+                            <button onclick="openDeleteAllModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200 rounded-xl hover:bg-rose-100 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Delete All</span>
+                            </button>
+
+                            <button onclick="openLeadModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs transition">
+                                <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
+                                <span>Add Lead</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Primary Action Buttons -->
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                        <label class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
-                            <span>Import Excel</span>
-                            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden">
-                        </label>
+                    <!-- Bulk Selection Bar -->
+                    <div id="bulk-bar" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 px-3 py-2 rounded-xl">
+                        <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                            <span id="bulk-count" class="px-2 py-0.5 rounded-md bg-slate-900 text-white">0</span>
+                            <span>leads selected</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="bulk-property-select" onchange="bulkChangeProperty(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
+                            <select id="bulk-status-select" onchange="bulkChangeStatus(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
+                            <button onclick="bulkDeleteSelected()" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-                        <button onclick="exportLeadsToExcel('xlsx')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition">
-                            <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
-                            <span>Export Excel</span>
-                        </button>
+                <!-- Leads List / Table Container -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <!-- Desktop Table -->
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3.5 pl-4 pr-2 w-10">
+                                        <input type="checkbox" id="select-all-cb" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                                    </th>
+                                    <th class="py-3.5 px-3">Client Details</th>
+                                    <th class="py-3.5 px-4">Property Type & Budget</th>
+                                    <th class="py-3.5 px-4">Status</th>
+                                    <th class="py-3.5 px-4">Follow-up & Remarks</th>
+                                    <th class="py-3.5 px-5 text-right">Quick Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leads-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
 
-                        <button onclick="openDeleteAllModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200 rounded-xl hover:bg-rose-100 transition">
+                    <!-- Mobile Cards View -->
+                    <div id="leads-mobile-list" class="md:hidden divide-y divide-slate-100"></div>
+
+                    <!-- Clean Empty State (Zero Sample Data) -->
+                    <div id="leads-empty-state" class="hidden py-16 px-4 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">No leads found</h3>
+                        <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.</p>
+                        <div class="mt-5 flex items-center justify-center">
+                            <button onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs">
+                                <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i> Add First Lead
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Helper Hint -->
+                <div class="flex items-center justify-between gap-3 text-xs text-slate-500 px-1">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                        <span>Live cloud sync active • Tap any <b>Follow-up</b> or <b>Remark</b> to update.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- VIEW 2: PROJECT KIT (BROCHURES & PINS)     -->
+            <!-- ========================================== -->
+            <section id="view-kits" class="hidden space-y-5 fade-in">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Project Kit — Brochures & Location Pins</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Cloud-synced inventory kits with PDF brochures, location pins, and AI WhatsApp sharing.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="clearAllKits()" id="clear-kits-btn" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            <span>Delete All</span>
+                            <span>Clear Kits</span>
                         </button>
-
-                        <button onclick="openLeadModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs transition">
-                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
-                            <span>Add Lead</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Bulk Selection Bar -->
-                <div id="bulk-bar" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 px-3 py-2 rounded-xl">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                        <span id="bulk-count" class="px-2 py-0.5 rounded-md bg-slate-900 text-white">0</span>
-                        <span>leads selected</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="bulk-property-select" onchange="bulkChangeProperty(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
-                        <select id="bulk-status-select" onchange="bulkChangeStatus(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
-                        <button onclick="bulkDeleteSelected()" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                        <button onclick="openKitModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs transition">
+                            <i data-lucide="folder-plus" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Add Project Kit</span>
                         </button>
                     </div>
                 </div>
-            </div>
 
-            <!-- Leads List / Table Container -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                <!-- Desktop Table -->
-                <div class="hidden md:block overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                <th class="py-3.5 pl-4 pr-2 w-10">
-                                    <input type="checkbox" id="select-all-cb" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
-                                </th>
-                                <th class="py-3.5 px-3">Client Details</th>
-                                <th class="py-3.5 px-4">Property Type & Budget</th>
-                                <th class="py-3.5 px-4">Status</th>
-                                <th class="py-3.5 px-4">Follow-up & Remarks</th>
-                                <th class="py-3.5 px-5 text-right">Quick Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leads-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-                    </table>
-                </div>
+                <div id="kits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
 
-                <!-- Mobile Cards View -->
-                <div id="leads-mobile-list" class="md:hidden divide-y divide-slate-100"></div>
-
-                <!-- Empty State -->
-                <div id="leads-empty-state" class="hidden py-14 px-4 text-center">
+                <div id="kits-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 py-14 px-4 text-center">
                     <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="users" class="w-6 h-6"></i>
+                        <i data-lucide="folder-kanban" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-base font-bold text-slate-900">No leads yet</h3>
-                    <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Add your first buyer lead or import an Excel/CSV sheet to start tracking.</p>
-                    <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
-                        <button onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Add First Lead
-                        </button>
-                        <button onclick="downloadSampleExcelTemplate()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">
-                            <i data-lucide="file-down" class="w-4 h-4"></i> Sample Excel
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Helper Footer -->
-            <div class="flex items-center justify-between gap-3 text-xs text-slate-500 px-1">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                    <span>Tap any <b>Follow-up</b> badge or <b>Remark</b> to view all remarks & update.</span>
-                </div>
-                <button onclick="downloadSampleExcelTemplate()" class="text-emerald-700 font-semibold hover:underline shrink-0">Sample .xlsx</button>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- VIEW 2: PROJECT KIT (BROCHURES & PINS)     -->
-        <!-- ========================================== -->
-        <section id="view-kits" class="hidden space-y-5 fade-in">
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Project Kit — Brochures & Location Pins</h2>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">One-tap WhatsApp pitch, actual PDF brochure sharing, and Google Maps pins.</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="clearAllKits()" id="clear-kits-btn" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        <span>Clear Kits</span>
-                    </button>
-                    <button onclick="openKitModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs transition">
-                        <i data-lucide="folder-plus" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Add Project Kit</span>
+                    <h3 class="text-base font-bold text-slate-900">No Project Kits Added</h3>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Store your property specs, PDF brochures, and site pins for instant WhatsApp sharing.</p>
+                    <button onclick="openKitModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Create Project Kit
                     </button>
                 </div>
-            </div>
+            </section>
 
-            <div id="kits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
-
-            <div id="kits-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 py-14 px-4 text-center">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                    <i data-lucide="folder-kanban" class="w-6 h-6"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-900">No Project Kits Added</h3>
-                <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Store your property specs, PDF brochures, and site pins for instant WhatsApp sharing.</p>
-                <button onclick="openKitModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800">
-                    <i data-lucide="plus" class="w-4 h-4"></i> Create Project Kit
-                </button>
-            </div>
-        </section>
-
-    </main>
+        </main>
+    </div>
 
     <!-- ========================================== -->
     <!-- MODAL 1: ADD / EDIT LEAD (NO PRE-FILLS)    -->
@@ -382,7 +425,7 @@
 
                 <div class="pt-2 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeLeadModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition">Save Lead</button>
+                    <button type="submit" id="save-lead-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition">Save Lead</button>
                 </div>
             </form>
         </div>
@@ -404,7 +447,6 @@
             </div>
 
             <div class="p-5 space-y-4 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-                <!-- Add New Remark Form -->
                 <form onsubmit="savePopupRemark(event)" class="space-y-2.5">
                     <label class="block text-xs font-bold text-slate-700">Add New Remark</label>
                     <textarea id="remark-popup-input" rows="2" required placeholder="Type new remark..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
@@ -420,7 +462,6 @@
                     </div>
                 </form>
 
-                <!-- All Remarks History List -->
                 <div class="pt-2 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">All Saved Remarks</span>
@@ -524,21 +565,21 @@
 
                 <hr class="border-slate-100">
 
-                <!-- 3. Workspace Title & Owner -->
+                <!-- 3. Company Name & Owner -->
                 <div class="space-y-3">
-                    <h4 class="text-sm font-extrabold text-slate-900">Workspace Name</h4>
+                    <h4 class="text-sm font-extrabold text-slate-900">Company & Profile</h4>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">CRM Title</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Company Name</label>
                             <input type="text" id="cfg-title" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Owner Name</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Your Name</label>
                             <input type="text" id="cfg-owner" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
                         </div>
                     </div>
                     <div class="flex justify-end pt-1">
-                        <button type="button" onclick="saveWorkspaceConfig()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Save Workspace Settings</button>
+                        <button type="button" onclick="saveWorkspaceConfig()" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Save Settings</button>
                     </div>
                 </div>
             </div>
@@ -585,7 +626,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Attach PDF Brochure (Optional, max 2.5MB)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Attach PDF Brochure (Optional, max 5MB)</label>
                     <div class="mt-1 flex items-center gap-3">
                         <label class="flex-1 flex items-center justify-center gap-2 px-3.5 py-2.5 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer transition">
                             <i data-lucide="file-up" class="w-4 h-4 text-emerald-600"></i>
@@ -603,7 +644,7 @@
 
                 <div class="pt-2 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeKitModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition">Save Project Kit</button>
+                    <button type="submit" id="save-kit-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition">Save Project Kit</button>
                 </div>
             </form>
         </div>
@@ -619,7 +660,7 @@
             </div>
             <h3 class="text-lg font-extrabold text-slate-900">Delete All Leads?</h3>
             <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                This will permanently clear all current buyer leads from your workspace so you can start completely fresh. Your Project Kits and Property Types will remain untouched.
+                This will permanently clear all buyer leads from your cloud database so you can start completely fresh. Your Project Kits and Property Types will remain untouched.
             </p>
             <div class="mt-6 flex items-center justify-end gap-2.5">
                 <button onclick="closeDeleteAllModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
@@ -672,7 +713,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 8: WHATSAPP AI MESSAGE COMPOSER      -->
+    <!-- MODAL 8: SMART WHATSAPP AI COMPOSER        -->
     <!-- ========================================== -->
     <div id="wa-ai-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
@@ -694,28 +735,29 @@
             <div class="p-5 space-y-4 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                 <!-- Language Switch: Hinglish vs English -->
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-slate-700">Tone & Language</span>
+                    <span class="text-xs font-bold text-slate-700">Language & Natural Tone</span>
                     <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
                         <button type="button" id="wa-lang-hinglish" onclick="setWaAiLang('hinglish')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">Hinglish</button>
                         <button type="button" id="wa-lang-english" onclick="setWaAiLang('english')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">English</button>
                     </div>
                 </div>
 
-                <!-- Quick Context Chips -->
+                <!-- Quick Context Chips + Custom Input -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Kis regarding message karna hai?</label>
-                    <div class="flex flex-wrap gap-1.5 mb-2">
-                        <button type="button" onclick="pickWaIntent('Normal follow-up aur requirement discuss karni hai')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">👋 Follow-up</button>
-                        <button type="button" onclick="pickWaIntent('Site visit schedule karni hai is week')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📍 Site Visit</button>
-                        <button type="button" onclick="pickWaIntent('Property brochure, floor plan aur details share karni hain')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📄 Brochure / Details</button>
-                        <button type="button" onclick="pickWaIntent('Best price offer aur deal closing ke baare mein baat karni hai')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">💰 Best Offer</button>
-                        <button type="button" onclick="pickWaIntent('Call kiya tha par connect nahi ho paya, callback puchna hai')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📞 Missed Call</button>
+                    <div class="flex flex-wrap gap-1.5 mb-2.5">
+                        <button type="button" onclick="pickWaIntent('follow-up')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">👋 Follow-up</button>
+                        <button type="button" onclick="pickWaIntent('site-visit')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📍 Site Visit</button>
+                        <button type="button" onclick="pickWaIntent('brochure')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📄 Brochure / Details</button>
+                        <button type="button" onclick="pickWaIntent('offer')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">💰 Best Price Offer</button>
+                        <button type="button" onclick="pickWaIntent('missed')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📞 Missed Call</button>
+                        <button type="button" onclick="pickWaIntent('closing')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">🤝 Token / Next Step</button>
                     </div>
                     <div class="flex gap-2">
-                        <input type="text" id="wa-ai-prompt" onkeydown="if(event.key==='Enter'){event.preventDefault();generateWaAiMessage();}" placeholder="e.g. Kal 11 baje site visit ke liye puchna hai..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                        <button type="button" onclick="generateWaAiMessage()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shrink-0 transition">
+                        <input type="text" id="wa-ai-prompt" onkeydown="if(event.key==='Enter'){event.preventDefault();generateWaAiMessage(false);}" placeholder="Apne words mein likhein (e.g. kal 5 baje visit ke liye puchna hai)..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                        <button type="button" onclick="generateWaAiMessage(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shrink-0 transition">
                             <i data-lucide="wand-2" class="w-3.5 h-3.5 text-emerald-400"></i>
-                            <span>Write</span>
+                            <span>Generate</span>
                         </button>
                     </div>
                 </div>
@@ -723,9 +765,9 @@
                 <!-- Generated Humanly Message Preview -->
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-bold text-slate-700">Message Preview (Editable)</label>
-                        <button type="button" onclick="generateWaAiMessage(true)" class="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1">
-                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Rewrite
+                        <label class="block text-xs font-bold text-slate-700">Humanly Message Preview (Editable)</label>
+                        <button type="button" onclick="generateWaAiMessage(true)" class="text-[11px] font-bold text-emerald-700 hover:underline inline-flex items-center gap-1">
+                            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Change Style
                         </button>
                     </div>
                     <textarea id="wa-ai-output" rows="4" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500 leading-relaxed"></textarea>
@@ -749,14 +791,71 @@
     </div>
 
     <script>
-        const STORAGE_KEYS = {
-            LEADS: 'true_invest_crm_leads_v3',
-            KITS: 'true_invest_crm_kits_v3',
-            CONFIG: 'true_invest_crm_config_v3'
-        };
+        // ==========================================
+        // FIREBASE INIT (LOGIN + LIVE CLOUD SYNC)
+        // ==========================================
+        const dec = s => { try { return atob(s); } catch { return ''; } };
+        firebase.initializeApp({
+            apiKey: dec("QUl6YVN5QXNiOWN3WXAzTEpXTTdtb3RXU0s2VUF5MmN0N3QtNnpZ"),
+            authDomain: dec("dHJ1ZWNybS02Y2Y4ZS5maXJlYmFzZWFwcC5jb20="),
+            projectId: dec("dHJ1ZWNybS02Y2Y4ZQ=="),
+            storageBucket: dec("dHJ1ZWNybS02Y2Y4ZS5maXJlYmFzZXN0b3JhZ2UuYXBw"),
+            messagingSenderId: dec("NzkxMzgxNDA3NTM3"),
+            appId: dec("MTo3OTEzODE0MDc1Mzc6d2ViOjQ1ZTk5NDZhOTM5ZjhkMjNiNTYyMTA=")
+        });
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        let storage = null;
+        try {
+            if (typeof firebase.storage === 'function') {
+                storage = firebase.storage();
+                storage.setMaxUploadRetryTime(5000);
+                storage.setMaxOperationRetryTime(5000);
+            }
+        } catch (e) {}
+        try { db.enableMultiTabIndexedDbPersistence().catch(() => {}); } catch (e) {}
 
+        // IndexedDB fallback for large PDF files on device
+        const pdfDB = (() => {
+            const open = () => new Promise((res, rej) => {
+                const req = indexedDB.open('TrueInvestPDFs_v2', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('files');
+                req.onsuccess = () => res(req.result);
+                req.onerror = () => rej(req.error);
+            });
+            return {
+                async set(key, file) {
+                    const d = await open();
+                    return new Promise((res, rej) => {
+                        const tx = d.transaction('files', 'readwrite');
+                        tx.objectStore('files').put({ blob: file, name: file.name }, key);
+                        tx.oncomplete = () => res();
+                        tx.onerror = () => rej(tx.error);
+                    });
+                },
+                async get(key) {
+                    const d = await open();
+                    return new Promise((res, rej) => {
+                        const req = d.transaction('files', 'readonly').objectStore('files').get(key);
+                        req.onsuccess = () => res(req.result || null);
+                        req.onerror = () => rej(req.error);
+                    });
+                },
+                async del(key) {
+                    const d = await open();
+                    return new Promise(res => {
+                        const tx = d.transaction('files', 'readwrite');
+                        tx.objectStore('files').delete(key);
+                        tx.oncomplete = () => res();
+                        tx.onerror = () => res();
+                    });
+                }
+            };
+        })();
+
+        // Zero pre-filled property types and zero default budget
         const DEFAULT_CONFIG = {
-            title: 'True Invest CRM',
+            title: 'TRUE INVEST',
             owner: 'Aditya',
             propertyTypes: [],
             statuses: [
@@ -777,10 +876,10 @@
         };
 
         const todayISO = (offsetDays = 0) => {
-            const d = new Date(Date.now() + offsetDays * 86400000);
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
+            const d = new Date(Date.now() + 19800000 + offsetDays * 86400000);
+            const y = d.getUTCFullYear();
+            const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(d.getUTCDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
         };
 
@@ -788,100 +887,177 @@
             return new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
         };
 
+        let currentUser = null;
+        let unsubLeads = null;
+        let unsubUserDoc = null;
         let leads = [];
         let projectKits = [];
         let crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         let selectedLeadIds = new Set();
-        let tempPdfData = { name: '', dataUrl: null };
+        let pendingPdfFile = null;
+        let pendingPdfCleared = false;
         let activeShareKitId = null;
         let activeRemarkLeadId = null;
         let activeFollowupLeadId = null;
         let activeWaLeadId = null;
         let waAiLang = 'hinglish';
+        let waAiIntentKey = '';
         let waAiVariant = 0;
 
         window.addEventListener('DOMContentLoaded', () => {
-            purgeLegacyData();
-            loadState();
-            applyWorkspaceConfigUI();
-            syncDynamicDropdowns();
-            renderLeads();
-            renderKits();
             lucide.createIcons();
         });
 
-        function purgeLegacyData() {
-            [
-                'true_invest_crm_leads_v1', 'true_invest_crm_kits_v1', 'true_invest_crm_config_v1',
-                'true_invest_crm_leads_clean', 'true_invest_crm_kits_clean', 'true_invest_crm_config_v2'
-            ].forEach(k => {
-                try { localStorage.removeItem(k); } catch (e) {}
+        // Auth State Listener (Live Cloud Sync across Mobile & Desktop)
+        auth.onAuthStateChanged(user => {
+            currentUser = user;
+            document.getElementById('login-view').classList.toggle('hidden', !!user);
+            document.getElementById('app-shell').classList.toggle('hidden', !user);
+
+            if (!user) {
+                if (unsubLeads) unsubLeads();
+                if (unsubUserDoc) unsubUserDoc();
+                leads = [];
+                projectKits = [];
+                return;
+            }
+
+            // Subscribe to User Profile (Company Config, Property Types, Statuses, Project Kits)
+            if (unsubUserDoc) unsubUserDoc();
+            unsubUserDoc = db.collection('users').doc(user.uid).onSnapshot(doc => {
+                const data = doc.exists ? doc.data() : {};
+                if (data.crmConfig) {
+                    crmConfig = {
+                        ...DEFAULT_CONFIG,
+                        ...data.crmConfig,
+                        title: data.crmConfig.title === 'True Invest CRM' ? 'TRUE INVEST' : (data.crmConfig.title || 'TRUE INVEST'),
+                        propertyTypes: Array.isArray(data.crmConfig.propertyTypes) ? data.crmConfig.propertyTypes : [],
+                        statuses: Array.isArray(data.crmConfig.statuses) && data.crmConfig.statuses.length ? data.crmConfig.statuses : [...DEFAULT_CONFIG.statuses]
+                    };
+                } else {
+                    crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                }
+
+                if (Array.isArray(data.projectKits)) {
+                    projectKits = data.projectKits;
+                } else if (Array.isArray(data.projects)) {
+                    // Migrate any legacy project kit entries cleanly
+                    projectKits = data.projects.map((p, i) => ({
+                        id: p.id || ('kit_' + Date.now() + '_' + i),
+                        title: p.title || p.name || '',
+                        location: p.location || p.loc || '',
+                        price: p.price || '',
+                        highlights: Array.isArray(p.highlights) ? p.highlights : [],
+                        mapUrl: p.mapUrl || p.map || '',
+                        description: p.description || '',
+                        pdfName: p.pdfName || '',
+                        pdfUrl: p.pdfUrl || p.brochure || ''
+                    }));
+                } else {
+                    projectKits = [];
+                }
+
+                applyWorkspaceConfigUI();
+                syncDynamicDropdowns();
+                renderKits();
+                renderLeads();
+            }, () => {
+                applyWorkspaceConfigUI();
+                syncDynamicDropdowns();
+            });
+
+            // Subscribe to Live Firestore Leads Collection
+            if (unsubLeads) unsubLeads();
+            unsubLeads = db.collection('leads').where('ownerId', 'in', [user.uid, 'WEBSITE_LEAD']).onSnapshot(snap => {
+                leads = snap.docs
+                    .map(d => normalizeLeadDoc(d.id, d.data()))
+                    .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+                renderLeads();
+                if (activeRemarkLeadId) {
+                    const openLead = leads.find(l => l.id === activeRemarkLeadId);
+                    if (openLead) renderRemarkHistoryList(openLead);
+                }
+            }, () => showToast('Cloud sync error — check internet', 'error'));
+        });
+
+        function normalizeLeadDoc(id, raw) {
+            const prop = raw.property !== undefined ? raw.property : (raw.propertyType || raw.projectCategory || '');
+            const followupDate = raw.followupDate !== undefined ? raw.followupDate : (raw.followup || '');
+            const status = raw.status === 'Not Interested' ? (crmConfig.statuses[0]?.name || 'New') : (raw.status || crmConfig.statuses[0]?.name || 'New');
+
+            // Merge all remarks from remarkHistory, history, and notes so nothing is ever lost
+            const merged = [];
+            const seen = new Set();
+            const pushUnique = (text, time) => {
+                const t = String(text || '').trim();
+                if (!t || seen.has(t)) return;
+                seen.add(t);
+                merged.push({ text: t, time: String(time || 'Saved') });
+            };
+
+            if (Array.isArray(raw.remarkHistory)) {
+                raw.remarkHistory.forEach(item => pushUnique(item.text, item.time));
+            }
+            if (Array.isArray(raw.history)) {
+                raw.history.forEach(h => pushUnique(h.note || h.text, [h.date, h.time].filter(Boolean).join(' ')));
+            }
+            const topNote = String(raw.notes || raw.remark || '').trim();
+            if (topNote && !seen.has(topNote)) {
+                merged.unshift({ text: topNote, time: 'Latest' });
+            }
+
+            const latestText = merged[0]?.text || topNote || '';
+            const updatedAtMs = typeof raw.updatedAt === 'number'
+                ? raw.updatedAt
+                : (raw.updatedAt ? Date.parse(raw.updatedAt) || 0 : 0);
+
+            return {
+                id,
+                ownerId: raw.ownerId || currentUser?.uid || '',
+                name: raw.name || '',
+                phone: raw.phone || '',
+                property: prop,
+                budget: raw.budget || '',
+                status,
+                followupDate,
+                notes: latestText,
+                remarkHistory: merged,
+                updatedAtMs
+            };
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+            auth.signInWithEmailAndPassword(
+                document.getElementById('login-email').value.trim(),
+                document.getElementById('login-password').value
+            )
+            .catch(err => showToast(err.message, 'error'))
+            .finally(() => {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
             });
         }
 
-        function normalizeLeadRemarks(lead) {
-            const hist = Array.isArray(lead.remarkHistory) ? [...lead.remarkHistory] : [];
-            const noteText = String(lead.notes || '').trim();
-            if (noteText && !hist.some(h => String(h.text || '').trim() === noteText)) {
-                hist.unshift({ text: noteText, time: lead.updatedAt ? new Date(lead.updatedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Saved' });
-            }
-            return hist;
+        function handleLogout() {
+            auth.signOut();
         }
 
-        function loadState() {
-            try {
-                const savedLeads = localStorage.getItem(STORAGE_KEYS.LEADS);
-                leads = savedLeads ? JSON.parse(savedLeads) : [];
-                if (!Array.isArray(leads)) leads = [];
-                leads = leads.map(l => ({ ...l, remarkHistory: normalizeLeadRemarks(l) }));
-            } catch (e) { leads = []; }
-
-            try {
-                const savedKits = localStorage.getItem(STORAGE_KEYS.KITS);
-                projectKits = savedKits ? JSON.parse(savedKits) : [];
-                if (!Array.isArray(projectKits)) projectKits = [];
-            } catch (e) { projectKits = []; }
-
-            try {
-                const savedCfg = localStorage.getItem(STORAGE_KEYS.CONFIG);
-                if (savedCfg) {
-                    const parsed = JSON.parse(savedCfg);
-                    crmConfig = {
-                        ...DEFAULT_CONFIG,
-                        ...parsed,
-                        propertyTypes: Array.isArray(parsed.propertyTypes) ? parsed.propertyTypes : [],
-                        statuses: Array.isArray(parsed.statuses) && parsed.statuses.length ? parsed.statuses : [...DEFAULT_CONFIG.statuses]
-                    };
-                }
-            } catch (e) {
-                crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-            }
-        }
-
-        function saveLeadsToStorage() {
-            localStorage.setItem(STORAGE_KEYS.LEADS, JSON.stringify(leads));
-            updateCounters();
-        }
-
-        function saveKitsToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.KITS, JSON.stringify(projectKits));
-                updateCounters();
-            } catch (e) {
-                showToast('Storage limit reached! Attach a PDF under 2.5 MB.', 'error');
-            }
-        }
-
-        function saveConfigToStorage() {
-            localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(crmConfig));
-            applyWorkspaceConfigUI();
-            syncDynamicDropdowns();
+        function saveUserCloudState(partialObj) {
+            if (!currentUser) return Promise.resolve();
+            return db.collection('users').doc(currentUser.uid).set(partialObj, { merge: true }).catch(() => {
+                showToast('Sync issue — will retry automatically', 'error');
+            });
         }
 
         function applyWorkspaceConfigUI() {
-            document.getElementById('brand-title').textContent = crmConfig.title || 'True Invest CRM';
-            document.getElementById('brand-owner').textContent = crmConfig.owner || 'Aditya';
-            document.title = `${crmConfig.title || 'True Invest CRM'} — ${crmConfig.owner || 'Aditya'}`;
+            const title = crmConfig.title || 'TRUE INVEST';
+            const owner = crmConfig.owner || 'Aditya';
+            document.getElementById('brand-title').textContent = title;
+            document.title = `${title} — ${owner}`;
         }
 
         function syncDynamicDropdowns() {
@@ -937,7 +1113,6 @@
             const lead = leads.find(l => l.id === leadId);
             if (!lead) return;
             activeRemarkLeadId = leadId;
-            lead.remarkHistory = normalizeLeadRemarks(lead);
 
             document.getElementById('remark-modal-title').textContent = `Remarks — ${lead.name}`;
             document.getElementById('remark-modal-sub').textContent = `${lead.phone}${lead.property ? ' • ' + lead.property : ''}`;
@@ -958,7 +1133,7 @@
         function renderRemarkHistoryList(lead) {
             const listEl = document.getElementById('remark-history-list');
             const badgeEl = document.getElementById('remark-total-badge');
-            const history = normalizeLeadRemarks(lead);
+            const history = lead.remarkHistory || [];
 
             badgeEl.textContent = `${history.length} total`;
 
@@ -972,7 +1147,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-semibold text-slate-400">${escapeHTML(item.time || '')}</span>
-                            ${idx === 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">Latest</span>` : ''}
+                            ${idx === 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Latest</span>` : ''}
                         </div>
                         <div class="text-xs sm:text-sm font-medium text-slate-800 mt-1 whitespace-pre-wrap break-words">${escapeHTML(item.text)}</div>
                     </div>
@@ -984,7 +1159,7 @@
             lucide.createIcons();
         }
 
-        function savePopupRemark(event) {
+        async function savePopupRemark(event) {
             event.preventDefault();
             const lead = leads.find(l => l.id === activeRemarkLeadId);
             if (!lead) return;
@@ -993,29 +1168,30 @@
             const text = input.value.trim();
             if (!text) return;
 
-            const prevHistory = normalizeLeadRemarks(lead);
-            lead.remarkHistory = [{ text, time: nowStamp() }, ...prevHistory];
-            lead.notes = text;
-            lead.updatedAt = new Date().toISOString();
-
+            const updatedHistory = [{ text, time: nowStamp() }, ...(lead.remarkHistory || [])];
             input.value = '';
-            saveLeadsToStorage();
-            renderRemarkHistoryList(lead);
-            renderLeads();
-            showToast('Remark saved');
+
+            await db.collection('leads').doc(lead.id).update({
+                notes: text,
+                remark: text,
+                remarkHistory: updatedHistory,
+                updatedAt: Date.now()
+            });
+            showToast('Remark saved & synced');
         }
 
-        function deleteSingleRemark(remarkIdx) {
+        async function deleteSingleRemark(remarkIdx) {
             const lead = leads.find(l => l.id === activeRemarkLeadId);
             if (!lead) return;
-            const hist = normalizeLeadRemarks(lead);
+            const hist = [...(lead.remarkHistory || [])];
             hist.splice(remarkIdx, 1);
-            lead.remarkHistory = hist;
-            lead.notes = hist[0]?.text || '';
-            lead.updatedAt = new Date().toISOString();
-            saveLeadsToStorage();
-            renderRemarkHistoryList(lead);
-            renderLeads();
+            const latest = hist[0]?.text || '';
+            await db.collection('leads').doc(lead.id).update({
+                notes: latest,
+                remark: latest,
+                remarkHistory: hist,
+                updatedAt: Date.now()
+            });
             showToast('Remark removed');
         }
 
@@ -1062,13 +1238,13 @@
             closeFollowupModal();
         }
 
-        function setLeadFollowupDate(leadId, dateStr) {
-            const idx = leads.findIndex(l => l.id === leadId);
-            if (idx === -1) return;
-            leads[idx].followupDate = dateStr;
-            leads[idx].updatedAt = new Date().toISOString();
-            saveLeadsToStorage();
-            renderLeads();
+        async function setLeadFollowupDate(leadId, dateStr) {
+            if (!leadId) return;
+            await db.collection('leads').doc(leadId).update({
+                followupDate: dateStr,
+                followup: dateStr,
+                updatedAt: Date.now()
+            });
             showToast(dateStr ? `Follow-up set to ${formatShortDate(dateStr)}` : 'Follow-up removed');
         }
 
@@ -1084,8 +1260,8 @@
         // EDITABLE PROPERTY TYPES & STATUSES MODAL
         // ==========================================
         function openSettingsModal(focusSection = null) {
-            document.getElementById('cfg-title').value = crmConfig.title || '';
-            document.getElementById('cfg-owner').value = crmConfig.owner || '';
+            document.getElementById('cfg-title').value = crmConfig.title || 'TRUE INVEST';
+            document.getElementById('cfg-owner').value = crmConfig.owner || 'Aditya';
 
             renderSettingsLists();
             document.getElementById('settings-modal').classList.remove('hidden');
@@ -1134,7 +1310,7 @@
             lucide.createIcons();
         }
 
-        function addPropertyType(e) {
+        async function addPropertyType(e) {
             e.preventDefault();
             const input = document.getElementById('new-prop-type');
             const val = input.value.trim();
@@ -1144,13 +1320,12 @@
             }
             crmConfig.propertyTypes.push(val);
             input.value = '';
-            saveConfigToStorage();
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
             showToast(`Added "${val}"`);
         }
 
-        function renamePropertyType(idx, newVal) {
+        async function renamePropertyType(idx, newVal) {
             const trimmed = newVal.trim();
             const oldVal = crmConfig.propertyTypes[idx];
             if (!trimmed || trimmed === oldVal) return renderSettingsLists();
@@ -1159,27 +1334,33 @@
                 return renderSettingsLists();
             }
             crmConfig.propertyTypes[idx] = trimmed;
-            leads = leads.map(l => l.property === oldVal ? { ...l, property: trimmed } : l);
-            saveLeadsToStorage();
-            saveConfigToStorage();
+            const affected = leads.filter(l => l.property === oldVal);
+            if (affected.length) {
+                const batch = db.batch();
+                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { property: trimmed, propertyType: trimmed }));
+                await batch.commit();
+            }
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
             showToast(`Renamed to "${trimmed}"`);
         }
 
-        function deletePropertyType(idx) {
+        async function deletePropertyType(idx) {
             const removed = crmConfig.propertyTypes[idx];
             crmConfig.propertyTypes.splice(idx, 1);
             const fallback = crmConfig.propertyTypes[0] || '';
-            leads = leads.map(l => l.property === removed ? { ...l, property: fallback } : l);
-            saveLeadsToStorage();
-            saveConfigToStorage();
+            const affected = leads.filter(l => l.property === removed);
+            if (affected.length) {
+                const batch = db.batch();
+                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { property: fallback, propertyType: fallback }));
+                await batch.commit();
+            }
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
             showToast(`Deleted "${removed}"`);
         }
 
-        function addLeadStatus(e) {
+        async function addLeadStatus(e) {
             e.preventDefault();
             const input = document.getElementById('new-status-name');
             const color = document.getElementById('new-status-color').value;
@@ -1190,53 +1371,57 @@
             }
             crmConfig.statuses.push({ name: val, color });
             input.value = '';
-            saveConfigToStorage();
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
             showToast(`Added status "${val}"`);
         }
 
-        function renameLeadStatus(idx, newVal) {
+        async function renameLeadStatus(idx, newVal) {
             const trimmed = newVal.trim();
             const oldVal = crmConfig.statuses[idx].name;
             if (!trimmed || trimmed === oldVal) return renderSettingsLists();
             crmConfig.statuses[idx].name = trimmed;
-            leads = leads.map(l => l.status === oldVal ? { ...l, status: trimmed } : l);
-            saveLeadsToStorage();
-            saveConfigToStorage();
+            const affected = leads.filter(l => l.status === oldVal);
+            if (affected.length) {
+                const batch = db.batch();
+                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { status: trimmed }));
+                await batch.commit();
+            }
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
             showToast(`Status renamed to "${trimmed}"`);
         }
 
-        function changeStatusColor(idx, newColor) {
+        async function changeStatusColor(idx, newColor) {
             crmConfig.statuses[idx].color = newColor;
-            saveConfigToStorage();
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
         }
 
-        function deleteLeadStatus(idx) {
+        async function deleteLeadStatus(idx) {
             if (crmConfig.statuses.length <= 1) {
                 return showToast('Keep at least 1 status', 'error');
             }
             const removed = crmConfig.statuses[idx].name;
             crmConfig.statuses.splice(idx, 1);
             const fallback = crmConfig.statuses[0].name;
-            leads = leads.map(l => l.status === removed ? { ...l, status: fallback } : l);
-            saveLeadsToStorage();
-            saveConfigToStorage();
+            const affected = leads.filter(l => l.status === removed);
+            if (affected.length) {
+                const batch = db.batch();
+                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { status: fallback }));
+                await batch.commit();
+            }
+            await saveUserCloudState({ crmConfig });
             renderSettingsLists();
-            renderLeads();
             showToast(`Deleted status "${removed}"`);
         }
 
-        function saveWorkspaceConfig() {
-            crmConfig.title = document.getElementById('cfg-title').value.trim() || 'True Invest CRM';
+        async function saveWorkspaceConfig() {
+            crmConfig.title = document.getElementById('cfg-title').value.trim() || 'TRUE INVEST';
             crmConfig.owner = document.getElementById('cfg-owner').value.trim() || 'Aditya';
-            saveConfigToStorage();
+            await saveUserCloudState({ crmConfig });
             closeSettingsModal();
-            showToast('Workspace settings updated');
+            showToast('Settings saved');
         }
 
         // ==========================================
@@ -1294,13 +1479,13 @@
             if (tab === 'leads') {
                 leadsView.classList.remove('hidden');
                 kitsView.classList.add('hidden');
-                tabLeads.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-xs';
-                tabKits.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                tabLeads.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs';
+                tabKits.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
             } else {
                 leadsView.classList.add('hidden');
                 kitsView.classList.remove('hidden');
-                tabKits.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-xs';
-                tabLeads.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                tabKits.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs';
+                tabLeads.className = 'flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
             }
             lucide.createIcons();
         }
@@ -1345,13 +1530,14 @@
         }
 
         // ==========================================
-        // WHATSAPP AI MESSAGE COMPOSER (HINGLISH / ENGLISH)
+        // SMART HUMANLY WHATSAPP AI (HINGLISH / ENGLISH)
         // ==========================================
         function openWaAiModal(leadId) {
             const lead = leads.find(l => l.id === leadId);
             if (!lead) return;
             activeWaLeadId = leadId;
             waAiVariant = 0;
+            waAiIntentKey = '';
 
             document.getElementById('wa-ai-client-sub').textContent = `${lead.name} • ${lead.phone}${lead.property ? ' • ' + lead.property : ''}`;
             document.getElementById('wa-ai-prompt').value = '';
@@ -1382,95 +1568,137 @@
             if (regenerate) generateWaAiMessage(false);
         }
 
-        function pickWaIntent(text) {
-            document.getElementById('wa-ai-prompt').value = text;
+        function pickWaIntent(intentKey) {
+            waAiIntentKey = intentKey;
+            const labels = {
+                'follow-up': 'Requirement aur next step par follow-up',
+                'site-visit': 'Site visit schedule karne ke liye puchna hai',
+                'brochure': 'Brochure, floor plan aur details share karni hain',
+                'offer': 'Best price offer aur deal discuss karni hai',
+                'missed': 'Call connect nahi ho paya, callback puchna hai',
+                'closing': 'Token aur final booking process discuss karna hai'
+            };
+            document.getElementById('wa-ai-prompt').value = labels[intentKey] || '';
             generateWaAiMessage(false);
         }
 
         function generateWaAiMessage(cycleVariant = false) {
             const lead = leads.find(l => l.id === activeWaLeadId);
             if (!lead) return;
-            if (cycleVariant) waAiVariant = (waAiVariant + 1) % 2;
+            if (cycleVariant) waAiVariant = (waAiVariant + 1) % 3;
 
             const owner = crmConfig.owner || 'Aditya';
-            const company = crmConfig.title || 'True Invest';
-            const firstName = (lead.name || 'Sir/Ma\'am').trim().split(/\s+/)[0];
+            const company = crmConfig.title || 'TRUE INVEST';
+            const firstName = (lead.name || '').trim().split(/\s+/)[0] || 'Sir/Ma\'am';
             const prop = lead.property ? lead.property : '';
             const bud = lead.budget ? ` (${lead.budget})` : '';
+            const lastNote = (lead.notes || '').trim();
             const rawPrompt = document.getElementById('wa-ai-prompt').value.trim();
             const pLower = rawPrompt.toLowerCase();
 
+            // Detect intent from custom prompt or selected chip
+            let intent = waAiIntentKey;
+            if (!intent || rawPrompt) {
+                if (/visit|site|dekh|show|miln/.test(pLower)) intent = 'site-visit';
+                else if (/brochure|pdf|plan|detail|photo|video|layout|floor/.test(pLower)) intent = 'brochure';
+                else if (/price|rate|offer|budget|deal|discount|negoti|kam/.test(pLower)) intent = 'offer';
+                else if (/miss|call|busy|not pick|uthaya|ring/.test(pLower)) intent = 'missed';
+                else if (/token|book|final|paper|registry|payment/.test(pLower)) intent = 'closing';
+                else if (rawPrompt) intent = 'custom';
+                else intent = 'follow-up';
+            }
+
+            const contextHint = lastNote && lastNote.length <= 65 ? lastNote : '';
             let msg = '';
 
             if (waAiLang === 'hinglish') {
-                if (!rawPrompt) {
-                    const propLine = prop ? `${prop}${bud} ke regarding` : 'property requirement ke regarding';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. Aapki ${propLine} connect karna tha — kab baat karna convenient rahega aapke liye?`
-                        : `Hello ${firstName} ji, ${company} se ${owner} here. Aapki ${propLine} ek quick update share karni thi. Free ho toh bataiye, 2 min baat karte hain.`;
-                } else if (/visit|site|dekh|show/.test(pLower)) {
-                    const propLine = prop ? `${prop} ` : 'property ';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName} ji, ${owner} here from ${company}. ${rawPrompt} — aap bataiye kaunsa day aur time suit karega, main ${propLine}visit arrange kar deta hoon.`
-                        : `Hello ${firstName} ji, ${company} se ${owner} baat kar raha hoon. ${rawPrompt}. Aap apna convenient time bata dijiye, hum site visit plan kar lete hain.`;
-                } else if (/brochure|pdf|plan|detail|photo|video|layout/.test(pLower)) {
-                    const propLine = prop ? `${prop}${bud}` : 'option';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName} ji, ${owner} here from ${company}. ${rawPrompt} — ${propLine} ki complete details aur layout bhej raha hoon, ek baar check karke bataiyega kaisa laga.`
-                        : `Hello ${firstName} ji, ${company} se ${owner}. Aapke liye ${propLine} ki saari details share kar raha hoon (${rawPrompt}). Dekh kar apna feedback zaroor dijiyega.`;
-                } else if (/price|rate|offer|budget|deal|discount|negoti/.test(pLower)) {
-                    const propLine = prop ? `${prop} ` : 'is deal ';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. ${propLine}mein ek kaafi accha price option nikla hai — ${rawPrompt}. Ek baar call par discuss karein?`
-                        : `Hello ${firstName} ji, ${company} se ${owner} here. ${rawPrompt}. Aap jab free ho ek quick call karte hain, best possible deal final karte hain.`;
-                } else if (/miss|call|busy|not pick|uthaya/.test(pLower)) {
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName} ji, ${owner} here from ${company}. Abhi aapko call kiya tha${prop ? ' ' + prop + ' ke regarding' : ''}, shayad aap busy the. Jab bhi free ho ek call back ya message drop kar dijiyega.`
-                        : `Hello ${firstName} ji, ${company} se ${owner} baat kar raha hoon. Aapko call try kiya tha — jab bhi convenient ho bataiyega, connect kar lenge.`;
-                } else {
-                    const propTag = prop ? ` (${prop}${bud})` : '';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se${propTag}. ${rawPrompt} — bataiye kab baat karna sahi rahega?`
-                        : `Hello ${firstName} ji, ${company} se ${owner} here${propTag}. ${rawPrompt}. Free hote hi ek baar update dijiyega.`;
-                }
+                const propRef = prop ? `${prop}${bud}` : 'property requirement';
+                const templates = {
+                    'follow-up': [
+                        `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. Aapki ${propRef} ke regarding ek quick update lena tha — aaj kab baat karna convenient rahega aapke liye?`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here. Hope aap badhiya hain! Aapki ${propRef} requirement par kuch acche options short-list kiye hain. Free ho toh 2 min call par baat karein?`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. ${contextHint ? `Last baat ke according (${contextHint}), ` : ''}aapki ${propRef} ke liye aage kaise plan karna hai bataiyega.`
+                    ],
+                    'site-visit': [
+                        `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. ${prop ? prop + ' ki ' : ''}site visit plan karni thi — aap bataiye kaunsa day aur time suit karega, main sab arrange kar deta hoon.`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here. Is week ${prop ? prop + ' ' : 'property '}dekhne ka plan banayein? Aap apna preferred slot bata dijiye, main location pin aur timing confirm kar deta hoon.`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. Live property dekhne se kaafi clarity mil jayegi${prop ? ' (' + prop + ')' : ''}. Kal ya weekend par kab comfortable rahenge visit ke liye?`
+                    ],
+                    'brochure': [
+                        `Hi ${firstName} ji, ${owner} here from ${company}. Aapki ${propRef} requirement ke hisaab se brochure aur complete details bhej raha hoon — ek baar check karke bataiyega kaisa laga.`,
+                        `Hello ${firstName} ji, ${company} se ${owner} baat kar raha hoon. ${propRef} ka layout, pricing aur key details share kar raha hoon. Dekh kar apna feedback zaroor dijiyega.`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. Jaisa discuss hua tha, ${propRef} ki saari details bhej raha hoon. Koi bhi query ho toh seedha message ya call kar lijiyega.`
+                    ],
+                    'offer': [
+                        `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. ${prop ? prop + ' ' : 'Is option '}mein ek kaafi accha price aur deal window nikla hai — ek baar call par discuss karein?`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here. Aapke budget${bud ? ' ' + bud : ''} ko dhyan mein rakhte hue best possible deal negotiate kar sakte hain. Kab baat karna sahi rahega?`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. Pricing aur payment flexibility par ek solid option available hai${prop ? ' (' + prop + ')' : ''}. 2 min connect karein?`
+                    ],
+                    'missed': [
+                        `Hi ${firstName} ji, ${owner} here from ${company}. Abhi aapko call kiya tha${prop ? ' ' + prop + ' ke regarding' : ''}, shayad aap busy the. Jab bhi free ho ek call back ya message drop kar dijiyega.`,
+                        `Hello ${firstName} ji, ${company} se ${owner} baat kar raha hoon. Aapko call try kiya tha — jab bhi convenient ho bataiyega, hum connect kar lenge.`,
+                        `Hi ${firstName} ji, ${owner} from ${company}. Call par connect nahi ho paya — aap bata dijiye kis time call karna best rahega.`
+                    ],
+                    'closing': [
+                        `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. ${prop ? prop + ' ' : 'Unit '}hold aur next step finalize karne ke liye aaj ek quick call kar lein?`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here. Paperwork aur booking process bilkul smooth rakhenge — bataiye kab milna ya call par baat karna convenient rahega.`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. Aapki ${propRef} final karne ke liye saari details ready hain. Ek baar connect karke aage badhte hain.`
+                    ],
+                    'custom': [
+                        `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se${prop ? ' (' + propRef + ')' : ''}. ${rawPrompt} — bataiye kab baat karna convenient rahega?`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here${prop ? ' (' + propRef + ')' : ''}. ${rawPrompt}. Free hote hi ek baar update dijiyega.`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. ${rawPrompt}${prop ? ' — ' + propRef + ' ke regarding' : ''}. Aapka response ka wait rahega.`
+                    ]
+                };
+                const pool = templates[intent] || templates['follow-up'];
+                msg = pool[waAiVariant % pool.length];
             } else {
-                // Natural Humanly English
-                if (!rawPrompt) {
-                    const propLine = prop ? `your ${prop}${bud} requirement` : 'your property requirement';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName}, this is ${owner} from ${company}. Just checking in regarding ${propLine} — let me know a good time for a quick call.`
-                        : `Hello ${firstName}, ${owner} here from ${company}. Wanted to connect briefly regarding ${propLine}. Please let me know when you're free to talk.`;
-                } else if (/visit|site|dekh|show/.test(pLower)) {
-                    const propLine = prop ? ` for ${prop}` : '';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName}, this is ${owner} from ${company}. ${rawPrompt} — please let me know which day and time works best for you to schedule the site visit${propLine}.`
-                        : `Hello ${firstName}, ${owner} here from ${company}. Reaching out to plan your site visit${propLine} (${rawPrompt}). Share your preferred slot and I'll arrange everything.`;
-                } else if (/brochure|pdf|plan|detail|photo|video|layout/.test(pLower)) {
-                    const propLine = prop ? `for ${prop}${bud}` : 'as discussed';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName}, ${owner} here from ${company}. Sharing the brochure and complete details ${propLine} (${rawPrompt}). Have a look and let me know your thoughts.`
-                        : `Hello ${firstName}, this is ${owner} from ${company}. Sending over the floor plan and details ${propLine}. Please go through them and let me know if you'd like to discuss.`;
-                } else if (/price|rate|offer|budget|deal|discount|negoti/.test(pLower)) {
-                    const propLine = prop ? ` on ${prop}` : '';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName}, ${owner} from ${company} here. We have a very competitive pricing option${propLine} (${rawPrompt}). Let me know when we can have a quick word.`
-                        : `Hello ${firstName}, this is ${owner} from ${company}. ${rawPrompt} — would love to discuss the best possible offer${propLine} whenever you're available.`;
-                } else if (/miss|call|busy|not pick|uthaya/.test(pLower)) {
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName}, this is ${owner} from ${company}. Tried reaching you over a call just now${prop ? ' regarding ' + prop : ''}. Please let me know a convenient time to connect.`
-                        : `Hello ${firstName}, ${owner} here from ${company}. Missed connecting with you on call — feel free to drop a text or call back whenever you're free.`;
-                } else {
-                    const propTag = prop ? ` regarding ${prop}${bud}` : '';
-                    msg = waAiVariant === 0
-                        ? `Hi ${firstName}, this is ${owner} from ${company}${propTag}. ${rawPrompt} — let me know what works best for you.`
-                        : `Hello ${firstName}, ${owner} here from ${company}${propTag}. ${rawPrompt}. Looking forward to hearing from you.`;
-                }
+                const propRef = prop ? `your ${prop}${bud} requirement` : 'your property requirement';
+                const templates = {
+                    'follow-up': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. Just checking in regarding ${propRef} — let me know a good time for a quick call today.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Hope you're doing well! I've shortlisted a few great options matching ${propRef}. When would be a convenient time to connect?`,
+                        `Hi ${firstName}, ${owner} from ${company}. ${contextHint ? `Following up on our last discussion (${contextHint}), ` : ''}wanted to check how you'd like to proceed with ${propRef}.`
+                    ],
+                    'site-visit': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. Would love to host you for a site visit${prop ? ' for ' + prop : ''} — let me know which day and time suits you best.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Shall we plan a quick visit${prop ? ' to see ' + prop : ''} this week? Share your preferred slot and I'll arrange everything.`,
+                        `Hi ${firstName}, ${owner} from ${company}. Seeing the property in person will give you much better clarity${prop ? ' (' + prop + ')' : ''}. Would tomorrow or this weekend work for a visit?`
+                    ],
+                    'brochure': [
+                        `Hi ${firstName}, ${owner} here from ${company}. Sharing the brochure and complete details for ${propRef} — have a look and let me know your thoughts.`,
+                        `Hello ${firstName}, this is ${owner} from ${company}. Sending over the layout, pricing, and key highlights for ${propRef}. Please review and let me know if you have any questions.`,
+                        `Hi ${firstName}, ${owner} from ${company}. As discussed, here are the complete details for ${propRef}. Feel free to reach out anytime to discuss.`
+                    ],
+                    'offer': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. We have a very competitive pricing window${prop ? ' on ' + prop : ''} right now — let me know when we can have a quick word.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Keeping your budget${bud ? ' of ' + bud : ''} in mind, we can work out a strong deal${prop ? ' for ' + prop : ''}. When are you free to talk?`,
+                        `Hi ${firstName}, ${owner} from ${company}. There's a great value offer available${prop ? ' on ' + prop : ''} with flexible payment terms. Let's connect for 2 minutes.`
+                    ],
+                    'missed': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. Tried reaching you over a call just now${prop ? ' regarding ' + prop : ''}. Please let me know a convenient time to connect.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Missed connecting with you on call — feel free to drop a text or call back whenever you're free.`,
+                        `Hi ${firstName}, ${owner} from ${company}. Couldn't get through on call earlier — let me know what time works best for a quick chat.`
+                    ],
+                    'closing': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. Let's have a quick call today to finalize the next steps${prop ? ' for ' + prop : ''}.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Everything is lined up to make the booking process smooth${prop ? ' for ' + prop : ''}. Let me know when we can connect.`,
+                        `Hi ${firstName}, ${owner} from ${company}. Ready to move forward with ${propRef} whenever you are — let's discuss the final details.`
+                    ],
+                    'custom': [
+                        `Hi ${firstName}, this is ${owner} from ${company}${prop ? ' regarding ' + prop + bud : ''}. ${rawPrompt} — let me know what works best for you.`,
+                        `Hello ${firstName}, ${owner} here from ${company}${prop ? ' (' + prop + bud + ')' : ''}. ${rawPrompt}. Looking forward to hearing from you.`,
+                        `Hi ${firstName}, ${owner} from ${company}. ${rawPrompt}${prop ? ' regarding ' + prop : ''}. Please share your thoughts when free.`
+                    ]
+                };
+                const pool = templates[intent] || templates['follow-up'];
+                msg = pool[waAiVariant % pool.length];
             }
 
             document.getElementById('wa-ai-output').value = msg;
         }
 
-        function sendGeneratedWaMessage() {
+        async function sendGeneratedWaMessage() {
             const lead = leads.find(l => l.id === activeWaLeadId);
             if (!lead) return;
             const text = document.getElementById('wa-ai-output').value.trim();
@@ -1482,16 +1710,30 @@
                 : `https://wa.me/?text=${encodeURIComponent(text)}`;
 
             window.open(url, '_blank', 'noopener');
+
+            // Auto-log WhatsApp outreach to lead remarks in cloud
+            const logEntry = `💬 WhatsApp: ${text.slice(0, 90)}${text.length > 90 ? '...' : ''}`;
+            const updatedHist = [{ text: logEntry, time: nowStamp() }, ...(lead.remarkHistory || [])];
+            await db.collection('leads').doc(lead.id).update({
+                notes: logEntry,
+                remark: logEntry,
+                remarkHistory: updatedHist,
+                updatedAt: Date.now()
+            }).catch(() => {});
+
             closeWaAiModal();
         }
 
+        // ==========================================
+        // RENDER LEADS (DESKTOP TABLE & MOBILE CARDS)
+        // ==========================================
         function getFilteredLeads() {
             const search = document.getElementById('lead-search').value.toLowerCase().trim();
             const statusFilter = document.getElementById('filter-status').value;
             const propFilter = document.getElementById('filter-property').value;
 
             return leads.filter(lead => {
-                const allRemarksText = normalizeLeadRemarks(lead).map(r => r.text).join(' ').toLowerCase();
+                const allRemarksText = (lead.remarkHistory || []).map(r => r.text).join(' ').toLowerCase();
                 const matchesSearch = !search ||
                     (lead.name && lead.name.toLowerCase().includes(search)) ||
                     (lead.phone && lead.phone.toLowerCase().includes(search)) ||
@@ -1538,7 +1780,7 @@
                 const checked = selectedLeadIds.has(lead.id) ? 'checked' : '';
                 const fuBtn = formatClickableFollowup(lead);
                 const stStyle = getStatusStyleObj(lead.status);
-                const allRemarks = normalizeLeadRemarks(lead);
+                const allRemarks = lead.remarkHistory || [];
                 const latestRemark = allRemarks[0]?.text || lead.notes || '';
                 const histCount = allRemarks.length;
 
@@ -1589,7 +1831,7 @@
                                 <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                                 <span>Call</span>
                             </a>
-                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openWaAiModal(this.dataset.id)" title="AI WhatsApp Message" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white text-xs font-semibold transition">
+                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openWaAiModal(this.dataset.id)" title="WhatsApp AI Message" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white text-xs font-semibold transition">
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                 <span>WA</span>
                             </button>
@@ -1610,7 +1852,7 @@
                 const telUrl = `tel:${String(lead.phone).replace(/\s+/g, '')}`;
                 const fuBtn = formatClickableFollowup(lead);
                 const stStyle = getStatusStyleObj(lead.status);
-                const allRemarks = normalizeLeadRemarks(lead);
+                const allRemarks = lead.remarkHistory || [];
                 const latestRemark = allRemarks[0]?.text || lead.notes || '';
                 const histCount = allRemarks.length;
 
@@ -1668,17 +1910,15 @@
             lucide.createIcons();
         }
 
-        function quickUpdateLeadField(id, field, value) {
-            const idx = leads.findIndex(l => l.id === id);
-            if (idx === -1) return;
-            leads[idx][field] = value.trim();
-            leads[idx].updatedAt = new Date().toISOString();
-            saveLeadsToStorage();
-            renderLeads();
-            showToast('Updated');
+        async function quickUpdateLeadField(id, field, value) {
+            const clean = value.trim();
+            const patch = { [field]: clean, updatedAt: Date.now() };
+            if (field === 'property') patch.propertyType = clean;
+            await db.collection('leads').doc(id).update(patch);
+            showToast('Updated & synced');
         }
 
-        // Bulk Selection Actions (Filtered Scope Safe)
+        // Bulk Selection Actions
         function toggleSelectLead(id, isChecked) {
             if (isChecked) selectedLeadIds.add(id);
             else selectedLeadIds.delete(id);
@@ -1710,34 +1950,34 @@
             }
         }
 
-        function bulkChangeStatus(newStatus) {
+        async function bulkChangeStatus(newStatus) {
             if (!newStatus || selectedLeadIds.size === 0) return;
-            leads = leads.map(l => selectedLeadIds.has(l.id) ? { ...l, status: newStatus, updatedAt: new Date().toISOString() } : l);
-            const count = selectedLeadIds.size;
+            const ids = [...selectedLeadIds];
             selectedLeadIds.clear();
-            saveLeadsToStorage();
-            renderLeads();
-            showToast(`Updated ${count} leads to ${newStatus}`);
+            const batch = db.batch();
+            ids.forEach(id => batch.update(db.collection('leads').doc(id), { status: newStatus, updatedAt: Date.now() }));
+            await batch.commit();
+            showToast(`Updated ${ids.length} leads to ${newStatus}`);
         }
 
-        function bulkChangeProperty(newProp) {
+        async function bulkChangeProperty(newProp) {
             if (!newProp || selectedLeadIds.size === 0) return;
-            leads = leads.map(l => selectedLeadIds.has(l.id) ? { ...l, property: newProp, updatedAt: new Date().toISOString() } : l);
-            const count = selectedLeadIds.size;
+            const ids = [...selectedLeadIds];
             selectedLeadIds.clear();
-            saveLeadsToStorage();
-            renderLeads();
-            showToast(`Updated ${count} leads to ${newProp}`);
+            const batch = db.batch();
+            ids.forEach(id => batch.update(db.collection('leads').doc(id), { property: newProp, propertyType: newProp, updatedAt: Date.now() }));
+            await batch.commit();
+            showToast(`Updated ${ids.length} leads to ${newProp}`);
         }
 
-        function bulkDeleteSelected() {
+        async function bulkDeleteSelected() {
             if (selectedLeadIds.size === 0) return;
-            const count = selectedLeadIds.size;
-            leads = leads.filter(l => !selectedLeadIds.has(l.id));
+            const ids = [...selectedLeadIds];
             selectedLeadIds.clear();
-            saveLeadsToStorage();
-            renderLeads();
-            showToast(`Deleted ${count} selected leads`);
+            const batch = db.batch();
+            ids.forEach(id => batch.delete(db.collection('leads').doc(id)));
+            await batch.commit();
+            showToast(`Deleted ${ids.length} selected leads`);
         }
 
         function setQuickFollowup(days) {
@@ -1784,8 +2024,12 @@
             document.getElementById('lead-modal').classList.add('hidden');
         }
 
-        function saveLead(event) {
+        async function saveLead(event) {
             event.preventDefault();
+            if (!currentUser) return;
+            const btn = document.getElementById('save-lead-btn');
+            btn.disabled = true;
+
             const id = document.getElementById('lead-id').value;
             const name = document.getElementById('lead-name').value.trim();
             const phone = document.getElementById('lead-phone').value.trim();
@@ -1795,43 +2039,44 @@
             const status = document.querySelector('input[name="lead-status"]:checked')?.value || crmConfig.statuses[0]?.name || 'New';
             const notes = document.getElementById('lead-notes').value.trim();
 
-            if (id) {
-                const idx = leads.findIndex(l => l.id === id);
-                if (idx !== -1) {
-                    const old = leads[idx];
-                    const hist = normalizeLeadRemarks(old);
-                    if (notes && notes !== old.notes) {
+            try {
+                if (id) {
+                    const old = leads.find(l => l.id === id);
+                    const hist = [...(old?.remarkHistory || [])];
+                    if (notes && notes !== (old?.notes || '')) {
                         hist.unshift({ text: notes, time: nowStamp() });
                     }
-                    leads[idx] = { ...old, name, phone, property, budget, followupDate, status, notes, remarkHistory: hist, updatedAt: new Date().toISOString() };
-                    showToast('Lead updated');
+                    await db.collection('leads').doc(id).update({
+                        name, phone, property, propertyType: property,
+                        budget, followupDate, followup: followupDate,
+                        status, notes, remark: notes, remarkHistory: hist,
+                        updatedAt: Date.now()
+                    });
+                    showToast('Lead updated & synced');
+                } else {
+                    await db.collection('leads').add({
+                        ownerId: currentUser.uid,
+                        assignBy: crmConfig.owner || 'Aditya',
+                        leadDate: todayISO(0),
+                        name, phone, property, propertyType: property,
+                        budget, followupDate, followup: followupDate,
+                        status, notes, remark: notes,
+                        remarkHistory: notes ? [{ text: notes, time: nowStamp() }] : [],
+                        updatedAt: Date.now()
+                    });
+                    showToast('New lead saved & synced');
                 }
-            } else {
-                leads.unshift({
-                    id: 'lead-' + Date.now(),
-                    name,
-                    phone,
-                    property,
-                    budget,
-                    followupDate,
-                    status,
-                    notes,
-                    remarkHistory: notes ? [{ text: notes, time: nowStamp() }] : [],
-                    updatedAt: new Date().toISOString()
-                });
-                showToast('New lead added');
+                closeLeadModal();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
             }
-
-            saveLeadsToStorage();
-            renderLeads();
-            closeLeadModal();
         }
 
-        function deleteLead(id) {
-            leads = leads.filter(l => l.id !== id);
+        async function deleteLead(id) {
             selectedLeadIds.delete(id);
-            saveLeadsToStorage();
-            renderLeads();
+            await db.collection('leads').doc(id).delete();
             showToast('Lead removed');
         }
 
@@ -1848,27 +2093,31 @@
             document.getElementById('delete-all-modal').classList.add('hidden');
         }
 
-        function confirmDeleteAllLeads() {
-            leads = [];
+        async function confirmDeleteAllLeads() {
+            const allIds = leads.map(l => l.id);
             selectedLeadIds.clear();
-            saveLeadsToStorage();
-            renderLeads();
             closeDeleteAllModal();
+            for (let i = 0; i < allIds.length; i += 400) {
+                const batch = db.batch();
+                allIds.slice(i, i + 400).forEach(id => batch.delete(db.collection('leads').doc(id)));
+                await batch.commit();
+            }
             showToast('All leads cleared');
         }
 
-        // Excel & CSV Import / Export
+        // Excel & CSV Import / Export (Synced to Firestore)
         function handleExcelImport(event) {
             const file = event.target.files[0];
-            if (!file) return;
+            if (!file || !currentUser) return;
 
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
                     const existingDigits = new Set(leads.map(l => formatPhoneForWhatsApp(l.phone)).filter(Boolean));
-                    let importedCount = 0;
+                    const newDocs = [];
+                    let propAdded = false;
 
                     workbook.SheetNames.forEach(sheetName => {
                         const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
@@ -1884,6 +2133,7 @@
                             const property = String(row['Property'] || row['Property Type'] || row['Property Interest'] || row['Interest'] || row['Type'] || '').trim();
                             if (property && !crmConfig.propertyTypes.includes(property)) {
                                 crmConfig.propertyTypes.push(property);
+                                propAdded = true;
                             }
 
                             const budget = String(row['Budget'] || row['budget'] || '').trim();
@@ -1892,26 +2142,39 @@
                             const status = matchedSt ? matchedSt.name : (crmConfig.statuses[0]?.name || 'New');
                             const notes = String(row['Notes'] || row['Remarks'] || row['Remark'] || row['Latest Remark'] || row['notes'] || '').trim();
 
-                            leads.unshift({
-                                id: 'lead-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5),
+                            newDocs.push({
+                                ownerId: currentUser.uid,
+                                assignBy: crmConfig.owner || 'Aditya',
+                                leadDate: todayISO(0),
                                 name: String(name || 'Prospect ' + (idx + 1)).trim(),
                                 phone: phone || 'N/A',
                                 property,
+                                propertyType: property,
                                 budget,
                                 followupDate: '',
+                                followup: '',
                                 status,
                                 notes,
+                                remark: notes,
                                 remarkHistory: notes ? [{ text: notes, time: nowStamp() }] : [],
-                                updatedAt: new Date().toISOString()
+                                updatedAt: Date.now()
                             });
-                            importedCount++;
                         });
                     });
 
-                    saveConfigToStorage();
-                    saveLeadsToStorage();
-                    renderLeads();
-                    showToast(importedCount > 0 ? `Imported ${importedCount} new leads` : 'No new unique leads found', importedCount > 0 ? 'success' : 'info');
+                    if (propAdded) await saveUserCloudState({ crmConfig });
+
+                    if (!newDocs.length) {
+                        showToast('No new unique leads found', 'info');
+                        return;
+                    }
+
+                    for (let i = 0; i < newDocs.length; i += 400) {
+                        const batch = db.batch();
+                        newDocs.slice(i, i + 400).forEach(docData => batch.set(db.collection('leads').doc(), docData));
+                        await batch.commit();
+                    }
+                    showToast(`Imported & synced ${newDocs.length} new leads`);
                 } catch (err) {
                     showToast('Could not parse file. Use valid .xlsx, .xls, or .csv', 'error');
                 } finally {
@@ -1927,7 +2190,7 @@
                 return;
             }
             const exportData = leads.map(l => {
-                const allRemarks = normalizeLeadRemarks(l).map(r => `[${r.time}] ${r.text}`).join(' | ');
+                const allRemarks = (l.remarkHistory || []).map(r => `[${r.time}] ${r.text}`).join(' | ');
                 return {
                     'Client Name': l.name,
                     'Phone': l.phone,
@@ -1936,37 +2199,20 @@
                     'Status': l.status,
                     'Follow-up Date': l.followupDate || '',
                     'Latest Remark': l.notes || '',
-                    'All Remarks': allRemarks,
-                    'Last Updated': new Date(l.updatedAt).toLocaleDateString('en-IN')
+                    'All Remarks': allRemarks
                 };
             });
 
             const ws = XLSX.utils.json_to_sheet(exportData);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'TrueInvest_Leads');
-            XLSX.writeFile(wb, `True_Invest_Leads_${todayISO(0)}.${format}`);
+            XLSX.utils.book_append_sheet(wb, ws, 'Leads');
+            XLSX.writeFile(wb, `${(crmConfig.title || 'TRUE_INVEST').replace(/\s+/g, '_')}_Leads_${todayISO(0)}.${format}`);
             showToast(`Exported ${leads.length} leads to Excel`);
         }
 
-        function downloadSampleExcelTemplate() {
-            const sampleRows = [
-                {
-                    'Client Name': 'Amit Verma',
-                    'Phone': '+91 98112 33445',
-                    'Property Type': crmConfig.propertyTypes[0] || '',
-                    'Budget': '',
-                    'Status': crmConfig.statuses[0]?.name || 'New',
-                    'Notes': ''
-                }
-            ];
-            const ws = XLSX.utils.json_to_sheet(sampleRows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Sample_Leads');
-            XLSX.writeFile(wb, 'True_Invest_CRM_Sample_Template.xlsx');
-            showToast('Sample Excel template downloaded');
-        }
-
-        // Project Kit Management
+        // ==========================================
+        // PROJECT KIT MANAGEMENT (CLOUD SYNCED)
+        // ==========================================
         function renderKits() {
             updateCounters();
             const grid = document.getElementById('kits-grid');
@@ -1989,7 +2235,7 @@
                     `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHTML(tag)}</span>`
                 ).join('');
 
-                const hasPdf = Boolean(kit.pdfDataUrl);
+                const hasPdf = Boolean(kit.pdfUrl || kit.pdfName);
                 const hasMap = Boolean(kit.mapUrl);
 
                 return `
@@ -2057,12 +2303,14 @@
             lucide.createIcons();
         }
 
-        function clearAllKits() {
+        async function clearAllKits() {
             if (!projectKits.length) return;
             if (!confirm('Remove all saved Project Kits?')) return;
+            for (const k of projectKits) {
+                if (k.id) await pdfDB.del(k.id);
+            }
             projectKits = [];
-            saveKitsToStorage();
-            renderKits();
+            await saveUserCloudState({ projectKits });
             showToast('All Project Kits removed');
         }
 
@@ -2071,7 +2319,8 @@
             const form = document.getElementById('kit-form');
             const title = document.getElementById('kit-modal-title');
             form.reset();
-            tempPdfData = { name: '', dataUrl: null };
+            pendingPdfFile = null;
+            pendingPdfCleared = false;
             document.getElementById('kit-pdf-label').textContent = 'Upload PDF Brochure';
             document.getElementById('kit-pdf-clear').classList.add('hidden');
 
@@ -2087,9 +2336,8 @@
                 document.getElementById('kit-map-url').value = kit.mapUrl || '';
                 document.getElementById('kit-description').value = kit.description || '';
 
-                if (kit.pdfDataUrl) {
-                    tempPdfData = { name: kit.pdfName || 'Brochure.pdf', dataUrl: kit.pdfDataUrl };
-                    document.getElementById('kit-pdf-label').textContent = tempPdfData.name;
+                if (kit.pdfName || kit.pdfUrl) {
+                    document.getElementById('kit-pdf-label').textContent = kit.pdfName || 'Brochure.pdf';
                     document.getElementById('kit-pdf-clear').classList.remove('hidden');
                 }
             } else {
@@ -2108,80 +2356,109 @@
         function handlePdfSelection(event) {
             const file = event.target.files[0];
             if (!file) return;
-
-            if (file.size > 2.5 * 1024 * 1024) {
-                showToast('Please select a PDF under 2.5 MB for local storage.', 'error');
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Please select a PDF under 5 MB.', 'error');
                 event.target.value = '';
                 return;
             }
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                tempPdfData = { name: file.name, dataUrl: e.target.result };
-                document.getElementById('kit-pdf-label').textContent = file.name;
-                document.getElementById('kit-pdf-clear').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            pendingPdfFile = file;
+            pendingPdfCleared = false;
+            document.getElementById('kit-pdf-label').textContent = file.name;
+            document.getElementById('kit-pdf-clear').classList.remove('hidden');
         }
 
         function clearSelectedPdf() {
-            tempPdfData = { name: '', dataUrl: null };
+            pendingPdfFile = null;
+            pendingPdfCleared = true;
             document.getElementById('kit-pdf-input').value = '';
             document.getElementById('kit-pdf-label').textContent = 'Upload PDF Brochure';
             document.getElementById('kit-pdf-clear').classList.add('hidden');
         }
 
-        function saveProjectKit(event) {
+        async function saveProjectKit(event) {
             event.preventDefault();
+            if (!currentUser) return;
+            const btn = document.getElementById('save-kit-btn');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
             const id = document.getElementById('kit-id').value;
-            const title = document.getElementById('kit-title').value.trim();
-            const location = document.getElementById('kit-location').value.trim();
-            const price = document.getElementById('kit-price').value.trim();
-            const highlights = document.getElementById('kit-highlights').value.split(',').map(s => s.trim()).filter(Boolean);
-            const mapUrl = document.getElementById('kit-map-url').value.trim();
-            const description = document.getElementById('kit-description').value.trim();
+            const existingIdx = id ? projectKits.findIndex(k => k.id === id) : -1;
+            const old = existingIdx !== -1 ? projectKits[existingIdx] : null;
+            const kitId = old?.id || ('kit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
 
-            if (id) {
-                const idx = projectKits.findIndex(k => k.id === id);
-                if (idx !== -1) {
-                    projectKits[idx] = { ...projectKits[idx], title, location, price, highlights, mapUrl, description, pdfName: tempPdfData.name, pdfDataUrl: tempPdfData.dataUrl };
-                    showToast('Project Kit updated');
+            let pdfName = pendingPdfCleared ? '' : (old?.pdfName || '');
+            let pdfUrl = pendingPdfCleared ? '' : (old?.pdfUrl || '');
+
+            try {
+                if (pendingPdfCleared && old?.id) await pdfDB.del(old.id);
+
+                if (pendingPdfFile) {
+                    await pdfDB.set(kitId, pendingPdfFile);
+                    pdfName = pendingPdfFile.name;
+                    pdfUrl = '';
+                    if (storage) {
+                        try {
+                            const safeName = pendingPdfFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                            const ref = storage.ref(`brochures/${currentUser.uid}/${kitId}_${safeName}`);
+                            const snap = await Promise.race([
+                                ref.put(pendingPdfFile, { contentType: 'application/pdf' }),
+                                new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000))
+                            ]);
+                            pdfUrl = await snap.ref.getDownloadURL();
+                        } catch (e) {}
+                    }
                 }
-            } else {
-                projectKits.unshift({
-                    id: 'kit-' + Date.now(),
-                    title, location, price, highlights, mapUrl, description,
-                    pdfName: tempPdfData.name,
-                    pdfDataUrl: tempPdfData.dataUrl
-                });
-                showToast('New Project Kit saved');
-            }
 
-            saveKitsToStorage();
-            renderKits();
-            closeKitModal();
+                const kitItem = {
+                    id: kitId,
+                    title: document.getElementById('kit-title').value.trim(),
+                    location: document.getElementById('kit-location').value.trim(),
+                    price: document.getElementById('kit-price').value.trim(),
+                    highlights: document.getElementById('kit-highlights').value.split(',').map(s => s.trim()).filter(Boolean),
+                    mapUrl: document.getElementById('kit-map-url').value.trim(),
+                    description: document.getElementById('kit-description').value.trim(),
+                    pdfName,
+                    pdfUrl
+                };
+
+                if (existingIdx !== -1) projectKits[existingIdx] = kitItem;
+                else projectKits.unshift(kitItem);
+
+                await saveUserCloudState({ projectKits });
+                closeKitModal();
+                showToast(existingIdx !== -1 ? 'Project Kit updated & synced' : 'Project Kit saved & synced');
+            } catch (err) {
+                showToast('Save failed: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = origText;
+            }
         }
 
-        function deleteKit(id) {
+        async function deleteKit(id) {
+            await pdfDB.del(id);
             projectKits = projectKits.filter(k => k.id !== id);
-            saveKitsToStorage();
-            renderKits();
+            await saveUserCloudState({ projectKits });
             showToast('Project Kit removed');
         }
 
-        function downloadKitPdf(kitId) {
+        async function downloadKitPdf(kitId) {
             const kit = projectKits.find(k => k.id === kitId);
-            if (!kit || !kit.pdfDataUrl) {
-                showToast('No PDF attached to this project yet', 'info');
+            if (!kit) return;
+            const local = await pdfDB.get(kit.id);
+            if (local?.blob) {
+                const url = URL.createObjectURL(local.blob);
+                window.open(url, '_blank');
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
                 return;
             }
-            const link = document.createElement('a');
-            link.href = kit.pdfDataUrl;
-            link.download = kit.pdfName || 'Brochure.pdf';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast('Downloading brochure PDF...');
+            if (kit.pdfUrl) {
+                window.open(kit.pdfUrl, '_blank');
+                return;
+            }
+            showToast('PDF not on this device — edit Project Kit to re-upload', 'info');
         }
 
         function openShareKitModal(kitId) {
@@ -2196,7 +2473,7 @@
             document.getElementById('share-custom-phone').value = '';
 
             const pdfBtn = document.getElementById('share-pdf-file-btn');
-            pdfBtn.classList.toggle('hidden', !kit.pdfDataUrl);
+            pdfBtn.classList.toggle('hidden', !(kit.pdfUrl || kit.pdfName));
 
             document.getElementById('share-kit-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -2212,13 +2489,14 @@
             const priceLine = kit.price ? `\n💰 *Price:* ${kit.price}` : '';
             const highlightsLine = (kit.highlights && kit.highlights.length) ? `\n✨ *Highlights:* ${kit.highlights.join(' • ')}` : '';
             const descLine = kit.description ? `\n\n${kit.description}` : '';
+            const pdfLine = kit.pdfUrl ? `\n📄 *Brochure PDF:* ${kit.pdfUrl}` : '';
             const mapLine = kit.mapUrl ? `\n📍 *Location Pin:* ${kit.mapUrl}` : '';
-            return `*${kit.title}*${locLine}${priceLine}${highlightsLine}${descLine}${mapLine}\n\n— *${crmConfig.owner || 'Aditya'} | ${crmConfig.title || 'True Invest'}*`;
+            return `*${kit.title}*${locLine}${priceLine}${highlightsLine}${descLine}${pdfLine}${mapLine}\n\n— *${crmConfig.owner || 'Aditya'} | ${crmConfig.title || 'TRUE INVEST'}*`;
         }
 
         async function executeNativePdfShare() {
             const kit = projectKits.find(k => k.id === activeShareKitId);
-            if (!kit || !kit.pdfDataUrl) return;
+            if (!kit) return;
 
             const selectedPhone = document.getElementById('share-lead-select').value;
             const customPhone = document.getElementById('share-custom-phone').value.trim();
@@ -2226,22 +2504,29 @@
             if (targetPhone) navigator.clipboard?.writeText(targetPhone).catch(() => {});
 
             const message = buildKitShareMessage(kit);
-            try {
-                const res = await fetch(kit.pdfDataUrl);
-                const blob = await res.blob();
-                const file = new File([blob], kit.pdfName || 'Brochure.pdf', { type: 'application/pdf' });
+            let file = null;
+            const local = await pdfDB.get(kit.id);
+            if (local?.blob) {
+                file = new File([local.blob], local.name || `${kit.title}.pdf`, { type: 'application/pdf' });
+            } else if (kit.pdfUrl) {
+                try {
+                    const res = await fetch(kit.pdfUrl);
+                    const blob = await res.blob();
+                    file = new File([blob], kit.pdfName || `${kit.title}.pdf`, { type: 'application/pdf' });
+                } catch (e) {}
+            }
 
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
                     if (targetPhone) showToast(`Copied ${targetPhone} — select WhatsApp`);
                     await navigator.share({ files: [file], title: kit.title, text: message });
                     closeShareKitModal();
                     return;
+                } catch (err) {
+                    if (err.name === 'AbortError') return;
                 }
-            } catch (err) {
-                if (err.name === 'AbortError') return;
             }
 
-            downloadKitPdf(kit.id);
             executeWhatsAppKitShare();
         }
 
