@@ -49,6 +49,10 @@
         input, select, textarea, button {
             min-width: 0;
         }
+        select option {
+            background-color: #ffffff;
+            color: #0f172a;
+        }
         @media (max-width: 768px) {
             input[type="text"],
             input[type="email"],
@@ -106,12 +110,12 @@
     <!-- ========================================== -->
     <div id="app-shell" class="hidden flex-1 flex flex-col w-full">
 
-        <!-- Header -->
+        <!-- Header with Clients & Brokers Tabs -->
         <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 w-full">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between gap-2 h-14 sm:h-16">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 sm:h-16">
                     <!-- Company Brand & Live Sync Status -->
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-amber-400 font-black text-sm tracking-wider flex items-center justify-center shadow-sm shrink-0 border border-amber-400/30">
                             TI
                         </div>
@@ -121,13 +125,13 @@
                                 <span id="sync-dot" title="Online • Synced on Login ID" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                             </div>
                             <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-                                <span id="brand-owner">Aditya</span> • <span id="nav-lead-count" class="font-bold text-slate-700">0</span> Leads • <span id="sync-label">Live</span>
+                                <span id="brand-owner">Aditya</span> • <span id="sync-label">Live</span> Synced
                             </p>
                         </div>
                     </div>
 
                     <!-- Right Controls -->
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0 sm:order-3">
                         <button type="button" onclick="openSettingsModal()" title="Edit Types, Statuses & Sync Settings" class="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                             <span>Settings</span>
@@ -136,6 +140,20 @@
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </button>
                     </div>
+
+                    <!-- Segmented Tabs: Clients vs Brokers -->
+                    <nav class="w-full sm:w-auto sm:order-2 grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                        <button type="button" id="tab-client" onclick="switchContactTab('client')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm">
+                            <i data-lucide="users" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <span class="truncate">Clients</span>
+                            <span id="nav-client-count" class="text-[11px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
+                        </button>
+                        <button type="button" id="tab-broker" onclick="switchContactTab('broker')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                            <i data-lucide="handshake" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                            <span class="truncate">Brokers</span>
+                            <span id="nav-broker-count" class="text-[11px] bg-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
+                        </button>
+                    </nav>
                 </div>
             </div>
         </header>
@@ -144,22 +162,22 @@
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
             <!-- ========================================== -->
-            <!-- ALL LEADS DASHBOARD                        -->
+            <!-- CONTACTS DASHBOARD (CLIENTS / BROKERS)     -->
             <!-- ========================================== -->
             <section id="view-leads" class="space-y-4 sm:space-y-5 fade-in">
 
-                <!-- Top KPI Cards -->
+                <!-- Top KPI Cards (Primary Status Filters) -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                     <button type="button" onclick="filterByKPI('ALL')" id="kpi-all" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-sm transition hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Pipeline</span>
+                            <span id="kpi-total-label" class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Clients</span>
                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0">
                                 <i data-lucide="briefcase" class="w-4 h-4"></i>
                             </span>
                         </div>
                         <div class="mt-2 flex items-baseline gap-1.5">
                             <span id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                            <span class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">buyers</span>
+                            <span id="kpi-total-unit" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">buyers</span>
                         </div>
                     </button>
 
@@ -203,10 +221,10 @@
                     </button>
                 </div>
 
-                <!-- Toolbar & Filters -->
+                <!-- Clean Toolbar (All Statuses Dropdown Removed) -->
                 <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                        <div class="relative sm:col-span-5">
+                        <div class="relative sm:col-span-7">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             <input type="text" id="lead-search" oninput="renderLeads()" placeholder="Search name, phone, property, remark..." class="w-full h-10 pl-9 pr-8 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
                             <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
@@ -214,11 +232,7 @@
                             </button>
                         </div>
 
-                        <div class="sm:col-span-3">
-                            <select id="filter-status" onchange="onFilterChange()" class="w-full h-10 px-3 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
-                        </div>
-
-                        <div class="sm:col-span-4 flex items-center gap-1.5">
+                        <div class="sm:col-span-5 flex items-center gap-1.5">
                             <select id="filter-property" onchange="onFilterChange()" class="flex-1 h-10 px-3 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:bg-white focus:outline-none focus:border-emerald-500 truncate"></select>
                             <button type="button" onclick="openSettingsModal('properties')" title="Add, Edit or Delete Property Types" class="h-10 w-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition shrink-0">
                                 <i data-lucide="settings-2" class="w-4 h-4"></i>
@@ -227,12 +241,22 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                        <!-- Quick Due Today Toggle Chip -->
-                        <button type="button" id="due-chip-btn" onclick="toggleDueFilter()" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
-                            <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Due Today</span>
-                            <span id="due-chip-count" class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[11px] font-extrabold">0</span>
-                        </button>
+                        <!-- Quick Filter Chips: Due Today, Not Interested & Custom Statuses -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="due-chip-btn" onclick="toggleQuickFilter('DUE')" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Due Today</span>
+                                <span id="due-chip-count" class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[11px] font-extrabold">0</span>
+                            </button>
+
+                            <button type="button" id="declined-chip-btn" onclick="toggleQuickFilter('DECLINED')" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+                                <i data-lucide="user-x" class="w-3.5 h-3.5 shrink-0"></i>
+                                <span>Not Interested</span>
+                                <span id="declined-chip-count" class="px-1.5 py-0.5 rounded-md bg-rose-200/70 text-rose-900 text-[11px] font-extrabold">0</span>
+                            </button>
+
+                            <div id="custom-status-chips" class="contents"></div>
+                        </div>
 
                         <!-- Action Buttons -->
                         <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
@@ -254,7 +278,7 @@
 
                             <button type="button" onclick="openLeadModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-sm transition">
                                 <i data-lucide="plus" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                                <span class="truncate">Add Lead</span>
+                                <span id="add-btn-label" class="truncate">Add Client</span>
                             </button>
                         </div>
                     </div>
@@ -263,9 +287,13 @@
                     <div id="bulk-bar" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/80 px-3 py-2 rounded-xl">
                         <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
                             <span id="bulk-count" class="px-2 py-0.5 rounded-md bg-slate-900 text-white">0</span>
-                            <span>leads selected</span>
+                            <span>selected</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="bulkSwitchContactType()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition">
+                                <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
+                                <span id="bulk-switch-tag-label">Tag as Broker</span>
+                            </button>
                             <select id="bulk-property-select" onchange="bulkChangeProperty(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
                             <select id="bulk-status-select" onchange="bulkChangeStatus(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
                             <button type="button" onclick="requestBulkDeleteSelected()" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">
@@ -284,7 +312,7 @@
                                     <th class="py-3.5 pl-4 pr-2 w-10">
                                         <input type="checkbox" id="select-all-cb" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
                                     </th>
-                                    <th class="py-3.5 px-3">Client Details</th>
+                                    <th id="th-contact-col" class="py-3.5 px-3">Client Details</th>
                                     <th class="py-3.5 px-4">Property Type & Budget</th>
                                     <th class="py-3.5 px-4">Status</th>
                                     <th class="py-3.5 px-4">Follow-up & Remarks</th>
@@ -296,7 +324,7 @@
                     </div>
                 </div>
 
-                <!-- Optimized Mobile Client Cards Stack -->
+                <!-- Optimized Mobile Cards Stack -->
                 <div id="leads-mobile-list" class="md:hidden space-y-3"></div>
 
                 <!-- Empty State -->
@@ -305,13 +333,14 @@
                         <i data-lucide="users" class="w-6 h-6"></i>
                     </div>
                     <h3 id="empty-state-title" class="text-base font-bold text-slate-900">No leads found</h3>
-                    <p id="empty-state-sub" class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.</p>
+                    <p id="empty-state-sub" class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a contact or import an Excel/CSV sheet to sync across your devices.</p>
                     <div class="mt-5 flex items-center justify-center gap-2">
                         <button type="button" id="reset-filters-btn" onclick="resetAllFilters()" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200">
                             Clear Filters
                         </button>
                         <button type="button" onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-sm">
-                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i> Add Lead
+                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i>
+                            <span id="empty-add-label">Add Client</span>
                         </button>
                     </div>
                 </div>
@@ -320,7 +349,7 @@
                 <div class="flex items-center justify-between gap-3 text-xs text-slate-500 px-1">
                     <div class="flex items-center gap-2 min-w-0">
                         <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                        <span class="truncate">Status updates automatically schedule the next follow-up date & sync across devices.</span>
+                        <span class="truncate">Due calls sabse upar dikhti hain • Broker tag dene ke liye <b>Edit</b> open karein.</span>
                     </div>
                 </div>
             </section>
@@ -329,22 +358,44 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 1: ADD / EDIT LEAD                   -->
+    <!-- MODAL 1: ADD / EDIT CLIENT OR BROKER       -->
     <!-- ========================================== -->
     <div id="lead-modal" onclick="onBackdropClick(event, closeLeadModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 id="lead-modal-title" class="text-base font-extrabold text-slate-900">Add New Lead</h3>
+                <h3 id="lead-modal-title" class="text-base font-extrabold text-slate-900">Add New Client</h3>
                 <button type="button" onclick="closeLeadModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <form id="lead-form" onsubmit="saveLead(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                 <input type="hidden" id="lead-id">
+
+                <!-- Contact Tag Selector: Client vs Broker -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Contact Tag</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="lead-contact-type" value="client" checked onchange="syncModalContactLabels(this.value)" class="peer sr-only">
+                            <div class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-800 transition">
+                                <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                                <span>Client / Buyer</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="lead-contact-type" value="broker" onchange="syncModalContactLabels(this.value)" class="peer sr-only">
+                            <div class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-800 transition">
+                                <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
+                                <span>Broker Tag</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Client Name *</label>
-                        <input type="text" id="lead-name" required placeholder="Enter client name" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                        <label id="lead-name-label" class="block text-xs font-bold text-slate-700 mb-1">Client Name *</label>
+                        <input type="text" id="lead-name" required placeholder="Enter name" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
@@ -361,7 +412,7 @@
                         <select id="lead-property" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-emerald-500"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Budget</label>
+                        <label id="lead-budget-label" class="block text-xs font-bold text-slate-700 mb-1">Budget</label>
                         <input type="text" id="lead-budget" placeholder="Enter budget (optional)" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
@@ -383,20 +434,20 @@
 
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-bold text-slate-700">Lead Status (Auto Follow-up)</label>
+                        <label class="block text-xs font-bold text-slate-700">Status (Auto Follow-up)</label>
                         <button type="button" onclick="closeLeadModal(); openSettingsModal('statuses');" class="text-[11px] font-semibold text-emerald-700 hover:underline">+ Edit Statuses</button>
                     </div>
-                    <div id="lead-status-radios" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                    <div id="lead-status-radios" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Remark</label>
-                    <textarea id="lead-notes" rows="3" placeholder="Write remark or client requirement..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Remark (Optional)</label>
+                    <textarea id="lead-notes" rows="3" placeholder="Write remark, inventory, or requirement..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeLeadModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                    <button type="submit" id="save-lead-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60">Save Lead</button>
+                    <button type="submit" id="save-lead-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60">Save</button>
                 </div>
             </form>
         </div>
@@ -409,7 +460,7 @@
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[90dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div class="min-w-0 pr-2">
-                    <h3 id="remark-modal-title" class="text-base font-extrabold text-slate-900 truncate">Client Remarks</h3>
+                    <h3 id="remark-modal-title" class="text-base font-extrabold text-slate-900 truncate">Remarks</h3>
                     <p id="remark-modal-sub" class="text-xs text-slate-500 font-mono mt-0.5 truncate"></p>
                 </div>
                 <button type="button" onclick="closeRemarkModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
@@ -420,7 +471,7 @@
             <div class="p-5 space-y-4 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                 <form onsubmit="savePopupRemark(event)" class="space-y-2.5">
                     <label class="block text-xs font-bold text-slate-700">Add New Remark</label>
-                    <textarea id="remark-popup-input" rows="2" required placeholder="Type new remark..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
+                    <textarea id="remark-popup-input" rows="2" required placeholder="Type your remark..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
                     <div class="flex items-center justify-between gap-2">
                         <button type="button" onclick="openFollowupFromRemark()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition truncate">
                             <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
@@ -435,7 +486,7 @@
 
                 <div class="pt-2 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">All Saved Remarks & Activity</span>
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Saved Remarks</span>
                         <span id="remark-total-badge" class="text-[11px] font-bold text-slate-500">0</span>
                     </div>
                     <div id="remark-history-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
@@ -515,7 +566,7 @@
                 <div id="sec-statuses" class="space-y-3">
                     <div>
                         <h4 class="text-sm font-extrabold text-slate-900">Pipeline Statuses & Auto Follow-up Rule</h4>
-                        <p class="text-xs text-slate-500">Choose how many days out the follow-up date auto-schedules for each stage.</p>
+                        <p class="text-xs text-slate-500">Har status ke saath apne aap set hone wala follow-up din chunein.</p>
                     </div>
                     <form onsubmit="addLeadStatus(event)" class="flex flex-wrap sm:flex-nowrap gap-2">
                         <input type="text" id="new-status-name" required placeholder="Add new stage..." class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
@@ -595,7 +646,7 @@
                 <div class="min-w-0 pr-2">
                     <div class="flex items-center gap-2">
                         <h3 class="text-base font-extrabold text-slate-900 truncate">WhatsApp AI Message</h3>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                        <span id="wa-ai-role-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                             <i data-lucide="sparkles" class="w-3 h-3"></i> AI
                         </span>
                     </div>
@@ -617,14 +668,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Kis regarding message karna hai?</label>
-                    <div class="flex flex-wrap gap-1.5 mb-2.5">
-                        <button type="button" onclick="pickWaIntent('follow-up')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">👋 Follow-up</button>
-                        <button type="button" onclick="pickWaIntent('site-visit')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📍 Site Visit</button>
-                        <button type="button" onclick="pickWaIntent('brochure')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📄 Brochure / Details</button>
-                        <button type="button" onclick="pickWaIntent('offer')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">💰 Best Price Offer</button>
-                        <button type="button" onclick="pickWaIntent('missed')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">📞 Missed Call</button>
-                        <button type="button" onclick="pickWaIntent('closing')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">🤝 Token / Next Step</button>
-                    </div>
+                    <div id="wa-intent-chips" class="flex flex-wrap gap-1.5 mb-2.5"></div>
                     <div class="flex gap-2">
                         <input type="text" id="wa-ai-prompt" oninput="waAiIntentKey=''" onkeydown="if(event.key==='Enter'){event.preventDefault();generateWaAiMessage(false);}" placeholder="Apne words mein likhein (e.g. kal 5 baje visit ke liye puchna hai)..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
                         <button type="button" onclick="generateWaAiMessage(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shrink-0 transition">
@@ -682,7 +726,8 @@
             { name: 'New', color: 'blue', autoDays: '0' },
             { name: 'Follow-up', color: 'purple', autoDays: '1' },
             { name: 'Site Visit', color: 'amber', autoDays: '0' },
-            { name: 'Closed', color: 'emerald', autoDays: 'clear' }
+            { name: 'Closed', color: 'emerald', autoDays: 'clear' },
+            { name: 'Not Interested', color: 'rose', autoDays: 'clear' }
         ];
 
         const DEFAULT_CONFIG = {
@@ -691,6 +736,7 @@
             defaultWaLang: 'hinglish',
             savedStatusFilter: 'ALL',
             savedPropertyFilter: 'ALL',
+            declinedStatusSeeded: true,
             propertyTypes: [],
             statuses: JSON.parse(JSON.stringify(DEFAULT_STATUSES))
         };
@@ -704,7 +750,6 @@
             slate: { badge: 'bg-slate-100 text-slate-700 border-slate-300', dot: 'bg-slate-500', bar: 'border-l-slate-400', radio: 'peer-checked:bg-slate-100 peer-checked:border-slate-500 peer-checked:text-slate-800' }
         };
 
-        // IST (UTC+5:30) ISO date helper
         const todayISO = (offsetDays = 0) => {
             const d = new Date(Date.now() + 19800000 + offsetDays * 86400000);
             const y = d.getUTCFullYear();
@@ -720,10 +765,7 @@
             if (typeof val === 'number' && val > 25569 && val < 70000) {
                 const ms = Math.round((val - 25569) * 86400 * 1000);
                 const d = new Date(ms);
-                const y = d.getUTCFullYear();
-                const m = String(d.getUTCMonth() + 1).padStart(2, '0');
-                const day = String(d.getUTCDate()).padStart(2, '0');
-                return `${y}-${m}-${day}`;
+                return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
             }
             const s = String(val).trim();
             if (isValidISODate(s)) return s;
@@ -737,13 +779,13 @@
 
         const nowStamp = () => new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-        const isSystemLog = text => /^(🔄 Status:|💬 WhatsApp:)/.test(String(text || '').trim());
-
         let currentUser = null;
         let unsubLeads = null;
         let unsubUserDoc = null;
         let rawLeadDocs = [];
         let leads = [];
+        let activeContactTab = 'client'; // 'client' | 'broker'
+        let activeStatusFilter = 'ALL';  // Controlled via KPI cards & quick chips
         let crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         let selectedLeadIds = new Set();
         let activeRemarkLeadId = null;
@@ -800,25 +842,40 @@
             }
         }
 
+        // Strict Status Classification
+        function isDeclinedStatus(statusName) {
+            const k = String(statusName || '').trim().toLowerCase();
+            return k.includes('not interested') || k.includes('declin') || k.includes('drop') || k.includes('lost') || k.includes('mana') || k.includes('cancel') || k.includes('reject');
+        }
+
+        function isWonStatus(statusName) {
+            const k = String(statusName || '').trim().toLowerCase();
+            return !isDeclinedStatus(k) && (k.includes('close') || k.includes('won') || k.includes('book') || k.includes('deal done'));
+        }
+
+        function isTerminalStatus(statusName) {
+            return isWonStatus(statusName) || isDeclinedStatus(statusName);
+        }
+
+        function isVisitStatus(statusName) {
+            const k = String(statusName || '').trim().toLowerCase();
+            return !isTerminalStatus(k) && k.includes('visit');
+        }
+
+        function isStandardStatus(statusName) {
+            const k = String(statusName || '').trim().toLowerCase();
+            return k === 'new' || k === 'follow-up' || isVisitStatus(k) || isWonStatus(k) || isDeclinedStatus(k);
+        }
+
         function inferAutoDaysForStatus(statusName) {
             const key = String(statusName || '').trim().toLowerCase();
-            if (key.includes('close') || key.includes('won') || key.includes('drop') || key.includes('lost')) return 'clear';
+            if (isTerminalStatus(key)) return 'clear';
             if (key.includes('visit') || key.includes('new')) return '0';
             return '1';
         }
 
-        function isClosedStatus(statusName) {
-            const key = String(statusName || '').trim().toLowerCase();
-            const found = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === key);
-            if (found && String(found.autoDays) === 'clear') return true;
-            return key.includes('close') || key.includes('won') || key.includes('drop') || key.includes('lost');
-        }
-
-        function isVisitStatus(statusName) {
-            return String(statusName || '').trim().toLowerCase().includes('visit');
-        }
-
         function computeAutoFollowupDate(statusName, currentFollowupDate = '') {
+            if (isTerminalStatus(statusName)) return '';
             const found = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === String(statusName || '').trim().toLowerCase());
             const rule = found && found.autoDays !== undefined ? String(found.autoDays) : inferAutoDaysForStatus(statusName);
 
@@ -833,10 +890,62 @@
             return target;
         }
 
+        // Daily Focus Priority: Overdue (0) -> Due Today (1) -> Active (2) -> Closed/Won (3) -> Not Interested (4)
+        function getLeadPriorityRank(lead, today) {
+            if (isDeclinedStatus(lead.status)) return 4;
+            if (isWonStatus(lead.status)) return 3;
+            if (isValidISODate(lead.followupDate)) {
+                if (lead.followupDate < today) return 0;
+                if (lead.followupDate === today) return 1;
+            }
+            return 2;
+        }
+
+        function getTabLeads(tab = activeContactTab) {
+            return leads.filter(l => l.contactType === tab);
+        }
+
+        function switchContactTab(tab) {
+            if (tab !== 'client' && tab !== 'broker') return;
+            activeContactTab = tab;
+            selectedLeadIds.clear();
+
+            const btnClient = document.getElementById('tab-client');
+            const btnBroker = document.getElementById('tab-broker');
+
+            if (tab === 'client') {
+                btnClient.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm';
+                btnBroker.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                document.getElementById('kpi-total-label').textContent = 'Total Clients';
+                document.getElementById('kpi-total-unit').textContent = 'buyers';
+                document.getElementById('add-btn-label').textContent = 'Add Client';
+                document.getElementById('empty-add-label').textContent = 'Add Client';
+                document.getElementById('th-contact-col').textContent = 'Client Details';
+                document.getElementById('bulk-switch-tag-label').textContent = 'Tag as Broker';
+            } else {
+                btnBroker.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-950 shadow-sm';
+                btnClient.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+                document.getElementById('kpi-total-label').textContent = 'Total Brokers';
+                document.getElementById('kpi-total-unit').textContent = 'partners';
+                document.getElementById('add-btn-label').textContent = 'Add Broker';
+                document.getElementById('empty-add-label').textContent = 'Add Broker';
+                document.getElementById('th-contact-col').textContent = 'Broker Details';
+                document.getElementById('bulk-switch-tag-label').textContent = 'Move to Client';
+            }
+
+            renderLeads();
+        }
+
         function recomputeLeadsFromRaw() {
+            const today = todayISO(0);
             leads = rawLeadDocs
                 .map(d => normalizeLeadDoc(d.id, d.data))
-                .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+                .sort((a, b) => {
+                    const pa = getLeadPriorityRank(a, today);
+                    const pb = getLeadPriorityRank(b, today);
+                    if (pa !== pb) return pa - pb;
+                    return (b.updatedAtMs || 0) - (a.updatedAtMs || 0);
+                });
 
             const liveIds = new Set(leads.map(l => l.id));
             selectedLeadIds.forEach(id => { if (!liveIds.has(id)) selectedLeadIds.delete(id); });
@@ -868,6 +977,8 @@
             if (unsubUserDoc) unsubUserDoc();
             unsubUserDoc = db.collection('users').doc(user.uid).onSnapshot(doc => {
                 const data = doc.exists ? doc.data() : {};
+                let needsSave = false;
+
                 if (data.crmConfig) {
                     const loadedStatuses = Array.isArray(data.crmConfig.statuses) && data.crmConfig.statuses.length
                         ? data.crmConfig.statuses.map(s => ({
@@ -877,9 +988,15 @@
                         })).filter(s => s.name)
                         : JSON.parse(JSON.stringify(DEFAULT_STATUSES));
 
+                    if (!data.crmConfig.declinedStatusSeeded && !loadedStatuses.some(s => isDeclinedStatus(s.name))) {
+                        loadedStatuses.push({ name: 'Not Interested', color: 'rose', autoDays: 'clear' });
+                        needsSave = true;
+                    }
+
                     crmConfig = {
                         ...DEFAULT_CONFIG,
                         ...data.crmConfig,
+                        declinedStatusSeeded: true,
                         title: data.crmConfig.title === 'True Invest CRM' ? 'TRUE INVEST' : (data.crmConfig.title || 'TRUE INVEST'),
                         propertyTypes: Array.isArray(data.crmConfig.propertyTypes) ? data.crmConfig.propertyTypes.filter(Boolean) : [],
                         statuses: loadedStatuses.length ? loadedStatuses : JSON.parse(JSON.stringify(DEFAULT_STATUSES))
@@ -887,6 +1004,8 @@
                 } else {
                     crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
                 }
+
+                if (needsSave) saveUserCloudState({ crmConfig });
 
                 waAiLang = crmConfig.defaultWaLang || 'hinglish';
                 applyWorkspaceConfigUI();
@@ -909,11 +1028,12 @@
             const rawFu = raw.followupDate !== undefined ? raw.followupDate : (raw.followup || '');
             const followupDate = isValidISODate(rawFu) ? String(rawFu).trim() : '';
 
+            const rawType = String(raw.contactType || raw.role || '').trim().toLowerCase();
+            const contactType = (rawType === 'broker' || raw.isBroker === true) ? 'broker' : 'client';
+
             const rawStatus = String(raw.status || '').trim();
             const matchedConfigStatus = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === rawStatus.toLowerCase());
-            const status = rawStatus.toLowerCase() === 'not interested'
-                ? (crmConfig.statuses[0]?.name || 'New')
-                : (matchedConfigStatus ? matchedConfigStatus.name : (rawStatus || crmConfig.statuses[0]?.name || 'New'));
+            const status = matchedConfigStatus ? matchedConfigStatus.name : (rawStatus || crmConfig.statuses[0]?.name || 'New');
 
             const merged = [];
             const seen = new Set();
@@ -935,10 +1055,7 @@
                 merged.unshift({ text: topNote, time: 'Latest' });
             }
 
-            // Prefer latest real manual note for card display, falling back to latest log if none
-            const latestManual = merged.find(item => !isSystemLog(item.text))?.text || '';
-            const latestDisplay = latestManual || merged[0]?.text || topNote || '';
-
+            const latestDisplay = merged[0]?.text || topNote || '';
             const updatedAtMs = typeof raw.updatedAt === 'number'
                 ? raw.updatedAt
                 : (raw.updatedAt ? Date.parse(raw.updatedAt) || 0 : 0);
@@ -946,14 +1063,14 @@
             return {
                 id,
                 ownerId: raw.ownerId || currentUser?.uid || '',
-                name: String(raw.name || '').trim() || 'Unnamed Client',
+                contactType,
+                name: String(raw.name || '').trim() || 'Unnamed Contact',
                 phone: String(raw.phone || '').trim(),
                 property: prop,
                 budget: String(raw.budget || '').trim(),
                 status,
-                followupDate,
+                followupDate: isTerminalStatus(status) ? '' : followupDate,
                 notes: latestDisplay,
-                manualNote: latestManual,
                 remarkHistory: merged,
                 updatedAtMs
             };
@@ -1009,9 +1126,12 @@
             const curPropFilter = applySavedFilters
                 ? (crmConfig.savedPropertyFilter || 'ALL')
                 : (document.getElementById('filter-property')?.value || 'ALL');
-            const curStatusFilter = applySavedFilters
-                ? (crmConfig.savedStatusFilter || 'ALL')
-                : (document.getElementById('filter-status')?.value || 'ALL');
+
+            if (applySavedFilters) {
+                const validSt = ['ALL', 'DUE', 'ACTIVE', 'VISIT', 'CLOSED', 'DECLINED', ...crmConfig.statuses.map(s => s.name)];
+                const savedSt = crmConfig.savedStatusFilter || 'ALL';
+                activeStatusFilter = validSt.includes(savedSt) ? savedSt : 'ALL';
+            }
 
             const propOptionsHtml = crmConfig.propertyTypes.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
             const statusOptionsHtml = crmConfig.statuses.map(s => `<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join('');
@@ -1020,14 +1140,6 @@
             if (filterPropEl) {
                 filterPropEl.innerHTML = `<option value="ALL">All Property Types</option>` + propOptionsHtml;
                 filterPropEl.value = crmConfig.propertyTypes.includes(curPropFilter) ? curPropFilter : 'ALL';
-            }
-
-            const filterStEl = document.getElementById('filter-status');
-            if (filterStEl) {
-                filterStEl.innerHTML = `<option value="ALL">All Statuses</option><option value="DUE">Due Today & Overdue</option><option value="ACTIVE">New & Follow-up</option><option value="VISIT">Site Visits</option><option value="CLOSED">Closed Deals</option>` + statusOptionsHtml;
-                const validSt = ['ALL', 'DUE', 'ACTIVE', 'VISIT', 'CLOSED', ...crmConfig.statuses.map(s => s.name)];
-                filterStEl.value = validSt.includes(curStatusFilter) ? curStatusFilter : 'ALL';
-                highlightActiveKpi(filterStEl.value);
             }
 
             const leadPropEl = document.getElementById('lead-property');
@@ -1047,14 +1159,39 @@
 
             const radioWrap = document.getElementById('lead-status-radios');
             if (radioWrap) {
+                const prevChecked = document.querySelector('input[name="lead-status"]:checked')?.value || '';
                 radioWrap.innerHTML = crmConfig.statuses.map((s, idx) => {
                     const cs = COLOR_STYLES[s.color] || COLOR_STYLES.slate;
+                    const isChecked = prevChecked ? (prevChecked.toLowerCase() === s.name.toLowerCase()) : idx === 0;
                     return `<label class="cursor-pointer">
-                        <input type="radio" name="lead-status" value="${escapeHTML(s.name)}" onchange="onModalStatusChange(this.value)" class="peer sr-only" ${idx === 0 ? 'checked' : ''}>
+                        <input type="radio" name="lead-status" value="${escapeHTML(s.name)}" onchange="onModalStatusChange(this.value)" class="peer sr-only" ${isChecked ? 'checked' : ''}>
                         <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 ${cs.radio} transition truncate">${escapeHTML(s.name)}</div>
                     </label>`;
                 }).join('');
             }
+
+            renderCustomStatusChips();
+            highlightActiveKpi(activeStatusFilter);
+        }
+
+        function renderCustomStatusChips() {
+            const container = document.getElementById('custom-status-chips');
+            if (!container) return;
+            const extras = crmConfig.statuses.filter(s => !isStandardStatus(s.name));
+            if (!extras.length) {
+                container.innerHTML = '';
+                return;
+            }
+            const tabList = getTabLeads();
+            container.innerHTML = extras.map(s => {
+                const count = tabList.filter(l => l.status.trim().toLowerCase() === s.name.trim().toLowerCase()).length;
+                const isActive = activeStatusFilter.toLowerCase() === s.name.toLowerCase();
+                const cs = COLOR_STYLES[s.color] || COLOR_STYLES.slate;
+                return `<button type="button" data-status="${escapeHTML(s.name)}" onclick="toggleQuickFilter(this.dataset.status)" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border ${isActive ? 'border-2 border-slate-900 bg-slate-900 text-white' : cs.badge} transition">
+                    <span>${escapeHTML(s.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-white/70 text-slate-800'} text-[11px] font-extrabold">${count}</span>
+                </button>`;
+            }).join('');
         }
 
         function onModalStatusChange(newStatus) {
@@ -1063,24 +1200,22 @@
         }
 
         function onFilterChange() {
-            const st = document.getElementById('filter-status').value;
             const pr = document.getElementById('filter-property').value;
-            highlightActiveKpi(st);
+            highlightActiveKpi(activeStatusFilter);
             renderLeads();
-            crmConfig.savedStatusFilter = st;
+            crmConfig.savedStatusFilter = activeStatusFilter;
             crmConfig.savedPropertyFilter = pr;
             saveUserCloudState({ crmConfig });
         }
 
-        function toggleDueFilter() {
-            const sel = document.getElementById('filter-status');
-            sel.value = sel.value === 'DUE' ? 'ALL' : 'DUE';
+        function toggleQuickFilter(filterKey) {
+            activeStatusFilter = activeStatusFilter === filterKey ? 'ALL' : filterKey;
             onFilterChange();
         }
 
         function resetAllFilters() {
             document.getElementById('lead-search').value = '';
-            document.getElementById('filter-status').value = 'ALL';
+            activeStatusFilter = 'ALL';
             document.getElementById('filter-property').value = 'ALL';
             onFilterChange();
         }
@@ -1111,15 +1246,16 @@
         }
 
         // ==========================================
-        // REMARK POP-UP MODAL
+        // REMARK POP-UP MODAL (USER REMARKS ONLY)
         // ==========================================
         function openRemarkModal(leadId) {
             const lead = leads.find(l => l.id === leadId);
             if (!lead) return;
             activeRemarkLeadId = leadId;
 
+            const rolePrefix = lead.contactType === 'broker' ? 'Broker • ' : '';
             document.getElementById('remark-modal-title').textContent = `Remarks — ${lead.name}`;
-            document.getElementById('remark-modal-sub').textContent = `${lead.phone}${lead.property ? ' • ' + lead.property : ''}`;
+            document.getElementById('remark-modal-sub').textContent = `${rolePrefix}${lead.phone}${lead.property ? ' • ' + lead.property : ''}`;
             document.getElementById('remark-popup-input').value = '';
             document.getElementById('remark-fu-label').textContent = lead.followupDate ? `Follow-up: ${formatShortDate(lead.followupDate)}` : 'Set Follow-up';
 
@@ -1145,27 +1281,24 @@
             document.getElementById('remark-fu-label').textContent = lead.followupDate ? `Follow-up: ${formatShortDate(lead.followupDate)}` : 'Set Follow-up';
 
             if (!history.length) {
-                listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">No remarks saved yet. Type above to add your first remark.</div>`;
+                listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">No remarks saved yet. Type above to add your own remark.</div>`;
                 return;
             }
 
-            listEl.innerHTML = history.map((item, idx) => {
-                const sys = isSystemLog(item.text);
-                return `
-                <div class="${sys ? 'bg-slate-50/70 border-slate-200/70' : (idx === 0 ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200/80')} border rounded-xl p-3 flex items-start justify-between gap-2">
+            listEl.innerHTML = history.map((item, idx) => `
+                <div class="${idx === 0 ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200/80'} border rounded-xl p-3 flex items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-semibold text-slate-400">${escapeHTML(item.time || '')}</span>
-                            ${idx === 0 && !sys ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Latest</span>` : ''}
-                            ${sys ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">Activity</span>` : ''}
+                            ${idx === 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Latest</span>` : ''}
                         </div>
-                        <div class="text-xs sm:text-sm ${sys ? 'text-slate-600 font-normal' : 'text-slate-800 font-medium'} mt-1 whitespace-pre-wrap break-words">${escapeHTML(item.text)}</div>
+                        <div class="text-xs sm:text-sm text-slate-800 font-medium mt-1 whitespace-pre-wrap break-words">${escapeHTML(item.text)}</div>
                     </div>
                     <button type="button" onclick="deleteSingleRemark(${idx})" title="Delete this remark" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg shrink-0">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
-                </div>`;
-            }).join('');
+                </div>
+            `).join('');
             lucide.createIcons();
         }
 
@@ -1203,10 +1336,10 @@
             try {
                 const hist = [...(lead.remarkHistory || [])];
                 hist.splice(remarkIdx, 1);
-                const latestManual = hist.find(i => !isSystemLog(i.text))?.text || hist[0]?.text || '';
+                const latest = hist[0]?.text || '';
                 await db.collection('leads').doc(lead.id).update({
-                    notes: latestManual,
-                    remark: latestManual,
+                    notes: latest,
+                    remark: latest,
                     remarkHistory: hist,
                     updatedAt: Date.now()
                 });
@@ -1319,7 +1452,7 @@
                     const usage = leads.filter(l => l.property === p).length;
                     return `<div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl">
                         <input type="text" value="${escapeHTML(p)}" data-idx="${idx}" onchange="renamePropertyType(+this.dataset.idx, this.value)" class="flex-1 bg-transparent text-sm font-semibold text-slate-800 focus:bg-white focus:px-2 focus:py-1 rounded-lg border border-transparent focus:border-emerald-500 transition">
-                        <span class="text-[11px] font-semibold text-slate-400 shrink-0">${usage} leads</span>
+                        <span class="text-[11px] font-semibold text-slate-400 shrink-0">${usage}</span>
                         <button type="button" data-idx="${idx}" onclick="deletePropertyType(+this.dataset.idx)" title="Delete Property Type" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
@@ -1490,26 +1623,34 @@
         }
 
         // ==========================================
-        // COUNTERS & FILTERING
+        // COUNTERS & FILTERING (TAB-SCOPED)
         // ==========================================
         function updateCounters() {
             const today = todayISO(0);
-            const activeList = leads.filter(l => !isClosedStatus(l.status) && !isVisitStatus(l.status));
-            const dueToday = leads.filter(l => !isClosedStatus(l.status) && isValidISODate(l.followupDate) && l.followupDate <= today).length;
-            const visitsCount = leads.filter(l => !isClosedStatus(l.status) && isVisitStatus(l.status)).length;
-            const closedCount = leads.filter(l => isClosedStatus(l.status)).length;
+            const clientTotal = leads.filter(l => l.contactType === 'client').length;
+            const brokerTotal = leads.filter(l => l.contactType === 'broker').length;
+            document.getElementById('nav-client-count').textContent = clientTotal;
+            document.getElementById('nav-broker-count').textContent = brokerTotal;
 
-            document.getElementById('nav-lead-count').textContent = leads.length;
-            document.getElementById('stat-total').textContent = leads.length;
+            const tabList = getTabLeads();
+            const activeList = tabList.filter(l => !isTerminalStatus(l.status) && !isVisitStatus(l.status));
+            const dueToday = tabList.filter(l => !isTerminalStatus(l.status) && isValidISODate(l.followupDate) && l.followupDate <= today).length;
+            const visitsCount = tabList.filter(l => isVisitStatus(l.status)).length;
+            const closedCount = tabList.filter(l => isWonStatus(l.status)).length;
+            const declinedCount = tabList.filter(l => isDeclinedStatus(l.status)).length;
+
+            document.getElementById('stat-total').textContent = tabList.length;
             document.getElementById('stat-active').textContent = activeList.length;
             document.getElementById('stat-due-badge').textContent = dueToday > 0 ? `${dueToday} due today` : 'to connect';
             document.getElementById('stat-visits').textContent = visitsCount;
             document.getElementById('stat-closed').textContent = closedCount;
             document.getElementById('due-chip-count').textContent = dueToday;
+            document.getElementById('declined-chip-count').textContent = declinedCount;
+            renderCustomStatusChips();
         }
 
         function filterByKPI(key) {
-            document.getElementById('filter-status').value = key;
+            activeStatusFilter = (key !== 'ALL' && activeStatusFilter === key) ? 'ALL' : key;
             onFilterChange();
         }
 
@@ -1522,7 +1663,7 @@
             const map = { ALL: 'kpi-all', ACTIVE: 'kpi-active', VISIT: 'kpi-visit', CLOSED: 'kpi-closed' };
             let targetId = map[filterVal];
             if (!targetId && isVisitStatus(filterVal)) targetId = 'kpi-visit';
-            if (!targetId && isClosedStatus(filterVal)) targetId = 'kpi-closed';
+            if (!targetId && isWonStatus(filterVal)) targetId = 'kpi-closed';
 
             const activeCard = targetId ? document.getElementById(targetId) : null;
             if (activeCard) {
@@ -1537,6 +1678,14 @@
                     ? 'h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border-2 border-amber-600 bg-amber-100 text-amber-950 transition'
                     : 'h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
             }
+
+            const decBtn = document.getElementById('declined-chip-btn');
+            if (decBtn) {
+                const isDecActive = filterVal === 'DECLINED' || isDeclinedStatus(filterVal);
+                decBtn.className = isDecActive
+                    ? 'h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border-2 border-rose-600 bg-rose-100 text-rose-950 transition'
+                    : 'h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+            }
         }
 
         function clearSearch() {
@@ -1547,11 +1696,11 @@
 
         function getStatusStyleObj(statusName) {
             const found = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === String(statusName || '').trim().toLowerCase());
-            return COLOR_STYLES[found?.color] || COLOR_STYLES.slate;
+            return COLOR_STYLES[found?.color] || (isDeclinedStatus(statusName) ? COLOR_STYLES.rose : COLOR_STYLES.slate);
         }
 
         function formatClickableFollowup(lead, isMobile = false) {
-            if (isClosedStatus(lead.status)) return '';
+            if (isTerminalStatus(lead.status)) return '';
             const dateStr = lead.followupDate;
             const today = todayISO(0);
             if (!isValidISODate(dateStr)) {
@@ -1579,6 +1728,10 @@
             return digits;
         }
 
+        function isCallablePhone(phone) {
+            return String(phone || '').replace(/\D/g, '').length >= 7;
+        }
+
         async function copyTextVal(val, msg = 'Copied') {
             if (!val) return;
             try {
@@ -1601,8 +1754,28 @@
             }
         }
 
+        // Bulk Tag Switch (No Auto-Remarks)
+        async function bulkSwitchContactType() {
+            if (selectedLeadIds.size === 0) return;
+            const ids = [...selectedLeadIds];
+            const nextType = activeContactTab === 'broker' ? 'client' : 'broker';
+            try {
+                await commitChunkedBatch(ids, (b, id) => {
+                    b.update(db.collection('leads').doc(id), {
+                        contactType: nextType,
+                        isBroker: nextType === 'broker',
+                        updatedAt: Date.now()
+                    });
+                });
+                selectedLeadIds.clear();
+                showToast(nextType === 'broker' ? `Tagged ${ids.length} contacts as Broker` : `Moved ${ids.length} contacts to Clients`);
+            } catch (err) {
+                showToast('Bulk tag update failed', 'error');
+            }
+        }
+
         // ==========================================
-        // SMART HUMANLY WHATSAPP AI
+        // SMART HUMANLY WHATSAPP AI (NO AUTO-REMARKS)
         // ==========================================
         function openWaAiModal(leadId) {
             const lead = leads.find(l => l.id === leadId);
@@ -1611,8 +1784,39 @@
             waAiVariant = 0;
             waAiIntentKey = '';
 
+            const isBroker = lead.contactType === 'broker';
+            const roleBadge = document.getElementById('wa-ai-role-badge');
+            roleBadge.className = isBroker
+                ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0'
+                : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+            roleBadge.innerHTML = isBroker
+                ? '<i data-lucide="handshake" class="w-3 h-3"></i> Broker AI'
+                : '<i data-lucide="sparkles" class="w-3 h-3"></i> Client AI';
+
             document.getElementById('wa-ai-client-sub').textContent = `${lead.name} • ${lead.phone}${lead.property ? ' • ' + lead.property : ''}`;
             document.getElementById('wa-ai-prompt').value = '';
+
+            const chips = isBroker
+                ? [
+                    { k: 'broker-req', label: '🤝 Requirement Share' },
+                    { k: 'broker-inv', label: '🏢 Inventory Update' },
+                    { k: 'site-visit', label: '📍 Client Site Visit' },
+                    { k: 'offer', label: '💰 Best Deal / Rate' },
+                    { k: 'missed', label: '📞 Missed Call' }
+                ]
+                : [
+                    { k: 'follow-up', label: '👋 Follow-up' },
+                    { k: 'site-visit', label: '📍 Site Visit' },
+                    { k: 'brochure', label: '📄 Brochure / Details' },
+                    { k: 'offer', label: '💰 Best Price Offer' },
+                    { k: 'missed', label: '📞 Missed Call' },
+                    { k: 'closing', label: '🤝 Token / Next Step' }
+                ];
+
+            document.getElementById('wa-intent-chips').innerHTML = chips.map(c =>
+                `<button type="button" onclick="pickWaIntent('${c.k}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">${c.label}</button>`
+            ).join('');
+
             setWaAiLang(waAiLang, false);
             generateWaAiMessage(false);
 
@@ -1650,7 +1854,9 @@
                 'brochure': 'Brochure, floor plan aur details share karni hain',
                 'offer': 'Best price offer aur deal discuss karni hai',
                 'missed': 'Call connect nahi ho paya, callback puchna hai',
-                'closing': 'Token aur final booking process discuss karna hai'
+                'closing': 'Token aur final booking process discuss karna hai',
+                'broker-req': 'Direct client requirement discuss karni hai',
+                'broker-inv': 'Fresh inventory aur best broker price share karna hai'
             };
             document.getElementById('wa-ai-prompt').value = labels[intentKey] || '';
             generateWaAiMessage(false);
@@ -1661,26 +1867,26 @@
             if (!lead) return;
             if (cycleVariant) waAiVariant = (waAiVariant + 1) % 3;
 
+            const isBroker = lead.contactType === 'broker';
             const owner = crmConfig.owner || 'Aditya';
             const company = crmConfig.title || 'TRUE INVEST';
-            const firstName = (lead.name || '').trim().split(/\s+/)[0] || "Sir/Ma'am";
+            const firstName = (lead.name || '').trim().split(/\s+/)[0] || (isBroker ? 'Bhai' : "Sir/Ma'am");
             const prop = lead.property ? lead.property : '';
             const bud = lead.budget ? ` (${lead.budget})` : '';
-            const lastManual = (lead.manualNote || '').trim();
+            const lastNote = (lead.notes || '').trim();
             const rawPrompt = document.getElementById('wa-ai-prompt').value.trim();
 
-            // If user clicked a preset chip, use that preset. If user typed custom text, ALWAYS honor their text!
             let intent = waAiIntentKey;
             if (!intent) {
                 if (rawPrompt) {
                     if (/^(missed\s*call|not\s*pick|uthaya\s*nahi)$/i.test(rawPrompt)) intent = 'missed';
                     else intent = 'custom';
                 } else {
-                    intent = 'follow-up';
+                    intent = isBroker ? 'broker-inv' : 'follow-up';
                 }
             }
 
-            const contextHint = lastManual && lastManual.length <= 65 ? lastManual : '';
+            const contextHint = lastNote && lastNote.length <= 65 ? lastNote : '';
             let msg = '';
 
             if (waAiLang === 'hinglish') {
@@ -1691,9 +1897,19 @@
                         `Hello ${firstName} ji, ${company} se ${owner} here. Hope aap badhiya hain! Aapki ${propRef} requirement par kuch acche options short-list kiye hain. Free ho toh 2 min call par baat karein?`,
                         `Hi ${firstName} ji, ${owner} here from ${company}. ${contextHint ? `Last baat ke according (${contextHint}), ` : ''}aapki ${propRef} ke liye aage kaise plan karna hai bataiyega.`
                     ],
+                    'broker-inv': [
+                        `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. Mere paas ${prop ? prop + bud + ' ki ' : ''}direct inventory ready hai — koi buyer ho toh bataiyega, smooth closing aur best support rahega.`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here. ${prop ? prop + ' ' : 'Fresh units '}par acchi deal available hai. Aapke paas koi active buyer ho toh connect karein.`,
+                        `Hi ${firstName} ji, ${owner} here from ${company}. ${prop ? prop + bud + ' ' : 'Direct inventory '}ke liye visit aur details share kar sakta hoon — bataiye kab baat karein.`
+                    ],
+                    'broker-req': [
+                        `Hi ${firstName} ji, ${owner} here from ${company}. ${prop ? prop + bud + ' ' : 'Ek genuine buyer requirement '}par kaam chal raha hai — aapke paas koi solid option ho toh share kariyega.`,
+                        `Hello ${firstName} ji, ${company} se ${owner} baat kar raha hoon. Mere paas ${prop ? prop + bud + ' ke liye ' : ''}ready client hai. Koi direct inventory ho toh bataiye, saath mein close karte hain.`,
+                        `Hi ${firstName} ji, ${owner} from ${company}. ${prop ? prop + ' ' : 'Active client '}requirement discuss karni thi — free ho toh 2 min call par connect karein.`
+                    ],
                     'site-visit': [
                         `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se. ${prop ? prop + ' ki ' : ''}site visit plan karni thi — aap bataiye kaunsa day aur time suit karega, main sab arrange kar deta hoon.`,
-                        `Hello ${firstName} ji, ${company} se ${owner} here. Is week ${prop ? prop + ' ' : 'property '}dekhne ka plan banayein? Aap apna preferred slot bata dijiye, main location pin aur timing confirm kar deta hoon.`,
+                        `Hello ${firstName} ji, ${company} se ${owner} here. Is week ${prop ? prop + ' ' : 'property '}dekhne ka plan banayein? Aap apna preferred slot bata dijiye, main timing confirm kar deta hoon.`,
                         `Hi ${firstName} ji, ${owner} here from ${company}. Live property dekhne se kaafi clarity mil jayegi${prop ? ' (' + prop + ')' : ''}. Kal ya weekend par kab comfortable rahenge visit ke liye?`
                     ],
                     'brochure': [
@@ -1732,10 +1948,20 @@
                         `Hello ${firstName}, ${owner} here from ${company}. Hope you're doing well! I've shortlisted a few great options matching ${propRef}. When would be a convenient time to connect?`,
                         `Hi ${firstName}, ${owner} from ${company}. ${contextHint ? `Following up on our last discussion (${contextHint}), ` : ''}wanted to check how you'd like to proceed with ${propRef}.`
                     ],
+                    'broker-inv': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. I have direct inventory available${prop ? ' for ' + prop + bud : ''} — let me know if you have any active buyers looking right now.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Sharing a heads-up on fresh inventory${prop ? ' (' + prop + ')' : ''} with clean paperwork and smooth closing. Let's connect if you have a matching client.`,
+                        `Hi ${firstName}, ${owner} from ${company}. Reach out anytime if you'd like details or a site visit slot${prop ? ' for ' + prop : ''} for your buyers.`
+                    ],
+                    'broker-req': [
+                        `Hi ${firstName}, this is ${owner} from ${company}. Working on a genuine buyer requirement${prop ? ' for ' + prop + bud : ''} — please share if you have any direct options available.`,
+                        `Hello ${firstName}, ${owner} here from ${company}. I have a ready client${prop ? ' looking for ' + prop + bud : ''}. Let's connect if you have a matching unit to close together.`,
+                        `Hi ${firstName}, ${owner} from ${company}. Wanted to discuss an active requirement${prop ? ' (' + prop + ')' : ''} — let me know when you're free for a 2-min call.`
+                    ],
                     'site-visit': [
-                        `Hi ${firstName}, this is ${owner} from ${company}. Would love to host you for a site visit${prop ? ' for ' + prop : ''} — let me know which day and time suits you best.`,
+                        `Hi ${firstName}, this is ${owner} from ${company}. Would love to coordinate a site visit${prop ? ' for ' + prop : ''} — let me know which day and time suits best.`,
                         `Hello ${firstName}, ${owner} here from ${company}. Shall we plan a quick visit${prop ? ' to see ' + prop : ''} this week? Share your preferred slot and I'll arrange everything.`,
-                        `Hi ${firstName}, ${owner} from ${company}. Seeing the property in person will give you much better clarity${prop ? ' (' + prop + ')' : ''}. Would tomorrow or this weekend work for a visit?`
+                        `Hi ${firstName}, ${owner} from ${company}. Seeing the property in person gives much better clarity${prop ? ' (' + prop + ')' : ''}. Would tomorrow or this weekend work for a visit?`
                     ],
                     'brochure': [
                         `Hi ${firstName}, ${owner} here from ${company}. Sharing the brochure and complete details for ${propRef} — have a look and let me know your thoughts.`,
@@ -1744,7 +1970,7 @@
                     ],
                     'offer': [
                         `Hi ${firstName}, this is ${owner} from ${company}. We have a very competitive pricing window${prop ? ' on ' + prop : ''} right now — let me know when we can have a quick word.`,
-                        `Hello ${firstName}, ${owner} here from ${company}. Keeping your budget${bud ? ' of ' + bud : ''} in mind, we can work out a strong deal${prop ? ' for ' + prop : ''}. When are you free to talk?`,
+                        `Hello ${firstName}, ${owner} here from ${company}. Keeping the budget${bud ? ' of ' + bud : ''} in mind, we can work out a strong deal${prop ? ' for ' + prop : ''}. When are you free to talk?`,
                         `Hi ${firstName}, ${owner} from ${company}. There's a great value offer available${prop ? ' on ' + prop : ''} with flexible payment terms. Let's connect for 2 minutes.`
                     ],
                     'missed': [
@@ -1770,7 +1996,7 @@
             document.getElementById('wa-ai-output').value = msg;
         }
 
-        async function sendGeneratedWaMessage() {
+        function sendGeneratedWaMessage() {
             const lead = leads.find(l => l.id === activeWaLeadId);
             if (!lead) return;
             const text = document.getElementById('wa-ai-output').value.trim();
@@ -1782,31 +2008,18 @@
                 : `https://wa.me/?text=${encodeURIComponent(text)}`;
 
             window.open(url, '_blank', 'noopener');
-
-            // Log WhatsApp activity in history without clobbering existing manual note
-            const logEntry = `💬 WhatsApp: ${text.slice(0, 90)}${text.length > 90 ? '...' : ''}`;
-            const updatedHist = [{ text: logEntry, time: nowStamp() }, ...(lead.remarkHistory || [])];
-            const preservedNote = lead.manualNote || logEntry;
-            await db.collection('leads').doc(lead.id).update({
-                notes: preservedNote,
-                remark: preservedNote,
-                remarkHistory: updatedHist,
-                updatedAt: Date.now()
-            }).catch(() => {});
-
             closeWaAiModal();
         }
 
         // ==========================================
-        // RENDER LEADS (DESKTOP TABLE & MOBILE CARDS)
+        // RENDER LEADS (CLEAN DESKTOP TABLE & MOBILE CARDS)
         // ==========================================
         function getFilteredLeads() {
             const search = document.getElementById('lead-search').value.toLowerCase().trim();
-            const statusFilter = document.getElementById('filter-status').value;
             const propFilter = document.getElementById('filter-property').value;
             const today = todayISO(0);
 
-            return leads.filter(lead => {
+            return getTabLeads().filter(lead => {
                 const allRemarksText = (lead.remarkHistory || []).map(r => r.text).join(' ').toLowerCase();
                 const matchesSearch = !search ||
                     lead.name.toLowerCase().includes(search) ||
@@ -1815,17 +2028,19 @@
                     lead.budget.toLowerCase().includes(search) ||
                     lead.property.toLowerCase().includes(search);
 
-                const matchesStatus = statusFilter === 'ALL'
+                const matchesStatus = activeStatusFilter === 'ALL'
                     ? true
-                    : statusFilter === 'DUE'
-                        ? (!isClosedStatus(lead.status) && isValidISODate(lead.followupDate) && lead.followupDate <= today)
-                        : statusFilter === 'ACTIVE'
-                            ? (!isClosedStatus(lead.status) && !isVisitStatus(lead.status))
-                            : statusFilter === 'VISIT'
-                                ? (!isClosedStatus(lead.status) && isVisitStatus(lead.status))
-                                : statusFilter === 'CLOSED'
-                                    ? isClosedStatus(lead.status)
-                                    : lead.status.trim().toLowerCase() === statusFilter.trim().toLowerCase();
+                    : activeStatusFilter === 'DUE'
+                        ? (!isTerminalStatus(lead.status) && isValidISODate(lead.followupDate) && lead.followupDate <= today)
+                        : activeStatusFilter === 'ACTIVE'
+                            ? (!isTerminalStatus(lead.status) && !isVisitStatus(lead.status))
+                            : activeStatusFilter === 'VISIT'
+                                ? isVisitStatus(lead.status)
+                                : activeStatusFilter === 'CLOSED'
+                                    ? isWonStatus(lead.status)
+                                    : activeStatusFilter === 'DECLINED'
+                                        ? isDeclinedStatus(lead.status)
+                                        : lead.status.trim().toLowerCase() === activeStatusFilter.trim().toLowerCase();
 
                 const matchesProp = propFilter === 'ALL' || lead.property === propFilter;
                 return matchesSearch && matchesStatus && matchesProp;
@@ -1835,7 +2050,6 @@
         function renderLeads() {
             updateCounters();
             const search = document.getElementById('lead-search').value.toLowerCase().trim();
-            const statusFilter = document.getElementById('filter-status').value;
             const propFilter = document.getElementById('filter-property').value;
             document.getElementById('clear-search-btn').classList.toggle('hidden', !search);
 
@@ -1851,12 +2065,15 @@
                 mobileList.innerHTML = '';
                 emptyState.classList.remove('hidden');
 
-                const hasActiveFilters = Boolean(search || statusFilter !== 'ALL' || propFilter !== 'ALL');
+                const hasActiveFilters = Boolean(search || activeStatusFilter !== 'ALL' || propFilter !== 'ALL');
+                const noun = activeContactTab === 'broker' ? 'brokers' : 'clients';
                 document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasActiveFilters);
-                document.getElementById('empty-state-title').textContent = hasActiveFilters ? 'No matching leads' : 'No leads yet';
+                document.getElementById('empty-state-title').textContent = hasActiveFilters ? `No matching ${noun}` : `No ${noun} yet`;
                 document.getElementById('empty-state-sub').textContent = hasActiveFilters
-                    ? 'Try clearing your search or status filter to view all leads.'
-                    : 'Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.';
+                    ? `Try clearing your search or filter to view all ${noun}.`
+                    : (activeContactTab === 'broker'
+                        ? 'Add a broker directly or edit any client and select Broker Tag to move them here.'
+                        : 'Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across devices.');
                 lucide.createIcons();
                 return;
             }
@@ -1864,14 +2081,17 @@
             emptyState.classList.add('hidden');
             const today = todayISO(0);
 
-            // Desktop Rows
+            // Desktop Rows (Clean — Zero Broker Tag Clutter on Clients)
             tbody.innerHTML = filtered.map(lead => {
-                const telUrl = `tel:${String(lead.phone).replace(/\s+/g, '')}`;
+                const canCall = isCallablePhone(lead.phone);
+                const telUrl = canCall ? `tel:${String(lead.phone).replace(/\s+/g, '')}` : 'javascript:void(0)';
                 const checked = selectedLeadIds.has(lead.id) ? 'checked' : '';
                 const fuBtn = formatClickableFollowup(lead, false);
                 const stStyle = getStatusStyleObj(lead.status);
                 const histCount = (lead.remarkHistory || []).length;
                 const displayRemark = lead.notes || '';
+                const isBroker = lead.contactType === 'broker';
+                const isDeclined = isDeclinedStatus(lead.status);
 
                 const propChoices = lead.property && !crmConfig.propertyTypes.includes(lead.property)
                     ? [lead.property, ...crmConfig.propertyTypes]
@@ -1879,15 +2099,18 @@
 
                 const statusChoices = crmConfig.statuses.some(s => s.name.trim().toLowerCase() === lead.status.trim().toLowerCase())
                     ? crmConfig.statuses
-                    : [{ name: lead.status, color: 'slate' }, ...crmConfig.statuses];
+                    : [{ name: lead.status, color: isDeclined ? 'rose' : 'slate' }, ...crmConfig.statuses];
 
                 return `
-                <tr class="hover:bg-slate-50/90 transition group ${checked ? 'bg-emerald-50/30' : ''}">
+                <tr class="hover:bg-slate-50/90 transition group ${checked ? 'bg-emerald-50/30' : ''} ${isDeclined ? 'opacity-80 bg-rose-50/20' : ''}">
                     <td class="py-4 pl-4 pr-2 align-top">
                         <input type="checkbox" data-id="${escapeHTML(lead.id)}" ${checked} onchange="toggleSelectLead(this.dataset.id, this.checked)" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer mt-1">
                     </td>
                     <td class="py-4 px-3 align-top">
-                        <div class="font-bold text-slate-900">${escapeHTML(lead.name)}</div>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-bold text-slate-900">${escapeHTML(lead.name)}</span>
+                            ${isBroker ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase tracking-wide">Broker</span>` : ''}
+                        </div>
                         <button type="button" data-phone="${escapeHTML(lead.phone)}" onclick="copyTextVal(this.dataset.phone, 'Copied ' + this.dataset.phone)" title="Click to copy number" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-emerald-700 mt-0.5 font-mono">
                             <span>${escapeHTML(lead.phone || 'N/A')}</span>
                             <i data-lucide="copy" class="w-3 h-3 opacity-60"></i>
@@ -1916,7 +2139,7 @@
                     </td>
                     <td class="py-4 px-5 align-top text-right">
                         <div class="inline-flex items-center justify-end gap-1.5">
-                            <a href="${telUrl}" title="Call Client" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white text-xs font-semibold transition">
+                            <a href="${telUrl}" ${!canCall ? 'onclick="showToast(\'Invalid phone number\', \'info\'); return false;"' : ''} title="Call" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white text-xs font-semibold transition">
                                 <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                                 <span>Call</span>
                             </a>
@@ -1924,11 +2147,11 @@
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                 <span>WA</span>
                             </button>
-                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" title="Edit Lead" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-800 hover:text-white text-xs font-semibold transition">
+                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" title="Edit / Broker Tag" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-800 hover:text-white text-xs font-semibold transition">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 <span>Edit</span>
                             </button>
-                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="requestDeleteLead(this.dataset.id)" title="Delete Lead" class="p-1.5 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition">
+                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="requestDeleteLead(this.dataset.id)" title="Delete" class="p-1.5 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -1936,34 +2159,41 @@
                 </tr>`;
             }).join('');
 
-            // Optimized Mobile Client Cards
+            // Clean Mobile Cards (Zero Broker Tag Button Clutter)
             mobileList.innerHTML = filtered.map(lead => {
-                const telUrl = `tel:${String(lead.phone).replace(/\s+/g, '')}`;
+                const canCall = isCallablePhone(lead.phone);
+                const telUrl = canCall ? `tel:${String(lead.phone).replace(/\s+/g, '')}` : 'javascript:void(0)';
                 const fuBtn = formatClickableFollowup(lead, true);
                 const stStyle = getStatusStyleObj(lead.status);
                 const histCount = (lead.remarkHistory || []).length;
                 const displayRemark = lead.notes || '';
-                const isDue = !isClosedStatus(lead.status) && isValidISODate(lead.followupDate) && lead.followupDate <= today;
+                const isBroker = lead.contactType === 'broker';
+                const isDeclined = isDeclinedStatus(lead.status);
+                const isDue = !isTerminalStatus(lead.status) && isValidISODate(lead.followupDate) && lead.followupDate <= today;
 
                 const statusChoices = crmConfig.statuses.some(s => s.name.trim().toLowerCase() === lead.status.trim().toLowerCase())
                     ? crmConfig.statuses
-                    : [{ name: lead.status, color: 'slate' }, ...crmConfig.statuses];
+                    : [{ name: lead.status, color: isDeclined ? 'rose' : 'slate' }, ...crmConfig.statuses];
 
                 return `
-                <article class="bg-white rounded-2xl border ${isDue ? 'border-amber-300/90 ring-1 ring-amber-200/60' : 'border-slate-200/90'} border-l-4 ${stStyle.bar} shadow-sm p-3.5 space-y-3 transition">
+                <article class="bg-white rounded-2xl border ${isDue ? 'border-amber-300/90 ring-1 ring-amber-200/60' : (isDeclined ? 'border-rose-200/90 opacity-90' : 'border-slate-200/90')} border-l-4 ${stStyle.bar} shadow-sm p-3.5 space-y-3 transition">
                     <div class="flex items-start justify-between gap-2.5">
                         <div class="min-w-0 flex-1">
-                            <h4 class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">${escapeHTML(lead.name)}</h4>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h4 class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">${escapeHTML(lead.name)}</h4>
+                                ${isBroker ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase">Broker</span>` : ''}
+                            </div>
                             <button type="button" data-phone="${escapeHTML(lead.phone)}" onclick="copyTextVal(this.dataset.phone, 'Copied ' + this.dataset.phone)" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 active:bg-slate-200 text-xs font-mono font-semibold text-slate-700 transition">
                                 <span>${escapeHTML(lead.phone || 'N/A')}</span>
                                 <i data-lucide="copy" class="w-3 h-3 text-slate-400 shrink-0"></i>
                             </button>
                         </div>
-                        <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="max-w-[138px] text-xs font-bold rounded-full px-3 py-1.5 border shrink-0 truncate ${stStyle.badge}">
+                        <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="max-w-[142px] text-xs font-bold rounded-full px-3 py-1.5 border shrink-0 truncate ${stStyle.badge}">
                             ${statusChoices.map(s => `<option value="${escapeHTML(s.name)}" ${lead.status.trim().toLowerCase() === s.name.trim().toLowerCase() ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}
                         </select>
                     </div>
 
+                    ${(lead.property || lead.budget || fuBtn) ? `
                     <div class="flex flex-wrap items-center gap-1.5">
                         ${lead.property ? `
                             <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg max-w-full truncate">
@@ -1976,11 +2206,11 @@
                                 <span>${escapeHTML(lead.budget)}</span>
                             </span>` : ''}
                         ${fuBtn}
-                    </div>
+                    </div>` : ''}
 
                     <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openRemarkModal(this.dataset.id)" class="w-full text-left flex items-center justify-between gap-2.5 bg-slate-50/90 active:bg-amber-50/80 border border-slate-200/80 px-3 py-2.5 rounded-xl text-xs transition">
                         <div class="min-w-0 flex-1">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Latest Remark</span>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Remark</span>
                             <span class="block ${displayRemark ? 'text-slate-800 font-medium line-clamp-2 break-words leading-relaxed' : 'text-slate-400 italic'}">${escapeHTML(displayRemark || 'Tap to add remark...')}</span>
                         </div>
                         <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm">
@@ -1990,7 +2220,7 @@
                     </button>
 
                     <div class="grid grid-cols-12 gap-2 pt-0.5">
-                        <a href="${telUrl}" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition">
+                        <a href="${telUrl}" ${!canCall ? 'onclick="showToast(\'Invalid phone number\', \'info\'); return false;"' : ''} class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition">
                             <i data-lucide="phone" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Call</span>
                         </a>
@@ -1998,10 +2228,10 @@
                             <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>WA AI</span>
                         </button>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-slate-100 text-slate-700 active:bg-slate-200 active:scale-[0.98] transition" title="Edit Lead">
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-slate-100 text-slate-700 active:bg-slate-200 active:scale-[0.98] transition" title="Edit / Broker Tag">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="requestDeleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:bg-rose-100 active:scale-[0.98] transition" title="Delete Lead">
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="requestDeleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:bg-rose-100 active:scale-[0.98] transition" title="Delete">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -2011,6 +2241,7 @@
             lucide.createIcons();
         }
 
+        // Quick Update (NO Auto-Remarks Added on Status/Field Change)
         async function quickUpdateLeadField(id, field, value) {
             const clean = String(value || '').trim();
             const patch = { [field]: clean, updatedAt: Date.now() };
@@ -2019,23 +2250,16 @@
             try {
                 if (field === 'status') {
                     const lead = leads.find(l => l.id === id);
-                    const oldStatus = lead?.status || '';
                     const nextFollowup = computeAutoFollowupDate(clean, lead?.followupDate || '');
                     patch.followupDate = nextFollowup;
                     patch.followup = nextFollowup;
 
-                    if (lead && oldStatus !== clean) {
-                        const fuLabel = nextFollowup ? ` • Follow-up: ${formatShortDate(nextFollowup)}` : '';
-                        const logText = `🔄 Status: ${oldStatus} → ${clean}${fuLabel}`;
-                        patch.remarkHistory = [{ text: logText, time: nowStamp() }, ...(lead.remarkHistory || [])];
-                        // Preserve real client note if present so card still shows buyer requirement
-                        const preservedNote = lead.manualNote || logText;
-                        patch.notes = preservedNote;
-                        patch.remark = preservedNote;
-                    }
-
                     await db.collection('leads').doc(id).update(patch);
-                    showToast(nextFollowup ? `${clean} • Auto Follow-up: ${formatShortDate(nextFollowup)}` : `${clean} • Follow-up cleared`);
+                    if (isDeclinedStatus(clean)) {
+                        showToast(`Marked ${clean} • Follow-up cleared`, 'info');
+                    } else {
+                        showToast(nextFollowup ? `${clean} • Auto Follow-up: ${formatShortDate(nextFollowup)}` : `${clean} • Follow-up cleared`);
+                    }
                     return;
                 }
 
@@ -2099,7 +2323,7 @@
                     });
                 });
                 selectedLeadIds.clear();
-                showToast(`Updated ${ids.length} leads to ${newStatus}`);
+                showToast(`Updated ${ids.length} contacts to ${newStatus}`);
             } catch (err) {
                 showToast('Bulk update failed', 'error');
             }
@@ -2111,7 +2335,7 @@
             try {
                 await commitChunkedBatch(ids, (b, id) => b.update(db.collection('leads').doc(id), { property: newProp, propertyType: newProp, updatedAt: Date.now() }));
                 selectedLeadIds.clear();
-                showToast(`Updated ${ids.length} leads to ${newProp}`);
+                showToast(`Updated ${ids.length} contacts to ${newProp}`);
             } catch (err) {
                 showToast('Bulk update failed', 'error');
             }
@@ -2121,14 +2345,14 @@
             if (selectedLeadIds.size === 0) return;
             const ids = [...selectedLeadIds];
             openConfirmModal({
-                title: `Delete ${ids.length} Selected Leads?`,
-                message: 'These leads will be permanently removed from your cloud database.',
-                confirmLabel: `Delete ${ids.length} Leads`,
+                title: `Delete ${ids.length} Selected Contacts?`,
+                message: 'These contacts will be permanently removed from your cloud database.',
+                confirmLabel: `Delete ${ids.length}`,
                 onConfirm: async () => {
                     try {
                         await commitChunkedBatch(ids, (b, id) => b.delete(db.collection('leads').doc(id)));
                         selectedLeadIds.clear();
-                        showToast(`Deleted ${ids.length} selected leads`);
+                        showToast(`Deleted ${ids.length} selected contacts`);
                     } catch (err) {
                         showToast('Bulk delete failed', 'error');
                     }
@@ -2140,20 +2364,34 @@
             document.getElementById('lead-followup').value = todayISO(days);
         }
 
+        function syncModalContactLabels(type) {
+            const isEdit = Boolean(document.getElementById('lead-id').value);
+            const isBroker = type === 'broker';
+            document.getElementById('lead-modal-title').textContent = isEdit
+                ? (isBroker ? 'Edit Broker' : 'Edit Client')
+                : (isBroker ? 'Add New Broker' : 'Add New Client');
+            document.getElementById('lead-name-label').textContent = isBroker ? 'Broker Name *' : 'Client Name *';
+            document.getElementById('lead-budget-label').textContent = isBroker ? 'Deal Range / Area' : 'Budget';
+            document.getElementById('save-lead-btn').textContent = isEdit ? 'Save Changes' : (isBroker ? 'Save Broker' : 'Save Client');
+        }
+
         function openLeadModal(leadId = null) {
             const modal = document.getElementById('lead-modal');
             const form = document.getElementById('lead-form');
-            const title = document.getElementById('lead-modal-title');
             syncDynamicDropdowns(false);
             form.reset();
 
             if (leadId) {
                 const lead = leads.find(l => l.id === leadId);
                 if (!lead) return;
-                title.textContent = 'Edit Lead';
                 document.getElementById('lead-id').value = lead.id;
                 document.getElementById('lead-name').value = lead.name;
                 document.getElementById('lead-phone').value = lead.phone;
+
+                const typeRadio = document.querySelector(`input[name="lead-contact-type"][value="${lead.contactType}"]`);
+                if (typeRadio) typeRadio.checked = true;
+                syncModalContactLabels(lead.contactType);
+
                 const propSel = document.getElementById('lead-property');
                 if (lead.property && ![...propSel.options].some(o => o.value === lead.property)) {
                     propSel.add(new Option(lead.property, lead.property));
@@ -2161,14 +2399,17 @@
                 propSel.value = lead.property || '';
                 document.getElementById('lead-budget').value = lead.budget || '';
                 document.getElementById('lead-followup').value = isValidISODate(lead.followupDate) ? lead.followupDate : '';
-                document.getElementById('lead-notes').value = lead.manualNote || '';
+                document.getElementById('lead-notes').value = lead.notes || '';
 
                 const radios = [...document.querySelectorAll('input[name="lead-status"]')];
                 const match = radios.find(r => r.value.trim().toLowerCase() === lead.status.trim().toLowerCase());
                 if (match) match.checked = true;
             } else {
-                title.textContent = 'Add New Lead';
                 document.getElementById('lead-id').value = '';
+                const typeRadio = document.querySelector(`input[name="lead-contact-type"][value="${activeContactTab}"]`);
+                if (typeRadio) typeRadio.checked = true;
+                syncModalContactLabels(activeContactTab);
+
                 document.getElementById('lead-property').value = '';
                 document.getElementById('lead-budget').value = '';
                 const defaultStatus = crmConfig.statuses[0]?.name || 'New';
@@ -2192,42 +2433,58 @@
             btn.disabled = true;
 
             const id = document.getElementById('lead-id').value;
+            const contactType = document.querySelector('input[name="lead-contact-type"]:checked')?.value === 'broker' ? 'broker' : 'client';
             const name = document.getElementById('lead-name').value.trim();
             const phone = document.getElementById('lead-phone').value.trim();
             const property = document.getElementById('lead-property').value.trim();
             const budget = document.getElementById('lead-budget').value.trim();
             const status = document.querySelector('input[name="lead-status"]:checked')?.value || crmConfig.statuses[0]?.name || 'New';
             let followupDate = document.getElementById('lead-followup').value;
-            if (!isValidISODate(followupDate) || isClosedStatus(status)) followupDate = '';
+            if (!isValidISODate(followupDate) || isTerminalStatus(status)) followupDate = '';
             const notes = document.getElementById('lead-notes').value.trim();
+
+            if (!id) {
+                const digits = formatPhoneForWhatsApp(phone);
+                if (digits.length >= 10) {
+                    const dup = leads.find(l => formatPhoneForWhatsApp(l.phone) === digits);
+                    if (dup) {
+                        btn.disabled = false;
+                        showToast(`Number already saved as ${dup.contactType === 'broker' ? 'Broker' : 'Client'}: ${dup.name}`, 'info');
+                        return;
+                    }
+                }
+            }
 
             try {
                 if (id) {
                     const old = leads.find(l => l.id === id);
                     const hist = [...(old?.remarkHistory || [])];
-                    if (notes && notes !== (old?.manualNote || '')) {
+                    // Only add to remarkHistory if user actually typed a new remark
+                    if (notes && notes !== (old?.notes || '')) {
                         hist.unshift({ text: notes, time: nowStamp() });
                     }
-                    const finalNote = notes || old?.manualNote || old?.notes || '';
+                    const finalNote = notes || (hist[0]?.text || '');
                     await db.collection('leads').doc(id).update({
+                        contactType, isBroker: contactType === 'broker',
                         name, phone, property, propertyType: property,
                         budget, followupDate, followup: followupDate,
                         status, notes: finalNote, remark: finalNote, remarkHistory: hist,
                         updatedAt: Date.now()
                     });
-                    showToast('Lead updated & synced');
+                    showToast('Updated & synced');
                 } else {
                     await db.collection('leads').add({
                         ownerId: currentUser.uid,
                         assignBy: crmConfig.owner || 'Aditya',
                         leadDate: todayISO(0),
+                        contactType, isBroker: contactType === 'broker',
                         name, phone, property, propertyType: property,
                         budget, followupDate, followup: followupDate,
                         status, notes, remark: notes,
                         remarkHistory: notes ? [{ text: notes, time: nowStamp() }] : [],
                         updatedAt: Date.now()
                     });
-                    showToast('New lead saved & synced');
+                    showToast(contactType === 'broker' ? 'New broker saved & synced' : 'New client saved & synced');
                 }
                 closeLeadModal();
             } catch (err) {
@@ -2243,36 +2500,38 @@
             openConfirmModal({
                 title: `Delete "${lead.name}"?`,
                 message: `This will permanently remove ${lead.name} (${lead.phone || 'No phone'}) and all saved remarks.`,
-                confirmLabel: 'Delete Lead',
+                confirmLabel: 'Delete',
                 onConfirm: async () => {
                     try {
                         selectedLeadIds.delete(id);
                         await db.collection('leads').doc(id).delete();
-                        showToast('Lead removed');
+                        showToast('Contact removed');
                     } catch (err) {
-                        showToast('Could not delete lead', 'error');
+                        showToast('Could not delete contact', 'error');
                     }
                 }
             });
         }
 
         function openDeleteAllModal() {
-            if (leads.length === 0) {
-                showToast('Lead list is already empty', 'info');
+            const tabList = getTabLeads();
+            const label = activeContactTab === 'broker' ? 'Brokers' : 'Clients';
+            if (tabList.length === 0) {
+                showToast(`${label} list is already empty`, 'info');
                 return;
             }
             openConfirmModal({
-                title: `Delete All ${leads.length} Leads?`,
-                message: 'This will permanently clear all buyer leads from your cloud database so you can start fresh. Your Property Types and Statuses will remain untouched.',
-                confirmLabel: 'Yes, Delete All Leads',
+                title: `Delete All ${tabList.length} ${label}?`,
+                message: `This will permanently clear all ${label.toLowerCase()} from your cloud database. Your ${activeContactTab === 'broker' ? 'Clients' : 'Brokers'}, Property Types, and Statuses will remain safe.`,
+                confirmLabel: `Yes, Delete All ${label}`,
                 onConfirm: async () => {
                     try {
-                        const allIds = leads.map(l => l.id);
+                        const allIds = tabList.map(l => l.id);
                         await commitChunkedBatch(allIds, (b, id) => b.delete(db.collection('leads').doc(id)));
                         selectedLeadIds.clear();
-                        showToast('All leads cleared');
+                        showToast(`All ${label.toLowerCase()} cleared`);
                     } catch (err) {
-                        showToast('Could not clear all leads', 'error');
+                        showToast('Could not clear list', 'error');
                     }
                 }
             });
@@ -2294,13 +2553,18 @@
                     workbook.SheetNames.forEach(sheetName => {
                         const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
                         rows.forEach((row, idx) => {
-                            const name = row['Name'] || row['Client Name'] || row['name'] || row['Full Name'] || '';
+                            const name = row['Name'] || row['Client Name'] || row['Broker Name'] || row['name'] || row['Full Name'] || '';
                             const phone = String(row['Phone'] || row['Mobile'] || row['Contact'] || row['phone'] || row['WhatsApp'] || '').trim();
                             if (!name && !phone) return;
 
                             const cleanDigits = formatPhoneForWhatsApp(phone);
                             if (cleanDigits && existingDigits.has(cleanDigits)) return;
                             if (cleanDigits) existingDigits.add(cleanDigits);
+
+                            const rawTag = String(row['Tag'] || row['Contact Tag'] || row['Role'] || row['Category'] || '').trim().toLowerCase();
+                            const contactType = rawTag
+                                ? (/broker|dealer|agent|cp/.test(rawTag) ? 'broker' : 'client')
+                                : activeContactTab;
 
                             const rawProp = String(row['Property'] || row['Property Type'] || row['Property Interest'] || row['Interest'] || row['Type'] || '').trim();
                             let property = rawProp;
@@ -2314,13 +2578,13 @@
                                 }
                             }
 
-                            const budget = String(row['Budget'] || row['budget'] || '').trim();
+                            const budget = String(row['Budget'] || row['budget'] || row['Deal Range'] || '').trim();
                             const rawStatus = String(row['Status'] || row['status'] || '').trim();
                             const matchedSt = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === rawStatus.toLowerCase());
                             const status = matchedSt ? matchedSt.name : (crmConfig.statuses[0]?.name || 'New');
 
                             const importedFu = parseExcelDateToISO(row['Follow-up Date'] || row['Followup'] || row['Follow-up'] || row['followupDate']);
-                            const finalFu = isClosedStatus(status) ? '' : (importedFu || computeAutoFollowupDate(status, ''));
+                            const finalFu = isTerminalStatus(status) ? '' : (importedFu || computeAutoFollowupDate(status, ''));
 
                             const notes = String(row['Latest Remark'] || row['Notes'] || row['Remarks'] || row['Remark'] || row['notes'] || '').trim();
 
@@ -2328,7 +2592,9 @@
                                 ownerId: currentUser.uid,
                                 assignBy: crmConfig.owner || 'Aditya',
                                 leadDate: todayISO(0),
-                                name: String(name || 'Prospect ' + (idx + 1)).trim(),
+                                contactType,
+                                isBroker: contactType === 'broker',
+                                name: String(name || 'Contact ' + (idx + 1)).trim(),
                                 phone: phone || 'N/A',
                                 property,
                                 propertyType: property,
@@ -2347,12 +2613,12 @@
                     if (propAdded) await saveUserCloudState({ crmConfig });
 
                     if (!newDocs.length) {
-                        showToast('No new unique leads found', 'info');
+                        showToast('No new unique contacts found', 'info');
                         return;
                     }
 
                     await commitChunkedBatch(newDocs, (b, docData) => b.set(db.collection('leads').doc(), docData));
-                    showToast(`Imported & synced ${newDocs.length} new leads`);
+                    showToast(`Imported & synced ${newDocs.length} new contacts`);
                 } catch (err) {
                     showToast('Could not parse file. Use valid .xlsx, .xls, or .csv', 'error');
                 } finally {
@@ -2363,14 +2629,17 @@
         }
 
         function exportLeadsToExcel(format = 'xlsx') {
-            if (leads.length === 0) {
-                showToast('No leads available to export', 'info');
+            const tabList = getTabLeads();
+            const label = activeContactTab === 'broker' ? 'Brokers' : 'Clients';
+            if (tabList.length === 0) {
+                showToast(`No ${label.toLowerCase()} available to export`, 'info');
                 return;
             }
-            const exportData = leads.map(l => {
+            const exportData = tabList.map(l => {
                 const allRemarks = (l.remarkHistory || []).map(r => `[${r.time}] ${r.text}`).join(' | ');
                 return {
-                    'Client Name': l.name,
+                    'Tag': l.contactType === 'broker' ? 'Broker' : 'Client',
+                    'Name': l.name,
                     'Phone': l.phone,
                     'Property Type': l.property || '',
                     'Budget': l.budget || '',
@@ -2383,9 +2652,9 @@
 
             const ws = XLSX.utils.json_to_sheet(exportData);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Leads');
-            XLSX.writeFile(wb, `${(crmConfig.title || 'TRUE_INVEST').replace(/\s+/g, '_')}_Leads_${todayISO(0)}.${format}`);
-            showToast(`Exported ${leads.length} leads to Excel`);
+            XLSX.utils.book_append_sheet(wb, ws, label);
+            XLSX.writeFile(wb, `${(crmConfig.title || 'TRUE_INVEST').replace(/\s+/g, '_')}_${label}_${todayISO(0)}.${format}`);
+            showToast(`Exported ${tabList.length} ${label.toLowerCase()} to Excel`);
         }
 
         function escapeHTML(str) {
