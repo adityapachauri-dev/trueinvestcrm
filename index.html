@@ -76,7 +76,7 @@
     <!-- ========================================== -->
     <!-- LOGIN SCREEN (FIREBASE AUTH)               -->
     <!-- ========================================== -->
-    <div id="login-view" class="min-h-dvh flex items-center justify-center p-4 bg-slate-950">
+    <div id="login-view" class="min-h-[100dvh] flex items-center justify-center p-4 bg-slate-950">
         <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 text-center space-y-5 fade-in">
             <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center mx-auto shadow-md border border-amber-400/40">
                 TI
@@ -88,13 +88,13 @@
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3 text-left">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Work Email</label>
-                    <input type="email" id="login-email" required placeholder="Enter email" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
+                    <input type="email" id="login-email" autocomplete="username" required placeholder="Enter email" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="login-password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
+                    <input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
                 </div>
-                <button type="submit" id="login-btn" class="w-full py-3 mt-1 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition">
+                <button type="submit" id="login-btn" class="w-full py-3 mt-1 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60">
                     Sign In
                 </button>
             </form>
@@ -118,19 +118,21 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5">
                                 <h1 id="brand-title" onclick="openSettingsModal()" title="Click to edit company & sync settings" class="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate cursor-pointer hover:text-emerald-700 transition">TRUE INVEST</h1>
-                                <span id="sync-dot" title="Synced on Login ID" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                                <span id="sync-dot" title="Online • Synced on Login ID" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                             </div>
-                            <p class="text-[11px] sm:text-xs text-slate-500 truncate"><span id="brand-owner">Aditya</span> • <span id="nav-lead-count" class="font-bold text-slate-700">0</span> Leads Synced</p>
+                            <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+                                <span id="brand-owner">Aditya</span> • <span id="nav-lead-count" class="font-bold text-slate-700">0</span> Leads • <span id="sync-label">Live</span>
+                            </p>
                         </div>
                     </div>
 
                     <!-- Right Controls -->
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="openSettingsModal()" title="Edit Types, Statuses & Sync Settings" class="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
+                        <button type="button" onclick="openSettingsModal()" title="Edit Types, Statuses & Sync Settings" class="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                             <span>Settings</span>
                         </button>
-                        <button onclick="handleLogout()" title="Sign Out" class="h-9 w-9 flex items-center justify-center text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 rounded-xl transition shrink-0">
+                        <button type="button" onclick="handleLogout()" title="Sign Out" class="h-9 w-9 flex items-center justify-center text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 rounded-xl transition shrink-0">
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -145,10 +147,10 @@
             <!-- ALL LEADS DASHBOARD                        -->
             <!-- ========================================== -->
             <section id="view-leads" class="space-y-4 sm:space-y-5 fade-in">
-                
+
                 <!-- Top KPI Cards -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                    <button type="button" onclick="filterByKPI('ALL')" id="kpi-ALL" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-xs transition hover:shadow-md active:scale-[0.99]">
+                    <button type="button" onclick="filterByKPI('ALL')" id="kpi-all" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-sm transition hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Pipeline</span>
                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0">
@@ -161,7 +163,7 @@
                         </div>
                     </button>
 
-                    <button type="button" onclick="filterByKPI('ACTIVE')" id="kpi-ACTIVE" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-blue-400 hover:shadow-md active:scale-[0.99]">
+                    <button type="button" onclick="filterByKPI('ACTIVE')" id="kpi-active" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm transition hover:border-blue-400 hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] sm:text-[11px] font-bold text-blue-600 uppercase tracking-wider truncate">New & Follow-up</span>
                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
@@ -174,7 +176,7 @@
                         </div>
                     </button>
 
-                    <button type="button" onclick="filterByKPI('Site Visit')" id="kpi-Site Visit" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-amber-400 hover:shadow-md active:scale-[0.99]">
+                    <button type="button" onclick="filterByKPI('VISIT')" id="kpi-visit" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm transition hover:border-amber-400 hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] sm:text-[11px] font-bold text-amber-600 uppercase tracking-wider truncate">Site Visits</span>
                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
@@ -187,7 +189,7 @@
                         </div>
                     </button>
 
-                    <button type="button" onclick="filterByKPI('Closed')" id="kpi-Closed" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs transition hover:border-emerald-400 hover:shadow-md active:scale-[0.99]">
+                    <button type="button" onclick="filterByKPI('CLOSED')" id="kpi-closed" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm transition hover:border-emerald-400 hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1">
                             <span class="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-wider truncate">Closed Deals</span>
                             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
@@ -202,12 +204,12 @@
                 </div>
 
                 <!-- Toolbar & Filters -->
-                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
                         <div class="relative sm:col-span-5">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                             <input type="text" id="lead-search" oninput="renderLeads()" placeholder="Search name, phone, property, remark..." class="w-full h-10 pl-9 pr-8 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition">
-                            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+                            <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
                                 <i data-lucide="x" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -224,27 +226,37 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-end gap-2 pt-0.5">
-                        <label class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                            <span class="truncate">Import Excel</span>
-                            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden">
-                        </label>
-
-                        <button onclick="exportLeadsToExcel('xlsx')" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition">
-                            <i data-lucide="download" class="w-4 h-4 text-slate-500 shrink-0"></i>
-                            <span class="truncate">Export Excel</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <!-- Quick Due Today Toggle Chip -->
+                        <button type="button" id="due-chip-btn" onclick="toggleDueFilter()" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Due Today</span>
+                            <span id="due-chip-count" class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[11px] font-extrabold">0</span>
                         </button>
 
-                        <button onclick="openDeleteAllModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200 rounded-xl hover:bg-rose-100 transition">
-                            <i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i>
-                            <span class="truncate">Delete All</span>
-                        </button>
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+                            <label class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                <span class="truncate">Import Excel</span>
+                                <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden">
+                            </label>
 
-                        <button onclick="openLeadModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs transition">
-                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                            <span class="truncate">Add Lead</span>
-                        </button>
+                            <button type="button" onclick="exportLeadsToExcel('xlsx')" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                                <i data-lucide="download" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                                <span class="truncate">Export Excel</span>
+                            </button>
+
+                            <button type="button" onclick="openDeleteAllModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200 rounded-xl hover:bg-rose-100 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i>
+                                <span class="truncate">Delete All</span>
+                            </button>
+
+                            <button type="button" onclick="openLeadModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-sm transition">
+                                <i data-lucide="plus" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                                <span class="truncate">Add Lead</span>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Bulk Selection Bar -->
@@ -256,7 +268,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="bulk-property-select" onchange="bulkChangeProperty(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
                             <select id="bulk-status-select" onchange="bulkChangeStatus(this.value); this.value='';" class="px-2.5 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700"></select>
-                            <button onclick="bulkDeleteSelected()" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">
+                            <button type="button" onclick="requestBulkDeleteSelected()" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
                             </button>
                         </div>
@@ -264,7 +276,7 @@
                 </div>
 
                 <!-- Desktop Table Container -->
-                <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -288,15 +300,18 @@
                 <div id="leads-mobile-list" class="md:hidden space-y-3"></div>
 
                 <!-- Empty State -->
-                <div id="leads-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-xs py-16 px-4 text-center">
+                <div id="leads-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm py-16 px-4 text-center">
                     <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                         <i data-lucide="users" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-base font-bold text-slate-900">No leads found</h3>
-                    <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.</p>
-                    <div class="mt-5 flex items-center justify-center">
-                        <button onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs">
-                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i> Add First Lead
+                    <h3 id="empty-state-title" class="text-base font-bold text-slate-900">No leads found</h3>
+                    <p id="empty-state-sub" class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.</p>
+                    <div class="mt-5 flex items-center justify-center gap-2">
+                        <button type="button" id="reset-filters-btn" onclick="resetAllFilters()" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200">
+                            Clear Filters
+                        </button>
+                        <button type="button" onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i> Add Lead
                         </button>
                     </div>
                 </div>
@@ -305,7 +320,7 @@
                 <div class="flex items-center justify-between gap-3 text-xs text-slate-500 px-1">
                     <div class="flex items-center gap-2 min-w-0">
                         <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-                        <span class="truncate">Web & Mobile synced on your Login ID • Tap <b>Follow-up</b> or <b>Remark</b> to update.</span>
+                        <span class="truncate">Status updates automatically schedule the next follow-up date & sync across devices.</span>
                     </div>
                 </div>
             </section>
@@ -316,11 +331,11 @@
     <!-- ========================================== -->
     <!-- MODAL 1: ADD / EDIT LEAD                   -->
     <!-- ========================================== -->
-    <div id="lead-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="lead-modal" onclick="onBackdropClick(event, closeLeadModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <h3 id="lead-modal-title" class="text-base font-extrabold text-slate-900">Add New Lead</h3>
-                <button onclick="closeLeadModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
+                <button type="button" onclick="closeLeadModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -368,7 +383,7 @@
 
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-bold text-slate-700">Lead Status</label>
+                        <label class="block text-xs font-bold text-slate-700">Lead Status (Auto Follow-up)</label>
                         <button type="button" onclick="closeLeadModal(); openSettingsModal('statuses');" class="text-[11px] font-semibold text-emerald-700 hover:underline">+ Edit Statuses</button>
                     </div>
                     <div id="lead-status-radios" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -381,7 +396,7 @@
 
                 <div class="pt-2 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeLeadModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                    <button type="submit" id="save-lead-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition">Save Lead</button>
+                    <button type="submit" id="save-lead-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60">Save Lead</button>
                 </div>
             </form>
         </div>
@@ -390,14 +405,14 @@
     <!-- ========================================== -->
     <!-- MODAL 2: REMARK POP-UP MODAL               -->
     <!-- ========================================== -->
-    <div id="remark-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="remark-modal" onclick="onBackdropClick(event, closeRemarkModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[90dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
                 <div class="min-w-0 pr-2">
                     <h3 id="remark-modal-title" class="text-base font-extrabold text-slate-900 truncate">Client Remarks</h3>
                     <p id="remark-modal-sub" class="text-xs text-slate-500 font-mono mt-0.5 truncate"></p>
                 </div>
-                <button onclick="closeRemarkModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
+                <button type="button" onclick="closeRemarkModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -411,7 +426,7 @@
                             <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
                             <span id="remark-fu-label" class="truncate">Change Follow-up</span>
                         </button>
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition shrink-0">
+                        <button type="submit" id="save-remark-btn" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition shrink-0 disabled:opacity-60">
                             <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
                             <span>Save Remark</span>
                         </button>
@@ -420,7 +435,7 @@
 
                 <div class="pt-2 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">All Saved Remarks</span>
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">All Saved Remarks & Activity</span>
                         <span id="remark-total-badge" class="text-[11px] font-bold text-slate-500">0</span>
                     </div>
                     <div id="remark-history-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
@@ -432,14 +447,14 @@
     <!-- ========================================== -->
     <!-- MODAL 3: QUICK FOLLOW-UP DATE POP-UP       -->
     <!-- ========================================== -->
-    <div id="followup-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="followup-modal" onclick="onBackdropClick(event, closeFollowupModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <h3 class="text-base font-extrabold text-slate-900">Change Follow-up</h3>
                     <p id="fu-modal-client" class="text-xs text-slate-500 mt-0.5 truncate"></p>
                 </div>
-                <button onclick="closeFollowupModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
+                <button type="button" onclick="closeFollowupModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -470,14 +485,14 @@
     <!-- ========================================== -->
     <!-- MODAL 4: SYNCED CRM SETTINGS               -->
     <!-- ========================================== -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="settings-modal" onclick="onBackdropClick(event, closeSettingsModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                     <h3 class="text-base font-extrabold text-slate-900 truncate">Synced Settings (Web & Mobile)</h3>
                 </div>
-                <button onclick="closeSettingsModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
+                <button type="button" onclick="closeSettingsModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -499,8 +514,8 @@
 
                 <div id="sec-statuses" class="space-y-3">
                     <div>
-                        <h4 class="text-sm font-extrabold text-slate-900">Pipeline Statuses (Synced Across Devices)</h4>
-                        <p class="text-xs text-slate-500">Customize your deal stages and badge colors.</p>
+                        <h4 class="text-sm font-extrabold text-slate-900">Pipeline Statuses & Auto Follow-up Rule</h4>
+                        <p class="text-xs text-slate-500">Choose how many days out the follow-up date auto-schedules for each stage.</p>
                     </div>
                     <form onsubmit="addLeadStatus(event)" class="flex flex-wrap sm:flex-nowrap gap-2">
                         <input type="text" id="new-status-name" required placeholder="Add new stage..." class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
@@ -512,9 +527,17 @@
                             <option value="rose">Rose</option>
                             <option value="slate">Slate</option>
                         </select>
+                        <select id="new-status-auto-days" class="px-2.5 py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white shrink-0">
+                            <option value="0">Auto: Today</option>
+                            <option value="1" selected>Auto: +1 Day</option>
+                            <option value="2">Auto: +2 Days</option>
+                            <option value="3">Auto: +3 Days</option>
+                            <option value="7">Auto: +7 Days</option>
+                            <option value="clear">Auto: Clear Date</option>
+                        </select>
                         <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shrink-0">+ Add</button>
                     </form>
-                    <div id="statuses-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                    <div id="statuses-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
                 </div>
 
                 <hr class="border-slate-100">
@@ -539,7 +562,7 @@
                         </div>
                     </div>
                     <div class="flex justify-end pt-1">
-                        <button type="button" onclick="saveWorkspaceConfig()" class="px-4 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs">Save & Sync to Login ID</button>
+                        <button type="button" onclick="saveWorkspaceConfig()" class="px-4 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm">Save & Sync to Login ID</button>
                     </div>
                 </div>
             </div>
@@ -547,20 +570,18 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 5: DELETE ALL CONFIRMATION           -->
+    <!-- MODAL 5: UNIFIED CONFIRMATION MODAL        -->
     <!-- ========================================== -->
-    <div id="delete-all-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="confirm-modal" onclick="onBackdropClick(event, closeConfirmModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
             <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
                 <i data-lucide="alert-triangle" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-lg font-extrabold text-slate-900">Delete All Leads?</h3>
-            <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                This will permanently clear all buyer leads from your cloud database so you can start completely fresh. Your Property Types and Statuses will remain untouched.
-            </p>
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mt-1.5 leading-relaxed"></p>
             <div class="mt-6 flex items-center justify-end gap-2.5">
-                <button onclick="closeDeleteAllModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
-                <button onclick="confirmDeleteAllLeads()" class="px-4 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition">Yes, Delete All Leads</button>
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
+                <button type="button" id="confirm-action-btn" onclick="executePendingConfirm()" class="px-4 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition">Confirm</button>
             </div>
         </div>
     </div>
@@ -568,7 +589,7 @@
     <!-- ========================================== -->
     <!-- MODAL 6: SMART WHATSAPP AI COMPOSER        -->
     <!-- ========================================== -->
-    <div id="wa-ai-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="wa-ai-modal" onclick="onBackdropClick(event, closeWaAiModal)" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 gap-2">
                 <div class="min-w-0 pr-2">
@@ -580,7 +601,7 @@
                     </div>
                     <p id="wa-ai-client-sub" class="text-xs text-slate-500 font-mono mt-0.5 truncate"></p>
                 </div>
-                <button onclick="closeWaAiModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
+                <button type="button" onclick="closeWaAiModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -589,7 +610,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-slate-700">Language & Natural Tone</span>
                     <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
-                        <button type="button" id="wa-lang-hinglish" onclick="setWaAiLang('hinglish')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs">Hinglish</button>
+                        <button type="button" id="wa-lang-hinglish" onclick="setWaAiLang('hinglish')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">Hinglish</button>
                         <button type="button" id="wa-lang-english" onclick="setWaAiLang('english')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">English</button>
                     </div>
                 </div>
@@ -605,7 +626,7 @@
                         <button type="button" onclick="pickWaIntent('closing')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 border border-slate-200 transition">🤝 Token / Next Step</button>
                     </div>
                     <div class="flex gap-2">
-                        <input type="text" id="wa-ai-prompt" onkeydown="if(event.key==='Enter'){event.preventDefault();generateWaAiMessage(false);}" placeholder="Apne words mein likhein (e.g. kal 5 baje visit ke liye puchna hai)..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
+                        <input type="text" id="wa-ai-prompt" oninput="waAiIntentKey=''" onkeydown="if(event.key==='Enter'){event.preventDefault();generateWaAiMessage(false);}" placeholder="Apne words mein likhein (e.g. kal 5 baje visit ke liye puchna hai)..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
                         <button type="button" onclick="generateWaAiMessage(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shrink-0 transition">
                             <i data-lucide="wand-2" class="w-3.5 h-3.5 text-emerald-400"></i>
                             <span>Generate</span>
@@ -625,7 +646,7 @@
 
                 <div class="pt-1 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeWaAiModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                    <button type="button" onclick="sendGeneratedWaMessage()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition">
+                    <button type="button" onclick="sendGeneratedWaMessage()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">
                         <i data-lucide="send" class="w-4 h-4"></i>
                         <span>Send on WhatsApp</span>
                     </button>
@@ -657,6 +678,13 @@
         const db = firebase.firestore();
         try { db.enableMultiTabIndexedDbPersistence().catch(() => {}); } catch (e) {}
 
+        const DEFAULT_STATUSES = [
+            { name: 'New', color: 'blue', autoDays: '0' },
+            { name: 'Follow-up', color: 'purple', autoDays: '1' },
+            { name: 'Site Visit', color: 'amber', autoDays: '0' },
+            { name: 'Closed', color: 'emerald', autoDays: 'clear' }
+        ];
+
         const DEFAULT_CONFIG = {
             title: 'TRUE INVEST',
             owner: 'Aditya',
@@ -664,12 +692,7 @@
             savedStatusFilter: 'ALL',
             savedPropertyFilter: 'ALL',
             propertyTypes: [],
-            statuses: [
-                { name: 'New', color: 'blue' },
-                { name: 'Follow-up', color: 'purple' },
-                { name: 'Site Visit', color: 'amber' },
-                { name: 'Closed', color: 'emerald' }
-            ]
+            statuses: JSON.parse(JSON.stringify(DEFAULT_STATUSES))
         };
 
         const COLOR_STYLES = {
@@ -681,6 +704,7 @@
             slate: { badge: 'bg-slate-100 text-slate-700 border-slate-300', dot: 'bg-slate-500', bar: 'border-l-slate-400', radio: 'peer-checked:bg-slate-100 peer-checked:border-slate-500 peer-checked:text-slate-800' }
         };
 
+        // IST (UTC+5:30) ISO date helper
         const todayISO = (offsetDays = 0) => {
             const d = new Date(Date.now() + 19800000 + offsetDays * 86400000);
             const y = d.getUTCFullYear();
@@ -689,26 +713,142 @@
             return `${y}-${m}-${day}`;
         };
 
-        const nowStamp = () => {
-            return new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const isValidISODate = str => /^\d{4}-\d{2}-\d{2}$/.test(String(str || '').trim());
+
+        const parseExcelDateToISO = val => {
+            if (!val) return '';
+            if (typeof val === 'number' && val > 25569 && val < 70000) {
+                const ms = Math.round((val - 25569) * 86400 * 1000);
+                const d = new Date(ms);
+                const y = d.getUTCFullYear();
+                const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+                const day = String(d.getUTCDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+            const s = String(val).trim();
+            if (isValidISODate(s)) return s;
+            const parsed = Date.parse(s);
+            if (!Number.isNaN(parsed)) {
+                const d = new Date(parsed);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return '';
         };
+
+        const nowStamp = () => new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+        const isSystemLog = text => /^(🔄 Status:|💬 WhatsApp:)/.test(String(text || '').trim());
 
         let currentUser = null;
         let unsubLeads = null;
         let unsubUserDoc = null;
+        let rawLeadDocs = [];
         let leads = [];
         let crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         let selectedLeadIds = new Set();
         let activeRemarkLeadId = null;
         let activeFollowupLeadId = null;
         let activeWaLeadId = null;
+        let pendingConfirmAction = null;
         let waAiLang = 'hinglish';
         let waAiIntentKey = '';
         let waAiVariant = 0;
 
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
+            updateOnlineIndicator();
+            window.addEventListener('online', updateOnlineIndicator);
+            window.addEventListener('offline', updateOnlineIndicator);
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') closeAllOpenModals();
+            });
         });
+
+        function updateOnlineIndicator() {
+            const online = navigator.onLine;
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (!dot || !label) return;
+            dot.className = `w-2 h-2 rounded-full shrink-0 ${online ? 'bg-emerald-500' : 'bg-amber-500'}`;
+            dot.title = online ? 'Online • Synced on Login ID' : 'Offline • Changes cached locally';
+            label.textContent = online ? 'Live' : 'Offline';
+        }
+
+        function syncBodyScrollLock() {
+            const anyOpen = [...document.querySelectorAll('.app-modal')].some(m => !m.classList.contains('hidden'));
+            document.body.style.overflow = anyOpen ? 'hidden' : '';
+        }
+
+        function onBackdropClick(event, closeFn) {
+            if (event.target === event.currentTarget) closeFn();
+        }
+
+        function closeAllOpenModals() {
+            closeLeadModal();
+            closeRemarkModal();
+            closeFollowupModal();
+            closeSettingsModal();
+            closeConfirmModal();
+            closeWaAiModal();
+        }
+
+        async function commitChunkedBatch(items, applyFn) {
+            for (let i = 0; i < items.length; i += 400) {
+                const batch = db.batch();
+                items.slice(i, i + 400).forEach(item => applyFn(batch, item));
+                await batch.commit();
+            }
+        }
+
+        function inferAutoDaysForStatus(statusName) {
+            const key = String(statusName || '').trim().toLowerCase();
+            if (key.includes('close') || key.includes('won') || key.includes('drop') || key.includes('lost')) return 'clear';
+            if (key.includes('visit') || key.includes('new')) return '0';
+            return '1';
+        }
+
+        function isClosedStatus(statusName) {
+            const key = String(statusName || '').trim().toLowerCase();
+            const found = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === key);
+            if (found && String(found.autoDays) === 'clear') return true;
+            return key.includes('close') || key.includes('won') || key.includes('drop') || key.includes('lost');
+        }
+
+        function isVisitStatus(statusName) {
+            return String(statusName || '').trim().toLowerCase().includes('visit');
+        }
+
+        function computeAutoFollowupDate(statusName, currentFollowupDate = '') {
+            const found = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === String(statusName || '').trim().toLowerCase());
+            const rule = found && found.autoDays !== undefined ? String(found.autoDays) : inferAutoDaysForStatus(statusName);
+
+            if (rule === 'clear') return '';
+            const offset = parseInt(rule, 10);
+            if (Number.isNaN(offset)) return isValidISODate(currentFollowupDate) ? currentFollowupDate : todayISO(1);
+
+            const target = todayISO(offset);
+            if (target === currentFollowupDate && offset > 0) {
+                return todayISO(offset + 1);
+            }
+            return target;
+        }
+
+        function recomputeLeadsFromRaw() {
+            leads = rawLeadDocs
+                .map(d => normalizeLeadDoc(d.id, d.data))
+                .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+
+            const liveIds = new Set(leads.map(l => l.id));
+            selectedLeadIds.forEach(id => { if (!liveIds.has(id)) selectedLeadIds.delete(id); });
+
+            renderLeads();
+
+            if (activeRemarkLeadId) {
+                const openLead = leads.find(l => l.id === activeRemarkLeadId);
+                if (openLead) renderRemarkHistoryList(openLead);
+                else closeRemarkModal();
+            }
+        }
 
         auth.onAuthStateChanged(user => {
             currentUser = user;
@@ -718,7 +858,10 @@
             if (!user) {
                 if (unsubLeads) unsubLeads();
                 if (unsubUserDoc) unsubUserDoc();
+                rawLeadDocs = [];
                 leads = [];
+                selectedLeadIds.clear();
+                closeAllOpenModals();
                 return;
             }
 
@@ -726,22 +869,29 @@
             unsubUserDoc = db.collection('users').doc(user.uid).onSnapshot(doc => {
                 const data = doc.exists ? doc.data() : {};
                 if (data.crmConfig) {
+                    const loadedStatuses = Array.isArray(data.crmConfig.statuses) && data.crmConfig.statuses.length
+                        ? data.crmConfig.statuses.map(s => ({
+                            name: String(s.name || '').trim(),
+                            color: COLOR_STYLES[s.color] ? s.color : 'slate',
+                            autoDays: s.autoDays !== undefined ? String(s.autoDays) : inferAutoDaysForStatus(s.name)
+                        })).filter(s => s.name)
+                        : JSON.parse(JSON.stringify(DEFAULT_STATUSES));
+
                     crmConfig = {
                         ...DEFAULT_CONFIG,
                         ...data.crmConfig,
                         title: data.crmConfig.title === 'True Invest CRM' ? 'TRUE INVEST' : (data.crmConfig.title || 'TRUE INVEST'),
-                        propertyTypes: Array.isArray(data.crmConfig.propertyTypes) ? data.crmConfig.propertyTypes : [],
-                        statuses: Array.isArray(data.crmConfig.statuses) && data.crmConfig.statuses.length ? data.crmConfig.statuses : [...DEFAULT_CONFIG.statuses]
+                        propertyTypes: Array.isArray(data.crmConfig.propertyTypes) ? data.crmConfig.propertyTypes.filter(Boolean) : [],
+                        statuses: loadedStatuses.length ? loadedStatuses : JSON.parse(JSON.stringify(DEFAULT_STATUSES))
                     };
                 } else {
                     crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
                 }
 
                 waAiLang = crmConfig.defaultWaLang || 'hinglish';
-
                 applyWorkspaceConfigUI();
                 syncDynamicDropdowns(true);
-                renderLeads();
+                recomputeLeadsFromRaw();
             }, () => {
                 applyWorkspaceConfigUI();
                 syncDynamicDropdowns(false);
@@ -749,21 +899,21 @@
 
             if (unsubLeads) unsubLeads();
             unsubLeads = db.collection('leads').where('ownerId', 'in', [user.uid, 'WEBSITE_LEAD']).onSnapshot(snap => {
-                leads = snap.docs
-                    .map(d => normalizeLeadDoc(d.id, d.data()))
-                    .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-                renderLeads();
-                if (activeRemarkLeadId) {
-                    const openLead = leads.find(l => l.id === activeRemarkLeadId);
-                    if (openLead) renderRemarkHistoryList(openLead);
-                }
+                rawLeadDocs = snap.docs.map(d => ({ id: d.id, data: d.data() }));
+                recomputeLeadsFromRaw();
             }, () => showToast('Cloud sync error — check internet', 'error'));
         });
 
         function normalizeLeadDoc(id, raw) {
-            const prop = raw.property !== undefined ? raw.property : (raw.propertyType || raw.projectCategory || '');
-            const followupDate = raw.followupDate !== undefined ? raw.followupDate : (raw.followup || '');
-            const status = raw.status === 'Not Interested' ? (crmConfig.statuses[0]?.name || 'New') : (raw.status || crmConfig.statuses[0]?.name || 'New');
+            const prop = String(raw.property !== undefined ? raw.property : (raw.propertyType || raw.projectCategory || '')).trim();
+            const rawFu = raw.followupDate !== undefined ? raw.followupDate : (raw.followup || '');
+            const followupDate = isValidISODate(rawFu) ? String(rawFu).trim() : '';
+
+            const rawStatus = String(raw.status || '').trim();
+            const matchedConfigStatus = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === rawStatus.toLowerCase());
+            const status = rawStatus.toLowerCase() === 'not interested'
+                ? (crmConfig.statuses[0]?.name || 'New')
+                : (matchedConfigStatus ? matchedConfigStatus.name : (rawStatus || crmConfig.statuses[0]?.name || 'New'));
 
             const merged = [];
             const seen = new Set();
@@ -775,17 +925,20 @@
             };
 
             if (Array.isArray(raw.remarkHistory)) {
-                raw.remarkHistory.forEach(item => pushUnique(item.text, item.time));
+                raw.remarkHistory.forEach(item => pushUnique(item?.text, item?.time));
             }
             if (Array.isArray(raw.history)) {
-                raw.history.forEach(h => pushUnique(h.note || h.text, [h.date, h.time].filter(Boolean).join(' ')));
+                raw.history.forEach(h => pushUnique(h?.note || h?.text, [h?.date, h?.time].filter(Boolean).join(' ')));
             }
             const topNote = String(raw.notes || raw.remark || '').trim();
             if (topNote && !seen.has(topNote)) {
                 merged.unshift({ text: topNote, time: 'Latest' });
             }
 
-            const latestText = merged[0]?.text || topNote || '';
+            // Prefer latest real manual note for card display, falling back to latest log if none
+            const latestManual = merged.find(item => !isSystemLog(item.text))?.text || '';
+            const latestDisplay = latestManual || merged[0]?.text || topNote || '';
+
             const updatedAtMs = typeof raw.updatedAt === 'number'
                 ? raw.updatedAt
                 : (raw.updatedAt ? Date.parse(raw.updatedAt) || 0 : 0);
@@ -793,16 +946,28 @@
             return {
                 id,
                 ownerId: raw.ownerId || currentUser?.uid || '',
-                name: raw.name || '',
-                phone: raw.phone || '',
+                name: String(raw.name || '').trim() || 'Unnamed Client',
+                phone: String(raw.phone || '').trim(),
                 property: prop,
-                budget: raw.budget || '',
+                budget: String(raw.budget || '').trim(),
                 status,
                 followupDate,
-                notes: latestText,
+                notes: latestDisplay,
+                manualNote: latestManual,
                 remarkHistory: merged,
                 updatedAtMs
             };
+        }
+
+        function friendlyAuthError(err) {
+            const code = err?.code || '';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                return 'Incorrect email or password.';
+            }
+            if (code === 'auth/invalid-email') return 'Please enter a valid email address.';
+            if (code === 'auth/too-many-requests') return 'Too many failed attempts. Please wait a minute.';
+            if (code === 'auth/network-request-failed') return 'No internet connection. Please check your network.';
+            return err?.message || 'Sign in failed.';
         }
 
         function handleLogin(e) {
@@ -814,7 +979,7 @@
                 document.getElementById('login-email').value.trim(),
                 document.getElementById('login-password').value
             )
-            .catch(err => showToast(err.message, 'error'))
+            .catch(err => showToast(friendlyAuthError(err), 'error'))
             .finally(() => {
                 btn.disabled = false;
                 btn.textContent = 'Sign In';
@@ -822,7 +987,7 @@
         }
 
         function handleLogout() {
-            auth.signOut();
+            auth.signOut().catch(() => showToast('Could not sign out', 'error'));
         }
 
         function saveUserCloudState(partialObj) {
@@ -859,8 +1024,8 @@
 
             const filterStEl = document.getElementById('filter-status');
             if (filterStEl) {
-                filterStEl.innerHTML = `<option value="ALL">All Statuses</option><option value="ACTIVE">New & Follow-up</option>` + statusOptionsHtml;
-                const validSt = ['ALL', 'ACTIVE', ...crmConfig.statuses.map(s => s.name)];
+                filterStEl.innerHTML = `<option value="ALL">All Statuses</option><option value="DUE">Due Today & Overdue</option><option value="ACTIVE">New & Follow-up</option><option value="VISIT">Site Visits</option><option value="CLOSED">Closed Deals</option>` + statusOptionsHtml;
+                const validSt = ['ALL', 'DUE', 'ACTIVE', 'VISIT', 'CLOSED', ...crmConfig.statuses.map(s => s.name)];
                 filterStEl.value = validSt.includes(curStatusFilter) ? curStatusFilter : 'ALL';
                 highlightActiveKpi(filterStEl.value);
             }
@@ -885,11 +1050,16 @@
                 radioWrap.innerHTML = crmConfig.statuses.map((s, idx) => {
                     const cs = COLOR_STYLES[s.color] || COLOR_STYLES.slate;
                     return `<label class="cursor-pointer">
-                        <input type="radio" name="lead-status" value="${escapeHTML(s.name)}" class="peer sr-only" ${idx === 0 ? 'checked' : ''}>
+                        <input type="radio" name="lead-status" value="${escapeHTML(s.name)}" onchange="onModalStatusChange(this.value)" class="peer sr-only" ${idx === 0 ? 'checked' : ''}>
                         <div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 ${cs.radio} transition truncate">${escapeHTML(s.name)}</div>
                     </label>`;
                 }).join('');
             }
+        }
+
+        function onModalStatusChange(newStatus) {
+            const currentVal = document.getElementById('lead-followup').value;
+            document.getElementById('lead-followup').value = computeAutoFollowupDate(newStatus, currentVal);
         }
 
         function onFilterChange() {
@@ -900,6 +1070,44 @@
             crmConfig.savedStatusFilter = st;
             crmConfig.savedPropertyFilter = pr;
             saveUserCloudState({ crmConfig });
+        }
+
+        function toggleDueFilter() {
+            const sel = document.getElementById('filter-status');
+            sel.value = sel.value === 'DUE' ? 'ALL' : 'DUE';
+            onFilterChange();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('lead-search').value = '';
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-property').value = 'ALL';
+            onFilterChange();
+        }
+
+        // ==========================================
+        // UNIFIED CONFIRMATION MODAL
+        // ==========================================
+        function openConfirmModal({ title, message, confirmLabel = 'Confirm', onConfirm }) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            document.getElementById('confirm-action-btn').textContent = confirmLabel;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            syncBodyScrollLock();
+            lucide.createIcons();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirmAction = null;
+            syncBodyScrollLock();
+        }
+
+        async function executePendingConfirm() {
+            const fn = pendingConfirmAction;
+            closeConfirmModal();
+            if (typeof fn === 'function') await fn();
         }
 
         // ==========================================
@@ -917,6 +1125,7 @@
 
             renderRemarkHistoryList(lead);
             document.getElementById('remark-modal').classList.remove('hidden');
+            syncBodyScrollLock();
             lucide.createIcons();
             setTimeout(() => document.getElementById('remark-popup-input').focus(), 100);
         }
@@ -924,6 +1133,7 @@
         function closeRemarkModal() {
             document.getElementById('remark-modal').classList.add('hidden');
             activeRemarkLeadId = null;
+            syncBodyScrollLock();
         }
 
         function renderRemarkHistoryList(lead) {
@@ -932,26 +1142,30 @@
             const history = lead.remarkHistory || [];
 
             badgeEl.textContent = `${history.length} total`;
+            document.getElementById('remark-fu-label').textContent = lead.followupDate ? `Follow-up: ${formatShortDate(lead.followupDate)}` : 'Set Follow-up';
 
             if (!history.length) {
                 listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">No remarks saved yet. Type above to add your first remark.</div>`;
                 return;
             }
 
-            listEl.innerHTML = history.map((item, idx) => `
-                <div class="bg-slate-50 border ${idx === 0 ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200/80'} rounded-xl p-3 flex items-start justify-between gap-2">
+            listEl.innerHTML = history.map((item, idx) => {
+                const sys = isSystemLog(item.text);
+                return `
+                <div class="${sys ? 'bg-slate-50/70 border-slate-200/70' : (idx === 0 ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200/80')} border rounded-xl p-3 flex items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-semibold text-slate-400">${escapeHTML(item.time || '')}</span>
-                            ${idx === 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Latest</span>` : ''}
+                            ${idx === 0 && !sys ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Latest</span>` : ''}
+                            ${sys ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">Activity</span>` : ''}
                         </div>
-                        <div class="text-xs sm:text-sm font-medium text-slate-800 mt-1 whitespace-pre-wrap break-words">${escapeHTML(item.text)}</div>
+                        <div class="text-xs sm:text-sm ${sys ? 'text-slate-600 font-normal' : 'text-slate-800 font-medium'} mt-1 whitespace-pre-wrap break-words">${escapeHTML(item.text)}</div>
                     </div>
                     <button type="button" onclick="deleteSingleRemark(${idx})" title="Delete this remark" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg shrink-0">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
             lucide.createIcons();
         }
 
@@ -961,34 +1175,45 @@
             if (!lead) return;
 
             const input = document.getElementById('remark-popup-input');
+            const btn = document.getElementById('save-remark-btn');
             const text = input.value.trim();
             if (!text) return;
 
-            const updatedHistory = [{ text, time: nowStamp() }, ...(lead.remarkHistory || [])];
-            input.value = '';
-
-            await db.collection('leads').doc(lead.id).update({
-                notes: text,
-                remark: text,
-                remarkHistory: updatedHistory,
-                updatedAt: Date.now()
-            });
-            showToast('Remark saved & synced');
+            btn.disabled = true;
+            try {
+                const updatedHistory = [{ text, time: nowStamp() }, ...(lead.remarkHistory || [])];
+                await db.collection('leads').doc(lead.id).update({
+                    notes: text,
+                    remark: text,
+                    remarkHistory: updatedHistory,
+                    updatedAt: Date.now()
+                });
+                input.value = '';
+                showToast('Remark saved & synced');
+            } catch (err) {
+                showToast('Failed to save remark', 'error');
+            } finally {
+                btn.disabled = false;
+            }
         }
 
         async function deleteSingleRemark(remarkIdx) {
             const lead = leads.find(l => l.id === activeRemarkLeadId);
             if (!lead) return;
-            const hist = [...(lead.remarkHistory || [])];
-            hist.splice(remarkIdx, 1);
-            const latest = hist[0]?.text || '';
-            await db.collection('leads').doc(lead.id).update({
-                notes: latest,
-                remark: latest,
-                remarkHistory: hist,
-                updatedAt: Date.now()
-            });
-            showToast('Remark removed');
+            try {
+                const hist = [...(lead.remarkHistory || [])];
+                hist.splice(remarkIdx, 1);
+                const latestManual = hist.find(i => !isSystemLog(i.text))?.text || hist[0]?.text || '';
+                await db.collection('leads').doc(lead.id).update({
+                    notes: latestManual,
+                    remark: latestManual,
+                    remarkHistory: hist,
+                    updatedAt: Date.now()
+                });
+                showToast('Remark removed');
+            } catch (err) {
+                showToast('Could not delete remark', 'error');
+            }
         }
 
         function openFollowupFromRemark() {
@@ -1006,50 +1231,61 @@
             activeFollowupLeadId = leadId;
 
             document.getElementById('fu-modal-client').textContent = `${lead.name} (${lead.phone})`;
-            document.getElementById('fu-custom-date').value = lead.followupDate || todayISO(0);
+            document.getElementById('fu-custom-date').value = isValidISODate(lead.followupDate) ? lead.followupDate : todayISO(0);
 
             document.getElementById('followup-modal').classList.remove('hidden');
+            syncBodyScrollLock();
             lucide.createIcons();
         }
 
         function closeFollowupModal() {
             document.getElementById('followup-modal').classList.add('hidden');
             activeFollowupLeadId = null;
+            syncBodyScrollLock();
         }
 
         function applyFollowupOffset(days) {
-            setLeadFollowupDate(activeFollowupLeadId, todayISO(days));
+            const id = activeFollowupLeadId;
             closeFollowupModal();
+            setLeadFollowupDate(id, todayISO(days));
         }
 
         function applyCustomFollowupDate() {
             const val = document.getElementById('fu-custom-date').value;
-            if (!val) return showToast('Select a date first', 'info');
-            setLeadFollowupDate(activeFollowupLeadId, val);
+            if (!isValidISODate(val)) return showToast('Select a valid date first', 'info');
+            const id = activeFollowupLeadId;
             closeFollowupModal();
+            setLeadFollowupDate(id, val);
         }
 
         function clearLeadFollowup() {
-            setLeadFollowupDate(activeFollowupLeadId, '');
+            const id = activeFollowupLeadId;
             closeFollowupModal();
+            setLeadFollowupDate(id, '');
         }
 
         async function setLeadFollowupDate(leadId, dateStr) {
             if (!leadId) return;
-            await db.collection('leads').doc(leadId).update({
-                followupDate: dateStr,
-                followup: dateStr,
-                updatedAt: Date.now()
-            });
-            showToast(dateStr ? `Follow-up set to ${formatShortDate(dateStr)}` : 'Follow-up removed');
+            try {
+                await db.collection('leads').doc(leadId).update({
+                    followupDate: dateStr,
+                    followup: dateStr,
+                    updatedAt: Date.now()
+                });
+                showToast(dateStr ? `Follow-up set to ${formatShortDate(dateStr)}` : 'Follow-up removed');
+            } catch (err) {
+                showToast('Could not update follow-up date', 'error');
+            }
         }
 
         function formatShortDate(dateStr) {
-            if (!dateStr) return 'Set Follow-up';
+            if (!isValidISODate(dateStr)) return 'Set Follow-up';
             const today = todayISO(0);
             if (dateStr === today) return 'Today';
             if (dateStr === todayISO(1)) return 'Tomorrow';
-            return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+            const d = new Date(dateStr + 'T00:00:00');
+            if (Number.isNaN(d.getTime())) return 'Set Follow-up';
+            return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
         }
 
         // ==========================================
@@ -1062,6 +1298,7 @@
 
             renderSettingsLists();
             document.getElementById('settings-modal').classList.remove('hidden');
+            syncBodyScrollLock();
             lucide.createIcons();
 
             if (focusSection === 'properties') setTimeout(() => document.getElementById('new-prop-type').focus(), 100);
@@ -1070,6 +1307,7 @@
 
         function closeSettingsModal() {
             document.getElementById('settings-modal').classList.add('hidden');
+            syncBodyScrollLock();
         }
 
         function renderSettingsLists() {
@@ -1092,9 +1330,18 @@
             const statusList = document.getElementById('statuses-list');
             statusList.innerHTML = crmConfig.statuses.map((s, idx) => {
                 const cs = COLOR_STYLES[s.color] || COLOR_STYLES.slate;
-                return `<div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl">
+                const autoVal = s.autoDays !== undefined ? String(s.autoDays) : inferAutoDaysForStatus(s.name);
+                return `<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl">
                     <span class="w-2.5 h-2.5 rounded-full ${cs.dot} shrink-0"></span>
-                    <input type="text" value="${escapeHTML(s.name)}" data-idx="${idx}" onchange="renameLeadStatus(+this.dataset.idx, this.value)" class="flex-1 bg-transparent text-sm font-semibold text-slate-800 focus:bg-white focus:px-2 focus:py-1 rounded-lg border border-transparent focus:border-emerald-500 transition">
+                    <input type="text" value="${escapeHTML(s.name)}" data-idx="${idx}" onchange="renameLeadStatus(+this.dataset.idx, this.value)" class="flex-1 min-w-[110px] bg-transparent text-sm font-semibold text-slate-800 focus:bg-white focus:px-2 focus:py-1 rounded-lg border border-transparent focus:border-emerald-500 transition">
+                    <select data-idx="${idx}" onchange="changeStatusAutoDays(+this.dataset.idx, this.value)" title="Auto Follow-up Rule" class="px-2 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg text-slate-700 shrink-0">
+                        <option value="0" ${autoVal === '0' ? 'selected' : ''}>Today</option>
+                        <option value="1" ${autoVal === '1' ? 'selected' : ''}>+1 Day</option>
+                        <option value="2" ${autoVal === '2' ? 'selected' : ''}>+2 Days</option>
+                        <option value="3" ${autoVal === '3' ? 'selected' : ''}>+3 Days</option>
+                        <option value="7" ${autoVal === '7' ? 'selected' : ''}>+7 Days</option>
+                        <option value="clear" ${autoVal === 'clear' ? 'selected' : ''}>Clear Date</option>
+                    </select>
                     <select data-idx="${idx}" onchange="changeStatusColor(+this.dataset.idx, this.value)" class="px-2 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg shrink-0">
                         ${Object.keys(COLOR_STYLES).map(c => `<option value="${c}" ${s.color === c ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
@@ -1130,43 +1377,48 @@
                 showToast('Duplicate property type name', 'error');
                 return renderSettingsLists();
             }
-            crmConfig.propertyTypes[idx] = trimmed;
-            const affected = leads.filter(l => l.property === oldVal);
-            if (affected.length) {
-                const batch = db.batch();
-                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { property: trimmed, propertyType: trimmed }));
-                await batch.commit();
+            try {
+                crmConfig.propertyTypes[idx] = trimmed;
+                const affected = leads.filter(l => l.property === oldVal);
+                if (affected.length) {
+                    await commitChunkedBatch(affected, (b, l) => b.update(db.collection('leads').doc(l.id), { property: trimmed, propertyType: trimmed }));
+                }
+                await saveUserCloudState({ crmConfig });
+                renderSettingsLists();
+                showToast(`Renamed to "${trimmed}" & synced`);
+            } catch (err) {
+                showToast('Rename failed', 'error');
             }
-            await saveUserCloudState({ crmConfig });
-            renderSettingsLists();
-            showToast(`Renamed to "${trimmed}" & synced`);
         }
 
         async function deletePropertyType(idx) {
-            const removed = crmConfig.propertyTypes[idx];
-            crmConfig.propertyTypes.splice(idx, 1);
-            const fallback = crmConfig.propertyTypes[0] || '';
-            const affected = leads.filter(l => l.property === removed);
-            if (affected.length) {
-                const batch = db.batch();
-                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { property: fallback, propertyType: fallback }));
-                await batch.commit();
+            try {
+                const removed = crmConfig.propertyTypes[idx];
+                crmConfig.propertyTypes.splice(idx, 1);
+                const fallback = crmConfig.propertyTypes[0] || '';
+                const affected = leads.filter(l => l.property === removed);
+                if (affected.length) {
+                    await commitChunkedBatch(affected, (b, l) => b.update(db.collection('leads').doc(l.id), { property: fallback, propertyType: fallback }));
+                }
+                await saveUserCloudState({ crmConfig });
+                renderSettingsLists();
+                showToast(`Deleted "${removed}" & synced`);
+            } catch (err) {
+                showToast('Could not delete property type', 'error');
             }
-            await saveUserCloudState({ crmConfig });
-            renderSettingsLists();
-            showToast(`Deleted "${removed}" & synced`);
         }
 
         async function addLeadStatus(e) {
             e.preventDefault();
             const input = document.getElementById('new-status-name');
             const color = document.getElementById('new-status-color').value;
+            const autoDays = document.getElementById('new-status-auto-days').value;
             const val = input.value.trim();
             if (!val) return;
             if (crmConfig.statuses.some(s => s.name.toLowerCase() === val.toLowerCase())) {
                 return showToast('Status already exists', 'info');
             }
-            crmConfig.statuses.push({ name: val, color });
+            crmConfig.statuses.push({ name: val, color, autoDays });
             input.value = '';
             await saveUserCloudState({ crmConfig });
             renderSettingsLists();
@@ -1177,16 +1429,28 @@
             const trimmed = newVal.trim();
             const oldVal = crmConfig.statuses[idx].name;
             if (!trimmed || trimmed === oldVal) return renderSettingsLists();
-            crmConfig.statuses[idx].name = trimmed;
-            const affected = leads.filter(l => l.status === oldVal);
-            if (affected.length) {
-                const batch = db.batch();
-                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { status: trimmed }));
-                await batch.commit();
+            if (crmConfig.statuses.some((s, i) => i !== idx && s.name.toLowerCase() === trimmed.toLowerCase())) {
+                showToast('Duplicate status name', 'error');
+                return renderSettingsLists();
             }
+            try {
+                crmConfig.statuses[idx].name = trimmed;
+                const affected = leads.filter(l => l.status.toLowerCase() === oldVal.toLowerCase());
+                if (affected.length) {
+                    await commitChunkedBatch(affected, (b, l) => b.update(db.collection('leads').doc(l.id), { status: trimmed }));
+                }
+                await saveUserCloudState({ crmConfig });
+                renderSettingsLists();
+                showToast(`Renamed to "${trimmed}" & synced`);
+            } catch (err) {
+                showToast('Rename failed', 'error');
+            }
+        }
+
+        async function changeStatusAutoDays(idx, newAutoDays) {
+            crmConfig.statuses[idx].autoDays = newAutoDays;
             await saveUserCloudState({ crmConfig });
-            renderSettingsLists();
-            showToast(`Renamed to "${trimmed}" & synced`);
+            showToast('Auto follow-up rule updated');
         }
 
         async function changeStatusColor(idx, newColor) {
@@ -1199,18 +1463,20 @@
             if (crmConfig.statuses.length <= 1) {
                 return showToast('Keep at least 1 status', 'error');
             }
-            const removed = crmConfig.statuses[idx].name;
-            crmConfig.statuses.splice(idx, 1);
-            const fallback = crmConfig.statuses[0].name;
-            const affected = leads.filter(l => l.status === removed);
-            if (affected.length) {
-                const batch = db.batch();
-                affected.forEach(l => batch.update(db.collection('leads').doc(l.id), { status: fallback }));
-                await batch.commit();
+            try {
+                const removed = crmConfig.statuses[idx].name;
+                crmConfig.statuses.splice(idx, 1);
+                const fallback = crmConfig.statuses[0].name;
+                const affected = leads.filter(l => l.status.toLowerCase() === removed.toLowerCase());
+                if (affected.length) {
+                    await commitChunkedBatch(affected, (b, l) => b.update(db.collection('leads').doc(l.id), { status: fallback }));
+                }
+                await saveUserCloudState({ crmConfig });
+                renderSettingsLists();
+                showToast(`Deleted status "${removed}" & synced`);
+            } catch (err) {
+                showToast('Could not delete status', 'error');
             }
-            await saveUserCloudState({ crmConfig });
-            renderSettingsLists();
-            showToast(`Deleted status "${removed}" & synced`);
         }
 
         async function saveWorkspaceConfig() {
@@ -1228,15 +1494,18 @@
         // ==========================================
         function updateCounters() {
             const today = todayISO(0);
-            const activeList = leads.filter(l => l.status === 'New' || l.status === 'Follow-up');
-            const dueToday = activeList.filter(l => l.followupDate && l.followupDate <= today).length;
+            const activeList = leads.filter(l => !isClosedStatus(l.status) && !isVisitStatus(l.status));
+            const dueToday = leads.filter(l => !isClosedStatus(l.status) && isValidISODate(l.followupDate) && l.followupDate <= today).length;
+            const visitsCount = leads.filter(l => !isClosedStatus(l.status) && isVisitStatus(l.status)).length;
+            const closedCount = leads.filter(l => isClosedStatus(l.status)).length;
 
             document.getElementById('nav-lead-count').textContent = leads.length;
             document.getElementById('stat-total').textContent = leads.length;
             document.getElementById('stat-active').textContent = activeList.length;
             document.getElementById('stat-due-badge').textContent = dueToday > 0 ? `${dueToday} due today` : 'to connect';
-            document.getElementById('stat-visits').textContent = leads.filter(l => l.status === 'Site Visit').length;
-            document.getElementById('stat-closed').textContent = leads.filter(l => l.status === 'Closed').length;
+            document.getElementById('stat-visits').textContent = visitsCount;
+            document.getElementById('stat-closed').textContent = closedCount;
+            document.getElementById('due-chip-count').textContent = dueToday;
         }
 
         function filterByKPI(key) {
@@ -1244,15 +1513,29 @@
             onFilterChange();
         }
 
-        function highlightActiveKpi(key) {
+        function highlightActiveKpi(filterVal) {
             document.querySelectorAll('.kpi-card').forEach(card => {
                 card.classList.remove('border-2', 'border-slate-900');
                 card.classList.add('border', 'border-slate-200/90');
             });
-            const activeCard = document.getElementById('kpi-' + key);
+
+            const map = { ALL: 'kpi-all', ACTIVE: 'kpi-active', VISIT: 'kpi-visit', CLOSED: 'kpi-closed' };
+            let targetId = map[filterVal];
+            if (!targetId && isVisitStatus(filterVal)) targetId = 'kpi-visit';
+            if (!targetId && isClosedStatus(filterVal)) targetId = 'kpi-closed';
+
+            const activeCard = targetId ? document.getElementById(targetId) : null;
             if (activeCard) {
                 activeCard.classList.remove('border', 'border-slate-200/90');
                 activeCard.classList.add('border-2', 'border-slate-900');
+            }
+
+            const dueBtn = document.getElementById('due-chip-btn');
+            if (dueBtn) {
+                const isDueActive = filterVal === 'DUE';
+                dueBtn.className = isDueActive
+                    ? 'h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border-2 border-amber-600 bg-amber-100 text-amber-950 transition'
+                    : 'h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
             }
         }
 
@@ -1263,15 +1546,15 @@
         }
 
         function getStatusStyleObj(statusName) {
-            const found = crmConfig.statuses.find(s => s.name === statusName);
+            const found = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === String(statusName || '').trim().toLowerCase());
             return COLOR_STYLES[found?.color] || COLOR_STYLES.slate;
         }
 
         function formatClickableFollowup(lead, isMobile = false) {
-            if (lead.status === 'Closed') return '';
+            if (isClosedStatus(lead.status)) return '';
             const dateStr = lead.followupDate;
             const today = todayISO(0);
-            if (!dateStr) {
+            if (!isValidISODate(dateStr)) {
                 return `<button type="button" data-id="${escapeHTML(lead.id)}" onclick="openFollowupModal(this.dataset.id)" title="Click to set follow-up" class="inline-flex items-center gap-1 ${isMobile ? 'px-2.5 py-1 rounded-lg text-xs' : 'px-2 py-0.5 rounded-md text-[11px]'} font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition shrink-0">
                             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> + Follow-up
                         </button>`;
@@ -1291,14 +1574,31 @@
 
         function formatPhoneForWhatsApp(phone) {
             let digits = String(phone || '').replace(/\D/g, '');
+            if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
             if (digits.length === 10) digits = '91' + digits;
             return digits;
         }
 
-        function copyTextVal(val, msg = 'Copied') {
+        async function copyTextVal(val, msg = 'Copied') {
             if (!val) return;
-            navigator.clipboard?.writeText(val);
-            showToast(msg);
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(val);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = val;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                showToast(msg);
+            } catch {
+                showToast('Could not copy automatically', 'info');
+            }
         }
 
         // ==========================================
@@ -1317,6 +1617,7 @@
             generateWaAiMessage(false);
 
             document.getElementById('wa-ai-modal').classList.remove('hidden');
+            syncBodyScrollLock();
             lucide.createIcons();
             setTimeout(() => document.getElementById('wa-ai-prompt').focus(), 100);
         }
@@ -1324,6 +1625,7 @@
         function closeWaAiModal() {
             document.getElementById('wa-ai-modal').classList.add('hidden');
             activeWaLeadId = null;
+            syncBodyScrollLock();
         }
 
         function setWaAiLang(lang, regenerate = true) {
@@ -1331,10 +1633,10 @@
             const btnH = document.getElementById('wa-lang-hinglish');
             const btnE = document.getElementById('wa-lang-english');
             if (lang === 'hinglish') {
-                btnH.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs';
+                btnH.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
                 btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
             } else {
-                btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-xs';
+                btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
                 btnH.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
             }
             if (regenerate) generateWaAiMessage(false);
@@ -1361,25 +1663,24 @@
 
             const owner = crmConfig.owner || 'Aditya';
             const company = crmConfig.title || 'TRUE INVEST';
-            const firstName = (lead.name || '').trim().split(/\s+/)[0] || 'Sir/Ma\'am';
+            const firstName = (lead.name || '').trim().split(/\s+/)[0] || "Sir/Ma'am";
             const prop = lead.property ? lead.property : '';
             const bud = lead.budget ? ` (${lead.budget})` : '';
-            const lastNote = (lead.notes || '').trim();
+            const lastManual = (lead.manualNote || '').trim();
             const rawPrompt = document.getElementById('wa-ai-prompt').value.trim();
-            const pLower = rawPrompt.toLowerCase();
 
+            // If user clicked a preset chip, use that preset. If user typed custom text, ALWAYS honor their text!
             let intent = waAiIntentKey;
-            if (!intent || rawPrompt) {
-                if (/visit|site|dekh|show|miln/.test(pLower)) intent = 'site-visit';
-                else if (/brochure|pdf|plan|detail|photo|video|layout|floor/.test(pLower)) intent = 'brochure';
-                else if (/price|rate|offer|budget|deal|discount|negoti|kam/.test(pLower)) intent = 'offer';
-                else if (/miss|call|busy|not pick|uthaya|ring/.test(pLower)) intent = 'missed';
-                else if (/token|book|final|paper|registry|payment/.test(pLower)) intent = 'closing';
-                else if (rawPrompt) intent = 'custom';
-                else intent = 'follow-up';
+            if (!intent) {
+                if (rawPrompt) {
+                    if (/^(missed\s*call|not\s*pick|uthaya\s*nahi)$/i.test(rawPrompt)) intent = 'missed';
+                    else intent = 'custom';
+                } else {
+                    intent = 'follow-up';
+                }
             }
 
-            const contextHint = lastNote && !lastNote.startsWith('💬 WhatsApp:') && lastNote.length <= 65 ? lastNote : '';
+            const contextHint = lastManual && lastManual.length <= 65 ? lastManual : '';
             let msg = '';
 
             if (waAiLang === 'hinglish') {
@@ -1418,7 +1719,7 @@
                     'custom': [
                         `Hi ${firstName} ji, ${owner} baat kar raha hoon ${company} se${prop ? ' (' + propRef + ')' : ''}. ${rawPrompt} — bataiye kab baat karna convenient rahega?`,
                         `Hello ${firstName} ji, ${company} se ${owner} here${prop ? ' (' + propRef + ')' : ''}. ${rawPrompt}. Free hote hi ek baar update dijiyega.`,
-                        `Hi ${firstName} ji, ${owner} here from ${company}. ${rawPrompt}${prop ? ' — ' + propRef + ' ke regarding' : ''}. Aapka response ka wait rahega.`
+                        `Hi ${firstName} ji, ${owner} here from ${company}. ${rawPrompt}${prop ? ' — ' + propRef + ' ke regarding' : ''}. Aapke response ka wait rahega.`
                     ]
                 };
                 const pool = templates[intent] || templates['follow-up'];
@@ -1482,11 +1783,13 @@
 
             window.open(url, '_blank', 'noopener');
 
+            // Log WhatsApp activity in history without clobbering existing manual note
             const logEntry = `💬 WhatsApp: ${text.slice(0, 90)}${text.length > 90 ? '...' : ''}`;
             const updatedHist = [{ text: logEntry, time: nowStamp() }, ...(lead.remarkHistory || [])];
+            const preservedNote = lead.manualNote || logEntry;
             await db.collection('leads').doc(lead.id).update({
-                notes: logEntry,
-                remark: logEntry,
+                notes: preservedNote,
+                remark: preservedNote,
                 remarkHistory: updatedHist,
                 updatedAt: Date.now()
             }).catch(() => {});
@@ -1495,27 +1798,34 @@
         }
 
         // ==========================================
-        // RENDER LEADS (DESKTOP TABLE & OPTIMIZED MOBILE CARDS)
+        // RENDER LEADS (DESKTOP TABLE & MOBILE CARDS)
         // ==========================================
         function getFilteredLeads() {
             const search = document.getElementById('lead-search').value.toLowerCase().trim();
             const statusFilter = document.getElementById('filter-status').value;
             const propFilter = document.getElementById('filter-property').value;
+            const today = todayISO(0);
 
             return leads.filter(lead => {
                 const allRemarksText = (lead.remarkHistory || []).map(r => r.text).join(' ').toLowerCase();
                 const matchesSearch = !search ||
-                    (lead.name && lead.name.toLowerCase().includes(search)) ||
-                    (lead.phone && lead.phone.toLowerCase().includes(search)) ||
+                    lead.name.toLowerCase().includes(search) ||
+                    lead.phone.toLowerCase().includes(search) ||
                     allRemarksText.includes(search) ||
-                    (lead.budget && lead.budget.toLowerCase().includes(search)) ||
-                    (lead.property && lead.property.toLowerCase().includes(search));
+                    lead.budget.toLowerCase().includes(search) ||
+                    lead.property.toLowerCase().includes(search);
 
                 const matchesStatus = statusFilter === 'ALL'
                     ? true
-                    : statusFilter === 'ACTIVE'
-                        ? (lead.status === 'New' || lead.status === 'Follow-up')
-                        : lead.status === statusFilter;
+                    : statusFilter === 'DUE'
+                        ? (!isClosedStatus(lead.status) && isValidISODate(lead.followupDate) && lead.followupDate <= today)
+                        : statusFilter === 'ACTIVE'
+                            ? (!isClosedStatus(lead.status) && !isVisitStatus(lead.status))
+                            : statusFilter === 'VISIT'
+                                ? (!isClosedStatus(lead.status) && isVisitStatus(lead.status))
+                                : statusFilter === 'CLOSED'
+                                    ? isClosedStatus(lead.status)
+                                    : lead.status.trim().toLowerCase() === statusFilter.trim().toLowerCase();
 
                 const matchesProp = propFilter === 'ALL' || lead.property === propFilter;
                 return matchesSearch && matchesStatus && matchesProp;
@@ -1525,6 +1835,8 @@
         function renderLeads() {
             updateCounters();
             const search = document.getElementById('lead-search').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('filter-status').value;
+            const propFilter = document.getElementById('filter-property').value;
             document.getElementById('clear-search-btn').classList.toggle('hidden', !search);
 
             const filtered = getFilteredLeads();
@@ -1532,12 +1844,19 @@
             const mobileList = document.getElementById('leads-mobile-list');
             const emptyState = document.getElementById('leads-empty-state');
 
-            updateBulkBar();
+            updateBulkBar(filtered);
 
             if (filtered.length === 0) {
                 tbody.innerHTML = '';
                 mobileList.innerHTML = '';
                 emptyState.classList.remove('hidden');
+
+                const hasActiveFilters = Boolean(search || statusFilter !== 'ALL' || propFilter !== 'ALL');
+                document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasActiveFilters);
+                document.getElementById('empty-state-title').textContent = hasActiveFilters ? 'No matching leads' : 'No leads yet';
+                document.getElementById('empty-state-sub').textContent = hasActiveFilters
+                    ? 'Try clearing your search or status filter to view all leads.'
+                    : 'Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.';
                 lucide.createIcons();
                 return;
             }
@@ -1551,15 +1870,14 @@
                 const checked = selectedLeadIds.has(lead.id) ? 'checked' : '';
                 const fuBtn = formatClickableFollowup(lead, false);
                 const stStyle = getStatusStyleObj(lead.status);
-                const allRemarks = lead.remarkHistory || [];
-                const latestRemark = allRemarks[0]?.text || lead.notes || '';
-                const histCount = allRemarks.length;
+                const histCount = (lead.remarkHistory || []).length;
+                const displayRemark = lead.notes || '';
 
                 const propChoices = lead.property && !crmConfig.propertyTypes.includes(lead.property)
                     ? [lead.property, ...crmConfig.propertyTypes]
                     : crmConfig.propertyTypes;
 
-                const statusChoices = crmConfig.statuses.some(s => s.name === lead.status)
+                const statusChoices = crmConfig.statuses.some(s => s.name.trim().toLowerCase() === lead.status.trim().toLowerCase())
                     ? crmConfig.statuses
                     : [{ name: lead.status, color: 'slate' }, ...crmConfig.statuses];
 
@@ -1571,7 +1889,7 @@
                     <td class="py-4 px-3 align-top">
                         <div class="font-bold text-slate-900">${escapeHTML(lead.name)}</div>
                         <button type="button" data-phone="${escapeHTML(lead.phone)}" onclick="copyTextVal(this.dataset.phone, 'Copied ' + this.dataset.phone)" title="Click to copy number" class="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-emerald-700 mt-0.5 font-mono">
-                            <span>${escapeHTML(lead.phone)}</span>
+                            <span>${escapeHTML(lead.phone || 'N/A')}</span>
                             <i data-lucide="copy" class="w-3 h-3 opacity-60"></i>
                         </button>
                     </td>
@@ -1581,18 +1899,18 @@
                             ${propChoices.map(p => `<option value="${escapeHTML(p)}" ${lead.property === p ? 'selected' : ''}>${escapeHTML(p)}</option>`).join('')}
                         </select>
                         <div class="mt-1">
-                            <input type="text" data-id="${escapeHTML(lead.id)}" value="${escapeHTML(lead.budget || '')}" placeholder="Budget..." onchange="quickUpdateLeadField(this.dataset.id, 'budget', this.value)" class="w-32 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60 placeholder:font-normal placeholder:text-emerald-600/60 focus:bg-white focus:outline-none">
+                            <input type="text" data-id="${escapeHTML(lead.id)}" value="${escapeHTML(lead.budget || '')}" placeholder="Budget..." onkeydown="if(event.key==='Enter')this.blur()" onchange="quickUpdateLeadField(this.dataset.id, 'budget', this.value)" class="w-32 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60 placeholder:font-normal placeholder:text-emerald-600/60 focus:bg-white focus:outline-none">
                         </div>
                     </td>
                     <td class="py-4 px-4 align-top">
                         <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="text-xs font-semibold rounded-full px-2.5 py-1 border cursor-pointer focus:outline-none ${stStyle.badge}">
-                            ${statusChoices.map(s => `<option value="${escapeHTML(s.name)}" ${lead.status === s.name ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}
+                            ${statusChoices.map(s => `<option value="${escapeHTML(s.name)}" ${lead.status.trim().toLowerCase() === s.name.trim().toLowerCase() ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}
                         </select>
                     </td>
                     <td class="py-4 px-4 align-top max-w-xs space-y-1.5">
                         ${fuBtn ? `<div>${fuBtn}</div>` : ''}
                         <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openRemarkModal(this.dataset.id)" title="Click to view all remarks & add" class="w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 hover:border-amber-300 text-xs transition cursor-pointer">
-                            <span class="truncate ${latestRemark ? 'text-slate-700 font-medium' : 'text-slate-400'}">${escapeHTML(latestRemark || '+ Add remark...')}</span>
+                            <span class="truncate ${displayRemark ? 'text-slate-700 font-medium' : 'text-slate-400'}">${escapeHTML(displayRemark || '+ Add remark...')}</span>
                             ${histCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0">${histCount}</span>` : `<i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>`}
                         </button>
                     </td>
@@ -1610,7 +1928,7 @@
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 <span>Edit</span>
                             </button>
-                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="deleteLead(this.dataset.id)" title="Delete Lead" class="p-1.5 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition">
+                            <button type="button" data-id="${escapeHTML(lead.id)}" onclick="requestDeleteLead(this.dataset.id)" title="Delete Lead" class="p-1.5 rounded-xl text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -1623,32 +1941,29 @@
                 const telUrl = `tel:${String(lead.phone).replace(/\s+/g, '')}`;
                 const fuBtn = formatClickableFollowup(lead, true);
                 const stStyle = getStatusStyleObj(lead.status);
-                const allRemarks = lead.remarkHistory || [];
-                const latestRemark = allRemarks[0]?.text || lead.notes || '';
-                const histCount = allRemarks.length;
-                const isDue = lead.status !== 'Closed' && lead.followupDate && lead.followupDate <= today;
+                const histCount = (lead.remarkHistory || []).length;
+                const displayRemark = lead.notes || '';
+                const isDue = !isClosedStatus(lead.status) && isValidISODate(lead.followupDate) && lead.followupDate <= today;
 
-                const statusChoices = crmConfig.statuses.some(s => s.name === lead.status)
+                const statusChoices = crmConfig.statuses.some(s => s.name.trim().toLowerCase() === lead.status.trim().toLowerCase())
                     ? crmConfig.statuses
                     : [{ name: lead.status, color: 'slate' }, ...crmConfig.statuses];
 
                 return `
-                <article class="bg-white rounded-2xl border ${isDue ? 'border-amber-300/90 ring-1 ring-amber-200/60' : 'border-slate-200/90'} border-l-4 ${stStyle.bar} shadow-xs p-3.5 space-y-3 transition">
-                    <!-- Top Row: Client Name, Copyable Phone Pill & Status Dropdown -->
+                <article class="bg-white rounded-2xl border ${isDue ? 'border-amber-300/90 ring-1 ring-amber-200/60' : 'border-slate-200/90'} border-l-4 ${stStyle.bar} shadow-sm p-3.5 space-y-3 transition">
                     <div class="flex items-start justify-between gap-2.5">
                         <div class="min-w-0 flex-1">
                             <h4 class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">${escapeHTML(lead.name)}</h4>
                             <button type="button" data-phone="${escapeHTML(lead.phone)}" onclick="copyTextVal(this.dataset.phone, 'Copied ' + this.dataset.phone)" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 active:bg-slate-200 text-xs font-mono font-semibold text-slate-700 transition">
-                                <span>${escapeHTML(lead.phone)}</span>
+                                <span>${escapeHTML(lead.phone || 'N/A')}</span>
                                 <i data-lucide="copy" class="w-3 h-3 text-slate-400 shrink-0"></i>
                             </button>
                         </div>
-                        <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="max-w-[128px] text-xs font-bold rounded-full px-3 py-1.5 border shrink-0 truncate ${stStyle.badge}">
-                            ${statusChoices.map(s => `<option value="${escapeHTML(s.name)}" ${lead.status === s.name ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}
+                        <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="max-w-[138px] text-xs font-bold rounded-full px-3 py-1.5 border shrink-0 truncate ${stStyle.badge}">
+                            ${statusChoices.map(s => `<option value="${escapeHTML(s.name)}" ${lead.status.trim().toLowerCase() === s.name.trim().toLowerCase() ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}
                         </select>
                     </div>
 
-                    <!-- Middle Info Chips: Property, Budget & Clickable Follow-up -->
                     <div class="flex flex-wrap items-center gap-1.5">
                         ${lead.property ? `
                             <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg max-w-full truncate">
@@ -1663,32 +1978,30 @@
                         ${fuBtn}
                     </div>
 
-                    <!-- Remark Preview & Quick Add Trigger -->
                     <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openRemarkModal(this.dataset.id)" class="w-full text-left flex items-center justify-between gap-2.5 bg-slate-50/90 active:bg-amber-50/80 border border-slate-200/80 px-3 py-2.5 rounded-xl text-xs transition">
                         <div class="min-w-0 flex-1">
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Latest Remark</span>
-                            <span class="block ${latestRemark ? 'text-slate-800 font-medium line-clamp-2 break-words leading-relaxed' : 'text-slate-400 italic'}">${escapeHTML(latestRemark || 'Tap to add remark...')}</span>
+                            <span class="block ${displayRemark ? 'text-slate-800 font-medium line-clamp-2 break-words leading-relaxed' : 'text-slate-400 italic'}">${escapeHTML(displayRemark || 'Tap to add remark...')}</span>
                         </div>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm">
                             <i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-emerald-600"></i>
                             <span>${histCount}</span>
                         </span>
                     </button>
 
-                    <!-- Bottom Thumb-Friendly Action Bar (Call & WA Prominent + Edit & Del) -->
                     <div class="grid grid-cols-12 gap-2 pt-0.5">
-                        <a href="${telUrl}" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-2xs active:scale-[0.98] transition">
+                        <a href="${telUrl}" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition">
                             <i data-lucide="phone" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Call</span>
                         </a>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openWaAiModal(this.dataset.id)" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xs active:scale-[0.98] transition">
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openWaAiModal(this.dataset.id)" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>WA AI</span>
                         </button>
                         <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-slate-100 text-slate-700 active:bg-slate-200 active:scale-[0.98] transition" title="Edit Lead">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="deleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:bg-rose-100 active:scale-[0.98] transition" title="Delete Lead">
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="requestDeleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:bg-rose-100 active:scale-[0.98] transition" title="Delete Lead">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -1699,17 +2012,45 @@
         }
 
         async function quickUpdateLeadField(id, field, value) {
-            const clean = value.trim();
+            const clean = String(value || '').trim();
             const patch = { [field]: clean, updatedAt: Date.now() };
             if (field === 'property') patch.propertyType = clean;
-            await db.collection('leads').doc(id).update(patch);
-            showToast('Updated & synced');
+
+            try {
+                if (field === 'status') {
+                    const lead = leads.find(l => l.id === id);
+                    const oldStatus = lead?.status || '';
+                    const nextFollowup = computeAutoFollowupDate(clean, lead?.followupDate || '');
+                    patch.followupDate = nextFollowup;
+                    patch.followup = nextFollowup;
+
+                    if (lead && oldStatus !== clean) {
+                        const fuLabel = nextFollowup ? ` • Follow-up: ${formatShortDate(nextFollowup)}` : '';
+                        const logText = `🔄 Status: ${oldStatus} → ${clean}${fuLabel}`;
+                        patch.remarkHistory = [{ text: logText, time: nowStamp() }, ...(lead.remarkHistory || [])];
+                        // Preserve real client note if present so card still shows buyer requirement
+                        const preservedNote = lead.manualNote || logText;
+                        patch.notes = preservedNote;
+                        patch.remark = preservedNote;
+                    }
+
+                    await db.collection('leads').doc(id).update(patch);
+                    showToast(nextFollowup ? `${clean} • Auto Follow-up: ${formatShortDate(nextFollowup)}` : `${clean} • Follow-up cleared`);
+                    return;
+                }
+
+                await db.collection('leads').doc(id).update(patch);
+                showToast('Updated & synced');
+            } catch (err) {
+                showToast('Update failed — reverted', 'error');
+                renderLeads();
+            }
         }
 
         function toggleSelectLead(id, isChecked) {
             if (isChecked) selectedLeadIds.add(id);
             else selectedLeadIds.delete(id);
-            updateBulkBar();
+            updateBulkBar(getFilteredLeads());
         }
 
         function toggleSelectAll(isChecked) {
@@ -1721,50 +2062,78 @@
                 visible.forEach(l => selectedLeadIds.add(l.id));
             }
             checkboxes.forEach(cb => cb.checked = isChecked);
-            updateBulkBar();
+            updateBulkBar(visible);
         }
 
-        function updateBulkBar() {
+        function updateBulkBar(visibleLeads = []) {
             const bar = document.getElementById('bulk-bar');
             const countEl = document.getElementById('bulk-count');
+            const sa = document.getElementById('select-all-cb');
+
             if (selectedLeadIds.size > 0) {
                 bar.classList.remove('hidden');
                 countEl.textContent = selectedLeadIds.size;
             } else {
                 bar.classList.add('hidden');
-                const sa = document.getElementById('select-all-cb');
-                if (sa) sa.checked = false;
+            }
+
+            if (sa) {
+                const visibleSelected = visibleLeads.filter(l => selectedLeadIds.has(l.id)).length;
+                sa.checked = visibleLeads.length > 0 && visibleSelected === visibleLeads.length;
+                sa.indeterminate = visibleSelected > 0 && visibleSelected < visibleLeads.length;
             }
         }
 
         async function bulkChangeStatus(newStatus) {
             if (!newStatus || selectedLeadIds.size === 0) return;
             const ids = [...selectedLeadIds];
-            selectedLeadIds.clear();
-            const batch = db.batch();
-            ids.forEach(id => batch.update(db.collection('leads').doc(id), { status: newStatus, updatedAt: Date.now() }));
-            await batch.commit();
-            showToast(`Updated ${ids.length} leads to ${newStatus}`);
+            try {
+                await commitChunkedBatch(ids, (b, id) => {
+                    const lead = leads.find(l => l.id === id);
+                    const nextFu = computeAutoFollowupDate(newStatus, lead?.followupDate || '');
+                    b.update(db.collection('leads').doc(id), {
+                        status: newStatus,
+                        followupDate: nextFu,
+                        followup: nextFu,
+                        updatedAt: Date.now()
+                    });
+                });
+                selectedLeadIds.clear();
+                showToast(`Updated ${ids.length} leads to ${newStatus}`);
+            } catch (err) {
+                showToast('Bulk update failed', 'error');
+            }
         }
 
         async function bulkChangeProperty(newProp) {
             if (!newProp || selectedLeadIds.size === 0) return;
             const ids = [...selectedLeadIds];
-            selectedLeadIds.clear();
-            const batch = db.batch();
-            ids.forEach(id => batch.update(db.collection('leads').doc(id), { property: newProp, propertyType: newProp, updatedAt: Date.now() }));
-            await batch.commit();
-            showToast(`Updated ${ids.length} leads to ${newProp}`);
+            try {
+                await commitChunkedBatch(ids, (b, id) => b.update(db.collection('leads').doc(id), { property: newProp, propertyType: newProp, updatedAt: Date.now() }));
+                selectedLeadIds.clear();
+                showToast(`Updated ${ids.length} leads to ${newProp}`);
+            } catch (err) {
+                showToast('Bulk update failed', 'error');
+            }
         }
 
-        async function bulkDeleteSelected() {
+        function requestBulkDeleteSelected() {
             if (selectedLeadIds.size === 0) return;
             const ids = [...selectedLeadIds];
-            selectedLeadIds.clear();
-            const batch = db.batch();
-            ids.forEach(id => batch.delete(db.collection('leads').doc(id)));
-            await batch.commit();
-            showToast(`Deleted ${ids.length} selected leads`);
+            openConfirmModal({
+                title: `Delete ${ids.length} Selected Leads?`,
+                message: 'These leads will be permanently removed from your cloud database.',
+                confirmLabel: `Delete ${ids.length} Leads`,
+                onConfirm: async () => {
+                    try {
+                        await commitChunkedBatch(ids, (b, id) => b.delete(db.collection('leads').doc(id)));
+                        selectedLeadIds.clear();
+                        showToast(`Deleted ${ids.length} selected leads`);
+                    } catch (err) {
+                        showToast('Bulk delete failed', 'error');
+                    }
+                }
+            });
         }
 
         function setQuickFollowup(days) {
@@ -1791,24 +2160,29 @@
                 }
                 propSel.value = lead.property || '';
                 document.getElementById('lead-budget').value = lead.budget || '';
-                document.getElementById('lead-followup').value = lead.followupDate || '';
-                document.getElementById('lead-notes').value = lead.notes || '';
-                const radio = document.querySelector(`input[name="lead-status"][value="${CSS.escape(lead.status)}"]`);
-                if (radio) radio.checked = true;
+                document.getElementById('lead-followup').value = isValidISODate(lead.followupDate) ? lead.followupDate : '';
+                document.getElementById('lead-notes').value = lead.manualNote || '';
+
+                const radios = [...document.querySelectorAll('input[name="lead-status"]')];
+                const match = radios.find(r => r.value.trim().toLowerCase() === lead.status.trim().toLowerCase());
+                if (match) match.checked = true;
             } else {
                 title.textContent = 'Add New Lead';
                 document.getElementById('lead-id').value = '';
                 document.getElementById('lead-property').value = '';
                 document.getElementById('lead-budget').value = '';
-                document.getElementById('lead-followup').value = '';
+                const defaultStatus = crmConfig.statuses[0]?.name || 'New';
+                document.getElementById('lead-followup').value = computeAutoFollowupDate(defaultStatus, '');
             }
 
             modal.classList.remove('hidden');
+            syncBodyScrollLock();
             lucide.createIcons();
         }
 
         function closeLeadModal() {
             document.getElementById('lead-modal').classList.add('hidden');
+            syncBodyScrollLock();
         }
 
         async function saveLead(event) {
@@ -1822,21 +2196,23 @@
             const phone = document.getElementById('lead-phone').value.trim();
             const property = document.getElementById('lead-property').value.trim();
             const budget = document.getElementById('lead-budget').value.trim();
-            const followupDate = document.getElementById('lead-followup').value;
             const status = document.querySelector('input[name="lead-status"]:checked')?.value || crmConfig.statuses[0]?.name || 'New';
+            let followupDate = document.getElementById('lead-followup').value;
+            if (!isValidISODate(followupDate) || isClosedStatus(status)) followupDate = '';
             const notes = document.getElementById('lead-notes').value.trim();
 
             try {
                 if (id) {
                     const old = leads.find(l => l.id === id);
                     const hist = [...(old?.remarkHistory || [])];
-                    if (notes && notes !== (old?.notes || '')) {
+                    if (notes && notes !== (old?.manualNote || '')) {
                         hist.unshift({ text: notes, time: nowStamp() });
                     }
+                    const finalNote = notes || old?.manualNote || old?.notes || '';
                     await db.collection('leads').doc(id).update({
                         name, phone, property, propertyType: property,
                         budget, followupDate, followup: followupDate,
-                        status, notes, remark: notes, remarkHistory: hist,
+                        status, notes: finalNote, remark: finalNote, remarkHistory: hist,
                         updatedAt: Date.now()
                     });
                     showToast('Lead updated & synced');
@@ -1855,16 +2231,29 @@
                 }
                 closeLeadModal();
             } catch (err) {
-                showToast(err.message, 'error');
+                showToast('Save failed: ' + (err?.message || 'Try again'), 'error');
             } finally {
                 btn.disabled = false;
             }
         }
 
-        async function deleteLead(id) {
-            selectedLeadIds.delete(id);
-            await db.collection('leads').doc(id).delete();
-            showToast('Lead removed');
+        function requestDeleteLead(id) {
+            const lead = leads.find(l => l.id === id);
+            if (!lead) return;
+            openConfirmModal({
+                title: `Delete "${lead.name}"?`,
+                message: `This will permanently remove ${lead.name} (${lead.phone || 'No phone'}) and all saved remarks.`,
+                confirmLabel: 'Delete Lead',
+                onConfirm: async () => {
+                    try {
+                        selectedLeadIds.delete(id);
+                        await db.collection('leads').doc(id).delete();
+                        showToast('Lead removed');
+                    } catch (err) {
+                        showToast('Could not delete lead', 'error');
+                    }
+                }
+            });
         }
 
         function openDeleteAllModal() {
@@ -1872,24 +2261,21 @@
                 showToast('Lead list is already empty', 'info');
                 return;
             }
-            document.getElementById('delete-all-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeDeleteAllModal() {
-            document.getElementById('delete-all-modal').classList.add('hidden');
-        }
-
-        async function confirmDeleteAllLeads() {
-            const allIds = leads.map(l => l.id);
-            selectedLeadIds.clear();
-            closeDeleteAllModal();
-            for (let i = 0; i < allIds.length; i += 400) {
-                const batch = db.batch();
-                allIds.slice(i, i + 400).forEach(id => batch.delete(db.collection('leads').doc(id)));
-                await batch.commit();
-            }
-            showToast('All leads cleared');
+            openConfirmModal({
+                title: `Delete All ${leads.length} Leads?`,
+                message: 'This will permanently clear all buyer leads from your cloud database so you can start fresh. Your Property Types and Statuses will remain untouched.',
+                confirmLabel: 'Yes, Delete All Leads',
+                onConfirm: async () => {
+                    try {
+                        const allIds = leads.map(l => l.id);
+                        await commitChunkedBatch(allIds, (b, id) => b.delete(db.collection('leads').doc(id)));
+                        selectedLeadIds.clear();
+                        showToast('All leads cleared');
+                    } catch (err) {
+                        showToast('Could not clear all leads', 'error');
+                    }
+                }
+            });
         }
 
         function handleExcelImport(event) {
@@ -1916,17 +2302,27 @@
                             if (cleanDigits && existingDigits.has(cleanDigits)) return;
                             if (cleanDigits) existingDigits.add(cleanDigits);
 
-                            const property = String(row['Property'] || row['Property Type'] || row['Property Interest'] || row['Interest'] || row['Type'] || '').trim();
-                            if (property && !crmConfig.propertyTypes.includes(property)) {
-                                crmConfig.propertyTypes.push(property);
-                                propAdded = true;
+                            const rawProp = String(row['Property'] || row['Property Type'] || row['Property Interest'] || row['Interest'] || row['Type'] || '').trim();
+                            let property = rawProp;
+                            if (rawProp) {
+                                const existingProp = crmConfig.propertyTypes.find(p => p.toLowerCase() === rawProp.toLowerCase());
+                                if (existingProp) {
+                                    property = existingProp;
+                                } else {
+                                    crmConfig.propertyTypes.push(rawProp);
+                                    propAdded = true;
+                                }
                             }
 
                             const budget = String(row['Budget'] || row['budget'] || '').trim();
                             const rawStatus = String(row['Status'] || row['status'] || '').trim();
-                            const matchedSt = crmConfig.statuses.find(s => s.name.toLowerCase() === rawStatus.toLowerCase());
+                            const matchedSt = crmConfig.statuses.find(s => s.name.trim().toLowerCase() === rawStatus.toLowerCase());
                             const status = matchedSt ? matchedSt.name : (crmConfig.statuses[0]?.name || 'New');
-                            const notes = String(row['Notes'] || row['Remarks'] || row['Remark'] || row['Latest Remark'] || row['notes'] || '').trim();
+
+                            const importedFu = parseExcelDateToISO(row['Follow-up Date'] || row['Followup'] || row['Follow-up'] || row['followupDate']);
+                            const finalFu = isClosedStatus(status) ? '' : (importedFu || computeAutoFollowupDate(status, ''));
+
+                            const notes = String(row['Latest Remark'] || row['Notes'] || row['Remarks'] || row['Remark'] || row['notes'] || '').trim();
 
                             newDocs.push({
                                 ownerId: currentUser.uid,
@@ -1937,8 +2333,8 @@
                                 property,
                                 propertyType: property,
                                 budget,
-                                followupDate: '',
-                                followup: '',
+                                followupDate: finalFu,
+                                followup: finalFu,
                                 status,
                                 notes,
                                 remark: notes,
@@ -1955,11 +2351,7 @@
                         return;
                     }
 
-                    for (let i = 0; i < newDocs.length; i += 400) {
-                        const batch = db.batch();
-                        newDocs.slice(i, i + 400).forEach(docData => batch.set(db.collection('leads').doc(), docData));
-                        await batch.commit();
-                    }
+                    await commitChunkedBatch(newDocs, (b, docData) => b.set(db.collection('leads').doc(), docData));
                     showToast(`Imported & synced ${newDocs.length} new leads`);
                 } catch (err) {
                     showToast('Could not parse file. Use valid .xlsx, .xls, or .csv', 'error');
