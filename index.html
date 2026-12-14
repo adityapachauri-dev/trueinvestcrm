@@ -17,7 +17,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -109,10 +108,10 @@
 
         <!-- Header -->
         <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-0 z-30 w-full">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 sm:h-16">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between gap-2 h-14 sm:h-16">
                     <!-- Company Brand & Live Sync Status -->
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-initial">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
                         <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 text-amber-400 font-black text-sm tracking-wider flex items-center justify-center shadow-sm shrink-0 border border-amber-400/30">
                             TI
                         </div>
@@ -121,12 +120,12 @@
                                 <h1 id="brand-title" onclick="openSettingsModal()" title="Click to edit company & sync settings" class="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate cursor-pointer hover:text-emerald-700 transition">TRUE INVEST</h1>
                                 <span id="sync-dot" title="Synced on Login ID" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                             </div>
-                            <p class="text-[11px] sm:text-xs text-slate-500 truncate"><span id="brand-owner">Aditya</span> • ID Synced</p>
+                            <p class="text-[11px] sm:text-xs text-slate-500 truncate"><span id="brand-owner">Aditya</span> • <span id="nav-lead-count" class="font-bold text-slate-700">0</span> Leads Synced</p>
                         </div>
                     </div>
 
                     <!-- Right Controls -->
-                    <div class="flex items-center gap-1.5 shrink-0 sm:order-3">
+                    <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="openSettingsModal()" title="Edit Types, Statuses & Sync Settings" class="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600 shrink-0"></i>
                             <span>Settings</span>
@@ -135,20 +134,6 @@
                             <i data-lucide="log-out" class="w-4 h-4"></i>
                         </button>
                     </div>
-
-                    <!-- Segmented Navigation -->
-                    <nav class="w-full sm:w-auto sm:order-2 grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-                        <button id="tab-leads" onclick="switchTab('leads', true)" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs">
-                            <i data-lucide="users" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                            <span class="truncate">All Leads</span>
-                            <span id="nav-lead-count" class="text-[11px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
-                        </button>
-                        <button id="tab-kits" onclick="switchTab('kits', true)" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
-                            <i data-lucide="folder-kanban" class="w-4 h-4 shrink-0"></i>
-                            <span class="truncate">Project Kit</span>
-                            <span id="nav-kit-count" class="text-[11px] bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
-                        </button>
-                    </nav>
                 </div>
             </div>
         </header>
@@ -157,7 +142,7 @@
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
 
             <!-- ========================================== -->
-            <!-- VIEW 1: ALL LEADS DASHBOARD                -->
+            <!-- ALL LEADS DASHBOARD                        -->
             <!-- ========================================== -->
             <section id="view-leads" class="space-y-4 sm:space-y-5 fade-in">
                 
@@ -278,9 +263,9 @@
                     </div>
                 </div>
 
-                <!-- Leads List / Table Container -->
-                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                    <div class="hidden md:block overflow-x-auto">
+                <!-- Desktop Table Container -->
+                <div class="hidden md:block bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-200 bg-slate-50/90 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -297,20 +282,22 @@
                             <tbody id="leads-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
                     </div>
+                </div>
 
-                    <div id="leads-mobile-list" class="md:hidden divide-y divide-slate-100"></div>
+                <!-- Optimized Mobile Client Cards Stack -->
+                <div id="leads-mobile-list" class="md:hidden space-y-3"></div>
 
-                    <div id="leads-empty-state" class="hidden py-16 px-4 text-center">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                            <i data-lucide="users" class="w-6 h-6"></i>
-                        </div>
-                        <h3 class="text-base font-bold text-slate-900">No leads found</h3>
-                        <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.</p>
-                        <div class="mt-5 flex items-center justify-center">
-                            <button onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs">
-                                <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i> Add First Lead
-                            </button>
-                        </div>
+                <!-- Empty State -->
+                <div id="leads-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-xs py-16 px-4 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">No leads found</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mx-auto mt-1">Your pipeline is clean. Add a buyer lead or import an Excel/CSV sheet to sync across your devices.</p>
+                    <div class="mt-5 flex items-center justify-center">
+                        <button onclick="openLeadModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs">
+                            <i data-lucide="plus" class="w-4 h-4 text-emerald-400"></i> Add First Lead
+                        </button>
                     </div>
                 </div>
 
@@ -320,50 +307,6 @@
                         <i data-lucide="cloud-check" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
                         <span class="truncate">Web & Mobile synced on your Login ID • Tap <b>Follow-up</b> or <b>Remark</b> to update.</span>
                     </div>
-                </div>
-            </section>
-
-            <!-- ========================================== -->
-            <!-- VIEW 2: OPTIMIZED PROJECT KIT              -->
-            <!-- ========================================== -->
-            <section id="view-kits" class="hidden space-y-4 sm:space-y-5 fade-in">
-                <!-- Header + Search Bar -->
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3.5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Project Kit — Brochure + Location Pin</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ek hi click mein PDF Brochure, Google Maps Pin aur Pitch client ko WhatsApp par bhejein.</p>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button onclick="clearAllKits()" id="clear-kits-btn" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                <span>Clear Kits</span>
-                            </button>
-                            <button onclick="openKitModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-xs transition">
-                                <i data-lucide="folder-plus" class="w-4 h-4 text-emerald-400"></i>
-                                <span>Add Project Kit</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Quick Kit Search -->
-                    <div id="kit-search-wrap" class="hidden relative">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input type="text" id="kit-search" oninput="renderKits()" placeholder="Search project kit by name, location, price, or feature..." class="w-full h-10 pl-9 pr-4 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-500 transition">
-                    </div>
-                </div>
-
-                <div id="kits-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
-
-                <div id="kits-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 py-14 px-4 text-center">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="folder-kanban" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-slate-900">No Project Kits Added</h3>
-                    <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">Project ka PDF brochure, location pin aur highlights save karein — aur ek click mein client ko WhatsApp par bhejein.</p>
-                    <button onclick="openKitModal()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-xl hover:bg-slate-800">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Create Project Kit
-                    </button>
                 </div>
             </section>
 
@@ -577,8 +520,8 @@
                 <hr class="border-slate-100">
 
                 <div class="space-y-3">
-                    <h4 class="text-sm font-extrabold text-slate-900">Company, Profile & Synced View Preferences</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <h4 class="text-sm font-extrabold text-slate-900">Company, Profile & WhatsApp Preferences</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Company Name</label>
                             <input type="text" id="cfg-title" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
@@ -588,17 +531,10 @@
                             <input type="text" id="cfg-owner" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Default WhatsApp AI Language</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp AI Language</label>
                             <select id="cfg-wa-lang" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
                                 <option value="hinglish">Hinglish</option>
                                 <option value="english">English</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Default Startup Screen</label>
-                            <select id="cfg-default-tab" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
-                                <option value="leads">All Leads</option>
-                                <option value="kits">Project Kit</option>
                             </select>
                         </div>
                     </div>
@@ -611,71 +547,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 5: ADD / EDIT PROJECT KIT            -->
-    <!-- ========================================== -->
-    <div id="kit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
-            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <h3 id="kit-modal-title" class="text-base font-extrabold text-slate-900">Add Project Kit</h3>
-                <button onclick="closeKitModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form id="kit-form" onsubmit="saveProjectKit(event)" class="p-5 sm:p-6 space-y-4 overflow-y-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-                <input type="hidden" id="kit-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Project / Inventory Title *</label>
-                    <input type="text" id="kit-title" required placeholder="Enter project title" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Location / Sector</label>
-                        <input type="text" id="kit-location" placeholder="Enter location (optional)" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Asking Price</label>
-                        <input type="text" id="kit-price" placeholder="Enter price (optional)" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Key Highlights (Comma separated)</label>
-                    <input type="text" id="kit-highlights" placeholder="e.g. Lift, Parking, Park Facing" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps Pin Link</label>
-                    <input type="url" id="kit-map-url" placeholder="https://maps.google.com/?q=..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Attach PDF Brochure (Optional, max 5MB)</label>
-                    <div class="mt-1 flex items-center gap-2">
-                        <label class="flex-1 flex items-center justify-center gap-2 px-3.5 py-2.5 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer transition min-w-0">
-                            <i data-lucide="file-up" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                            <span id="kit-pdf-label" class="truncate">Upload PDF Brochure</span>
-                            <input type="file" id="kit-pdf-input" accept="application/pdf" onchange="handlePdfSelection(event)" class="hidden">
-                        </label>
-                        <button type="button" id="kit-pdf-clear" onclick="clearSelectedPdf()" class="hidden px-2.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl shrink-0">Remove</button>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp Pitch Summary</label>
-                    <textarea id="kit-description" rows="3" placeholder="Ready-to-share description sent to clients on WhatsApp..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
-                </div>
-
-                <div class="pt-2 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeKitModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                    <button type="submit" id="save-kit-btn" class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition">Save Project Kit</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- MODAL 6: DELETE ALL CONFIRMATION           -->
+    <!-- MODAL 5: DELETE ALL CONFIRMATION           -->
     <!-- ========================================== -->
     <div id="delete-all-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
@@ -684,7 +556,7 @@
             </div>
             <h3 class="text-lg font-extrabold text-slate-900">Delete All Leads?</h3>
             <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                This will permanently clear all buyer leads from your cloud database so you can start completely fresh. Your Project Kits and Property Types will remain untouched.
+                This will permanently clear all buyer leads from your cloud database so you can start completely fresh. Your Property Types and Statuses will remain untouched.
             </p>
             <div class="mt-6 flex items-center justify-end gap-2.5">
                 <button onclick="closeDeleteAllModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
@@ -694,50 +566,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- MODAL 7: UNIFIED ONE-CLICK KIT SHARE       -->
-    <!-- ========================================== -->
-    <div id="share-kit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 fade-in max-h-[90dvh] flex flex-col pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            <div class="flex items-center justify-between mb-1.5 gap-2 shrink-0">
-                <h3 class="text-base font-extrabold text-slate-900 truncate">Send Brochure + Location</h3>
-                <button onclick="closeShareKitModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <p id="share-kit-subtitle" class="text-xs text-slate-500 mb-3 truncate shrink-0"></p>
-
-            <!-- What's Included Badges -->
-            <div id="share-included-badges" class="flex flex-wrap gap-1.5 mb-3.5 shrink-0"></div>
-            
-            <div class="space-y-3 overflow-y-auto pr-0.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Client Search & Select</label>
-                    <input type="text" id="share-lead-filter" oninput="filterShareLeadOptions()" placeholder="Type client name or phone..." class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl mb-2 focus:bg-white focus:outline-none focus:border-emerald-500">
-                    <select id="share-lead-select" onchange="if(this.value) document.getElementById('share-custom-phone').value='';" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-emerald-500"></select>
-                </div>
-                <div class="relative flex py-0.5 items-center">
-                    <div class="grow border-t border-slate-200"></div>
-                    <span class="shrink mx-3 text-[11px] uppercase text-slate-400 font-semibold">Or enter new number</span>
-                    <div class="grow border-t border-slate-200"></div>
-                </div>
-                <div>
-                    <input type="tel" id="share-custom-phone" oninput="if(this.value) document.getElementById('share-lead-select').value='';" placeholder="Enter WhatsApp number" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500">
-                </div>
-            </div>
-
-            <!-- Single Unified Action Button -->
-            <div class="mt-5 flex items-center justify-end gap-2 pt-2 border-t border-slate-100 shrink-0">
-                <button onclick="closeShareKitModal()" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
-                <button id="unified-kit-share-btn" onclick="executeUnifiedKitShare()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition">
-                    <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
-                    <span>Send Brochure + Pin</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- MODAL 8: SMART WHATSAPP AI COMPOSER        -->
+    <!-- MODAL 6: SMART WHATSAPP AI COMPOSER        -->
     <!-- ========================================== -->
     <div id="wa-ai-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
@@ -826,59 +655,12 @@
         });
         const auth = firebase.auth();
         const db = firebase.firestore();
-        let storage = null;
-        try {
-            if (typeof firebase.storage === 'function') {
-                storage = firebase.storage();
-                storage.setMaxUploadRetryTime(5000);
-                storage.setMaxOperationRetryTime(5000);
-            }
-        } catch (e) {}
         try { db.enableMultiTabIndexedDbPersistence().catch(() => {}); } catch (e) {}
-
-        // IndexedDB fallback for large PDF files on device
-        const pdfDB = (() => {
-            const open = () => new Promise((res, rej) => {
-                const req = indexedDB.open('TrueInvestPDFs_v2', 1);
-                req.onupgradeneeded = () => req.result.createObjectStore('files');
-                req.onsuccess = () => res(req.result);
-                req.onerror = () => rej(req.error);
-            });
-            return {
-                async set(key, file) {
-                    const d = await open();
-                    return new Promise((res, rej) => {
-                        const tx = d.transaction('files', 'readwrite');
-                        tx.objectStore('files').put({ blob: file, name: file.name }, key);
-                        tx.oncomplete = () => res();
-                        tx.onerror = () => rej(tx.error);
-                    });
-                },
-                async get(key) {
-                    const d = await open();
-                    return new Promise((res, rej) => {
-                        const req = d.transaction('files', 'readonly').objectStore('files').get(key);
-                        req.onsuccess = () => res(req.result || null);
-                        req.onerror = () => rej(req.error);
-                    });
-                },
-                async del(key) {
-                    const d = await open();
-                    return new Promise(res => {
-                        const tx = d.transaction('files', 'readwrite');
-                        tx.objectStore('files').delete(key);
-                        tx.oncomplete = () => res();
-                        tx.onerror = () => res();
-                    });
-                }
-            };
-        })();
 
         const DEFAULT_CONFIG = {
             title: 'TRUE INVEST',
             owner: 'Aditya',
             defaultWaLang: 'hinglish',
-            defaultTab: 'leads',
             savedStatusFilter: 'ALL',
             savedPropertyFilter: 'ALL',
             propertyTypes: [],
@@ -891,12 +673,12 @@
         };
 
         const COLOR_STYLES = {
-            blue: { badge: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500', radio: 'peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700' },
-            purple: { badge: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-500', radio: 'peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-700' },
-            amber: { badge: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500', radio: 'peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700' },
-            emerald: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500', radio: 'peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700' },
-            rose: { badge: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500', radio: 'peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700' },
-            slate: { badge: 'bg-slate-100 text-slate-700 border-slate-300', dot: 'bg-slate-500', radio: 'peer-checked:bg-slate-100 peer-checked:border-slate-500 peer-checked:text-slate-800' }
+            blue: { badge: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500', bar: 'border-l-blue-500', radio: 'peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700' },
+            purple: { badge: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-500', bar: 'border-l-purple-500', radio: 'peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-700' },
+            amber: { badge: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500', bar: 'border-l-amber-500', radio: 'peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700' },
+            emerald: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500', bar: 'border-l-emerald-500', radio: 'peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700' },
+            rose: { badge: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500', bar: 'border-l-rose-500', radio: 'peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700' },
+            slate: { badge: 'bg-slate-100 text-slate-700 border-slate-300', dot: 'bg-slate-500', bar: 'border-l-slate-400', radio: 'peer-checked:bg-slate-100 peer-checked:border-slate-500 peer-checked:text-slate-800' }
         };
 
         const todayISO = (offsetDays = 0) => {
@@ -914,14 +696,9 @@
         let currentUser = null;
         let unsubLeads = null;
         let unsubUserDoc = null;
-        let initialTabApplied = false;
         let leads = [];
-        let projectKits = [];
         let crmConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         let selectedLeadIds = new Set();
-        let pendingPdfFile = null;
-        let pendingPdfCleared = false;
-        let activeShareKitId = null;
         let activeRemarkLeadId = null;
         let activeFollowupLeadId = null;
         let activeWaLeadId = null;
@@ -935,7 +712,6 @@
 
         auth.onAuthStateChanged(user => {
             currentUser = user;
-            initialTabApplied = false;
             document.getElementById('login-view').classList.toggle('hidden', !!user);
             document.getElementById('app-shell').classList.toggle('hidden', !user);
 
@@ -943,7 +719,6 @@
                 if (unsubLeads) unsubLeads();
                 if (unsubUserDoc) unsubUserDoc();
                 leads = [];
-                projectKits = [];
                 return;
             }
 
@@ -964,31 +739,8 @@
 
                 waAiLang = crmConfig.defaultWaLang || 'hinglish';
 
-                if (Array.isArray(data.projectKits)) {
-                    projectKits = data.projectKits;
-                } else if (Array.isArray(data.projects)) {
-                    projectKits = data.projects.map((p, i) => ({
-                        id: p.id || ('kit_' + Date.now() + '_' + i),
-                        title: p.title || p.name || '',
-                        location: p.location || p.loc || '',
-                        price: p.price || '',
-                        highlights: Array.isArray(p.highlights) ? p.highlights : [],
-                        mapUrl: p.mapUrl || p.map || '',
-                        description: p.description || '',
-                        pdfName: p.pdfName || '',
-                        pdfUrl: p.pdfUrl || p.brochure || ''
-                    }));
-                } else {
-                    projectKits = [];
-                }
-
                 applyWorkspaceConfigUI();
                 syncDynamicDropdowns(true);
-                if (!initialTabApplied) {
-                    initialTabApplied = true;
-                    switchTab(crmConfig.defaultTab || 'leads', false);
-                }
-                renderKits();
                 renderLeads();
             }, () => {
                 applyWorkspaceConfigUI();
@@ -1307,7 +1059,6 @@
             document.getElementById('cfg-title').value = crmConfig.title || 'TRUE INVEST';
             document.getElementById('cfg-owner').value = crmConfig.owner || 'Aditya';
             document.getElementById('cfg-wa-lang').value = crmConfig.defaultWaLang || 'hinglish';
-            document.getElementById('cfg-default-tab').value = crmConfig.defaultTab || 'leads';
 
             renderSettingsLists();
             document.getElementById('settings-modal').classList.remove('hidden');
@@ -1466,7 +1217,6 @@
             crmConfig.title = document.getElementById('cfg-title').value.trim() || 'TRUE INVEST';
             crmConfig.owner = document.getElementById('cfg-owner').value.trim() || 'Aditya';
             crmConfig.defaultWaLang = document.getElementById('cfg-wa-lang').value || 'hinglish';
-            crmConfig.defaultTab = document.getElementById('cfg-default-tab').value || 'leads';
             waAiLang = crmConfig.defaultWaLang;
             await saveUserCloudState({ crmConfig });
             closeSettingsModal();
@@ -1482,8 +1232,6 @@
             const dueToday = activeList.filter(l => l.followupDate && l.followupDate <= today).length;
 
             document.getElementById('nav-lead-count').textContent = leads.length;
-            document.getElementById('nav-kit-count').textContent = projectKits.length;
-
             document.getElementById('stat-total').textContent = leads.length;
             document.getElementById('stat-active').textContent = activeList.length;
             document.getElementById('stat-due-badge').textContent = dueToday > 0 ? `${dueToday} due today` : 'to connect';
@@ -1514,43 +1262,18 @@
             renderLeads();
         }
 
-        function switchTab(tab, persistToCloud = false) {
-            const leadsView = document.getElementById('view-leads');
-            const kitsView = document.getElementById('view-kits');
-            const tabLeads = document.getElementById('tab-leads');
-            const tabKits = document.getElementById('tab-kits');
-
-            if (tab === 'leads') {
-                leadsView.classList.remove('hidden');
-                kitsView.classList.add('hidden');
-                tabLeads.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs';
-                tabKits.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
-            } else {
-                leadsView.classList.add('hidden');
-                kitsView.classList.remove('hidden');
-                tabKits.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-xs';
-                tabLeads.className = 'flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
-            }
-            lucide.createIcons();
-
-            if (persistToCloud && crmConfig.defaultTab !== tab) {
-                crmConfig.defaultTab = tab;
-                saveUserCloudState({ crmConfig });
-            }
-        }
-
         function getStatusStyleObj(statusName) {
             const found = crmConfig.statuses.find(s => s.name === statusName);
             return COLOR_STYLES[found?.color] || COLOR_STYLES.slate;
         }
 
-        function formatClickableFollowup(lead) {
+        function formatClickableFollowup(lead, isMobile = false) {
             if (lead.status === 'Closed') return '';
             const dateStr = lead.followupDate;
             const today = todayISO(0);
             if (!dateStr) {
-                return `<button type="button" data-id="${escapeHTML(lead.id)}" onclick="openFollowupModal(this.dataset.id)" title="Click to set follow-up" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-500 hover:bg-slate-200 border border-slate-200 transition shrink-0">
-                            <i data-lucide="calendar-plus" class="w-3 h-3"></i> + Follow-up
+                return `<button type="button" data-id="${escapeHTML(lead.id)}" onclick="openFollowupModal(this.dataset.id)" title="Click to set follow-up" class="inline-flex items-center gap-1 ${isMobile ? 'px-2.5 py-1 rounded-lg text-xs' : 'px-2 py-0.5 rounded-md text-[11px]'} font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition shrink-0">
+                            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> + Follow-up
                         </button>`;
             }
             const isOverdue = dateStr < today;
@@ -1561,8 +1284,8 @@
                 : isToday
                     ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                     : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
-            return `<button type="button" data-id="${escapeHTML(lead.id)}" onclick="openFollowupModal(this.dataset.id)" title="Click to change follow-up date" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${cls} transition cursor-pointer shrink-0">
-                        <i data-lucide="calendar" class="w-3 h-3"></i>${isOverdue ? 'Overdue • ' : ''}${label}
+            return `<button type="button" data-id="${escapeHTML(lead.id)}" onclick="openFollowupModal(this.dataset.id)" title="Click to change follow-up date" class="inline-flex items-center gap-1 ${isMobile ? 'px-2.5 py-1 rounded-lg text-xs' : 'px-2 py-0.5 rounded-md text-[11px]'} font-bold border ${cls} transition cursor-pointer shrink-0">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>${isOverdue ? 'Overdue • ' : ''}${label}
                     </button>`;
         }
 
@@ -1656,7 +1379,7 @@
                 else intent = 'follow-up';
             }
 
-            const contextHint = lastNote && !lastNote.startsWith('💬 WhatsApp:') && !lastNote.startsWith('📤 Shared Kit:') && lastNote.length <= 65 ? lastNote : '';
+            const contextHint = lastNote && !lastNote.startsWith('💬 WhatsApp:') && lastNote.length <= 65 ? lastNote : '';
             let msg = '';
 
             if (waAiLang === 'hinglish') {
@@ -1772,7 +1495,7 @@
         }
 
         // ==========================================
-        // RENDER LEADS
+        // RENDER LEADS (DESKTOP TABLE & OPTIMIZED MOBILE CARDS)
         // ==========================================
         function getFilteredLeads() {
             const search = document.getElementById('lead-search').value.toLowerCase().trim();
@@ -1820,11 +1543,13 @@
             }
 
             emptyState.classList.add('hidden');
+            const today = todayISO(0);
 
+            // Desktop Rows
             tbody.innerHTML = filtered.map(lead => {
                 const telUrl = `tel:${String(lead.phone).replace(/\s+/g, '')}`;
                 const checked = selectedLeadIds.has(lead.id) ? 'checked' : '';
-                const fuBtn = formatClickableFollowup(lead);
+                const fuBtn = formatClickableFollowup(lead, false);
                 const stStyle = getStatusStyleObj(lead.status);
                 const allRemarks = lead.remarkHistory || [];
                 const latestRemark = allRemarks[0]?.text || lead.notes || '';
@@ -1893,66 +1618,81 @@
                 </tr>`;
             }).join('');
 
+            // Optimized Mobile Client Cards
             mobileList.innerHTML = filtered.map(lead => {
                 const telUrl = `tel:${String(lead.phone).replace(/\s+/g, '')}`;
-                const fuBtn = formatClickableFollowup(lead);
+                const fuBtn = formatClickableFollowup(lead, true);
                 const stStyle = getStatusStyleObj(lead.status);
                 const allRemarks = lead.remarkHistory || [];
                 const latestRemark = allRemarks[0]?.text || lead.notes || '';
                 const histCount = allRemarks.length;
+                const isDue = lead.status !== 'Closed' && lead.followupDate && lead.followupDate <= today;
 
                 const statusChoices = crmConfig.statuses.some(s => s.name === lead.status)
                     ? crmConfig.statuses
                     : [{ name: lead.status, color: 'slate' }, ...crmConfig.statuses];
 
                 return `
-                <div class="p-4 space-y-3 overflow-hidden">
-                    <div class="flex items-start justify-between gap-2">
+                <article class="bg-white rounded-2xl border ${isDue ? 'border-amber-300/90 ring-1 ring-amber-200/60' : 'border-slate-200/90'} border-l-4 ${stStyle.bar} shadow-xs p-3.5 space-y-3 transition">
+                    <!-- Top Row: Client Name, Copyable Phone Pill & Status Dropdown -->
+                    <div class="flex items-start justify-between gap-2.5">
                         <div class="min-w-0 flex-1">
-                            <h4 class="font-bold text-slate-900 text-sm leading-snug break-words">${escapeHTML(lead.name)}</h4>
-                            <button type="button" data-phone="${escapeHTML(lead.phone)}" onclick="copyTextVal(this.dataset.phone, 'Copied ' + this.dataset.phone)" class="text-xs text-slate-500 font-mono mt-0.5 inline-flex items-center gap-1">
+                            <h4 class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">${escapeHTML(lead.name)}</h4>
+                            <button type="button" data-phone="${escapeHTML(lead.phone)}" onclick="copyTextVal(this.dataset.phone, 'Copied ' + this.dataset.phone)" class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 active:bg-slate-200 text-xs font-mono font-semibold text-slate-700 transition">
                                 <span>${escapeHTML(lead.phone)}</span>
-                                <i data-lucide="copy" class="w-3 h-3 shrink-0"></i>
+                                <i data-lucide="copy" class="w-3 h-3 text-slate-400 shrink-0"></i>
                             </button>
                         </div>
-                        <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="max-w-[130px] text-xs font-bold rounded-full px-2.5 py-1 border shrink-0 truncate ${stStyle.badge}">
+                        <select data-id="${escapeHTML(lead.id)}" onchange="quickUpdateLeadField(this.dataset.id, 'status', this.value)" class="max-w-[128px] text-xs font-bold rounded-full px-3 py-1.5 border shrink-0 truncate ${stStyle.badge}">
                             ${statusChoices.map(s => `<option value="${escapeHTML(s.name)}" ${lead.status === s.name ? 'selected' : ''}>${escapeHTML(s.name)}</option>`).join('')}
                         </select>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                        ${lead.property ? `<span class="font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg max-w-full truncate">${escapeHTML(lead.property)}</span>` : ''}
-                        ${lead.budget ? `<span class="font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">${escapeHTML(lead.budget)}</span>` : ''}
+                    <!-- Middle Info Chips: Property, Budget & Clickable Follow-up -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${lead.property ? `
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg max-w-full truncate">
+                                <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                                <span class="truncate">${escapeHTML(lead.property)}</span>
+                            </span>` : ''}
+                        ${lead.budget ? `
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg">
+                                <i data-lucide="indian-rupee" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+                                <span>${escapeHTML(lead.budget)}</span>
+                            </span>` : ''}
                         ${fuBtn}
                     </div>
 
-                    <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openRemarkModal(this.dataset.id)" class="w-full text-left flex items-center justify-between gap-2 bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 p-2.5 rounded-xl text-xs transition">
-                        <span class="min-w-0 flex-1 ${latestRemark ? 'text-slate-700 font-medium line-clamp-2 break-words' : 'text-slate-400'}">${escapeHTML(latestRemark || 'Tap to add remark...')}</span>
-                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 shrink-0 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                    <!-- Remark Preview & Quick Add Trigger -->
+                    <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openRemarkModal(this.dataset.id)" class="w-full text-left flex items-center justify-between gap-2.5 bg-slate-50/90 active:bg-amber-50/80 border border-slate-200/80 px-3 py-2.5 rounded-xl text-xs transition">
+                        <div class="min-w-0 flex-1">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Latest Remark</span>
+                            <span class="block ${latestRemark ? 'text-slate-800 font-medium line-clamp-2 break-words leading-relaxed' : 'text-slate-400 italic'}">${escapeHTML(latestRemark || 'Tap to add remark...')}</span>
+                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
                             <i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-emerald-600"></i>
                             <span>${histCount}</span>
                         </span>
                     </button>
 
-                    <div class="pt-0.5 grid grid-cols-4 gap-1.5">
-                        <a href="${telUrl}" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold active:scale-95 transition">
+                    <!-- Bottom Thumb-Friendly Action Bar (Call & WA Prominent + Edit & Del) -->
+                    <div class="grid grid-cols-12 gap-2 pt-0.5">
+                        <a href="${telUrl}" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-2xs active:scale-[0.98] transition">
                             <i data-lucide="phone" class="w-3.5 h-3.5 shrink-0"></i>
                             <span>Call</span>
                         </a>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openWaAiModal(this.dataset.id)" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold active:scale-95 transition">
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openWaAiModal(this.dataset.id)" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xs active:scale-[0.98] transition">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>WA</span>
+                            <span>WA AI</span>
                         </button>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold active:scale-95 transition">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Edit</span>
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="openLeadModal(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-slate-100 text-slate-700 active:bg-slate-200 active:scale-[0.98] transition" title="Edit Lead">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
-                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="deleteLead(this.dataset.id)" class="inline-flex items-center justify-center gap-1 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold active:scale-95 transition">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Del</span>
+                        <button type="button" data-id="${escapeHTML(lead.id)}" onclick="deleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:bg-rose-100 active:scale-[0.98] transition" title="Delete Lead">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
-                </div>`;
+                </article>`;
             }).join('');
 
             lucide.createIcons();
@@ -2254,426 +1994,6 @@
             XLSX.utils.book_append_sheet(wb, ws, 'Leads');
             XLSX.writeFile(wb, `${(crmConfig.title || 'TRUE_INVEST').replace(/\s+/g, '_')}_Leads_${todayISO(0)}.${format}`);
             showToast(`Exported ${leads.length} leads to Excel`);
-        }
-
-        // ==========================================
-        // OPTIMIZED PROJECT KIT (UNIFIED SHARE)
-        // ==========================================
-        function renderKits() {
-            updateCounters();
-            const grid = document.getElementById('kits-grid');
-            const emptyState = document.getElementById('kits-empty-state');
-            const clearBtn = document.getElementById('clear-kits-btn');
-            const searchWrap = document.getElementById('kit-search-wrap');
-
-            clearBtn.classList.toggle('hidden', projectKits.length === 0);
-            searchWrap.classList.toggle('hidden', projectKits.length <= 1);
-
-            if (projectKits.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                lucide.createIcons();
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            const q = (document.getElementById('kit-search')?.value || '').toLowerCase().trim();
-            const visibleKits = q
-                ? projectKits.filter(k =>
-                    (k.title || '').toLowerCase().includes(q) ||
-                    (k.location || '').toLowerCase().includes(q) ||
-                    (k.price || '').toLowerCase().includes(q) ||
-                    (k.description || '').toLowerCase().includes(q) ||
-                    (k.highlights || []).some(h => h.toLowerCase().includes(q))
-                )
-                : projectKits;
-
-            if (!visibleKits.length) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">No project kits match "${escapeHTML(q)}".</div>`;
-                return;
-            }
-
-            grid.innerHTML = visibleKits.map(kit => {
-                const tagsHtml = (kit.highlights || []).map(tag =>
-                    `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHTML(tag)}</span>`
-                ).join('');
-
-                const hasPdf = Boolean(kit.pdfUrl || kit.pdfName);
-                const hasMap = Boolean(kit.mapUrl);
-
-                return `
-                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between p-4 sm:p-5 hover:border-slate-300 hover:shadow-md transition overflow-hidden">
-                    <div>
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    ${kit.price ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80">${escapeHTML(kit.price)}</span>` : ''}
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${hasPdf ? 'bg-rose-50 text-rose-700 border border-rose-200/70' : 'bg-slate-100 text-slate-400'}">
-                                        <i data-lucide="file-text" class="w-2.5 h-2.5"></i> ${hasPdf ? 'PDF Ready' : 'No PDF'}
-                                    </span>
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${hasMap ? 'bg-blue-50 text-blue-700 border border-blue-200/70' : 'bg-slate-100 text-slate-400'}">
-                                        <i data-lucide="map-pin" class="w-2.5 h-2.5"></i> ${hasMap ? 'Pin Ready' : 'No Pin'}
-                                    </span>
-                                </div>
-                                <h3 class="text-base font-extrabold text-slate-900 mt-2 leading-snug break-words">${escapeHTML(kit.title)}</h3>
-                                ${kit.location ? `<p class="text-xs text-slate-500 flex items-center gap-1 mt-1 font-medium truncate">
-                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                    <span class="truncate">${escapeHTML(kit.location)}</span>
-                                </p>` : ''}
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" data-id="${escapeHTML(kit.id)}" onclick="openKitModal(this.dataset.id)" title="Edit Kit" class="p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button type="button" data-id="${escapeHTML(kit.id)}" onclick="deleteKit(this.dataset.id)" title="Delete Kit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-3">${tagsHtml}</div>` : ''}
-
-                        ${kit.description ? `<p class="text-xs text-slate-600 mt-3 leading-relaxed line-clamp-3 break-words">${escapeHTML(kit.description)}</p>` : ''}
-                    </div>
-
-                    <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2">
-                        <!-- Quick Preview / Copy Bar -->
-                        <div class="grid grid-cols-2 gap-2">
-                            ${hasPdf ? `
-                                <button type="button" data-id="${escapeHTML(kit.id)}" onclick="downloadKitPdf(this.dataset.id)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
-                                    <span class="truncate">Preview PDF</span>
-                                </button>
-                            ` : `
-                                <button type="button" data-id="${escapeHTML(kit.id)}" onclick="openKitModal(this.dataset.id)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 text-slate-500 hover:bg-slate-50 transition">
-                                    <i data-lucide="file-plus" class="w-3.5 h-3.5 shrink-0"></i>
-                                    <span class="truncate">Attach PDF</span>
-                                </button>
-                            `}
-
-                            ${hasMap ? `
-                                <div class="flex items-center gap-1">
-                                    <a href="${escapeHTML(kit.mapUrl)}" target="_blank" rel="noopener" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
-                                        <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0"></i>
-                                        <span class="truncate">Open Pin</span>
-                                    </a>
-                                    <button type="button" data-url="${escapeHTML(kit.mapUrl)}" onclick="copyTextVal(this.dataset.url, 'Location Pin copied')" title="Copy Location Link" class="p-2 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition shrink-0">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            ` : `
-                                <button type="button" data-id="${escapeHTML(kit.id)}" onclick="openKitModal(this.dataset.id)" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-dashed border-slate-300 text-slate-500 hover:bg-slate-50 transition">
-                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
-                                    <span class="truncate">Add Pin</span>
-                                </button>
-                            `}
-                        </div>
-
-                        <!-- Single Unified Send Button -->
-                        <button type="button" data-id="${escapeHTML(kit.id)}" onclick="openShareKitModal(this.dataset.id)" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition">
-                            <i data-lucide="send" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>Send Brochure + Location</span>
-                        </button>
-                    </div>
-                </div>`;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        async function clearAllKits() {
-            if (!projectKits.length) return;
-            if (!confirm('Remove all saved Project Kits?')) return;
-            for (const k of projectKits) {
-                if (k.id) await pdfDB.del(k.id);
-            }
-            projectKits = [];
-            await saveUserCloudState({ projectKits });
-            showToast('All Project Kits removed');
-        }
-
-        function openKitModal(kitId = null) {
-            const modal = document.getElementById('kit-modal');
-            const form = document.getElementById('kit-form');
-            const title = document.getElementById('kit-modal-title');
-            form.reset();
-            pendingPdfFile = null;
-            pendingPdfCleared = false;
-            document.getElementById('kit-pdf-label').textContent = 'Upload PDF Brochure';
-            document.getElementById('kit-pdf-clear').classList.add('hidden');
-
-            if (kitId) {
-                const kit = projectKits.find(k => k.id === kitId);
-                if (!kit) return;
-                title.textContent = 'Edit Project Kit';
-                document.getElementById('kit-id').value = kit.id;
-                document.getElementById('kit-title').value = kit.title;
-                document.getElementById('kit-location').value = kit.location || '';
-                document.getElementById('kit-price').value = kit.price || '';
-                document.getElementById('kit-highlights').value = (kit.highlights || []).join(', ');
-                document.getElementById('kit-map-url').value = kit.mapUrl || '';
-                document.getElementById('kit-description').value = kit.description || '';
-
-                if (kit.pdfName || kit.pdfUrl) {
-                    document.getElementById('kit-pdf-label').textContent = kit.pdfName || 'Brochure.pdf';
-                    document.getElementById('kit-pdf-clear').classList.remove('hidden');
-                }
-            } else {
-                title.textContent = 'Add Project Kit';
-                document.getElementById('kit-id').value = '';
-            }
-
-            modal.classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function closeKitModal() {
-            document.getElementById('kit-modal').classList.add('hidden');
-        }
-
-        function handlePdfSelection(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            if (file.size > 5 * 1024 * 1024) {
-                showToast('Please select a PDF under 5 MB.', 'error');
-                event.target.value = '';
-                return;
-            }
-            pendingPdfFile = file;
-            pendingPdfCleared = false;
-            document.getElementById('kit-pdf-label').textContent = file.name;
-            document.getElementById('kit-pdf-clear').classList.remove('hidden');
-        }
-
-        function clearSelectedPdf() {
-            pendingPdfFile = null;
-            pendingPdfCleared = true;
-            document.getElementById('kit-pdf-input').value = '';
-            document.getElementById('kit-pdf-label').textContent = 'Upload PDF Brochure';
-            document.getElementById('kit-pdf-clear').classList.add('hidden');
-        }
-
-        async function saveProjectKit(event) {
-            event.preventDefault();
-            if (!currentUser) return;
-            const btn = document.getElementById('save-kit-btn');
-            const origText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = 'Saving...';
-
-            const id = document.getElementById('kit-id').value;
-            const existingIdx = id ? projectKits.findIndex(k => k.id === id) : -1;
-            const old = existingIdx !== -1 ? projectKits[existingIdx] : null;
-            const kitId = old?.id || ('kit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
-
-            let pdfName = pendingPdfCleared ? '' : (old?.pdfName || '');
-            let pdfUrl = pendingPdfCleared ? '' : (old?.pdfUrl || '');
-
-            try {
-                if (pendingPdfCleared && old?.id) await pdfDB.del(old.id);
-
-                if (pendingPdfFile) {
-                    await pdfDB.set(kitId, pendingPdfFile);
-                    pdfName = pendingPdfFile.name;
-                    pdfUrl = '';
-                    if (storage) {
-                        try {
-                            const safeName = pendingPdfFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const ref = storage.ref(`brochures/${currentUser.uid}/${kitId}_${safeName}`);
-                            const snap = await Promise.race([
-                                ref.put(pendingPdfFile, { contentType: 'application/pdf' }),
-                                new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000))
-                            ]);
-                            pdfUrl = await snap.ref.getDownloadURL();
-                        } catch (e) {}
-                    }
-                }
-
-                const kitItem = {
-                    id: kitId,
-                    title: document.getElementById('kit-title').value.trim(),
-                    location: document.getElementById('kit-location').value.trim(),
-                    price: document.getElementById('kit-price').value.trim(),
-                    highlights: document.getElementById('kit-highlights').value.split(',').map(s => s.trim()).filter(Boolean),
-                    mapUrl: document.getElementById('kit-map-url').value.trim(),
-                    description: document.getElementById('kit-description').value.trim(),
-                    pdfName,
-                    pdfUrl
-                };
-
-                if (existingIdx !== -1) projectKits[existingIdx] = kitItem;
-                else projectKits.unshift(kitItem);
-
-                await saveUserCloudState({ projectKits });
-                closeKitModal();
-                showToast(existingIdx !== -1 ? 'Project Kit updated & synced' : 'Project Kit saved & synced');
-            } catch (err) {
-                showToast('Save failed: ' + err.message, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = origText;
-            }
-        }
-
-        async function deleteKit(id) {
-            await pdfDB.del(id);
-            projectKits = projectKits.filter(k => k.id !== id);
-            await saveUserCloudState({ projectKits });
-            showToast('Project Kit removed');
-        }
-
-        async function downloadKitPdf(kitId) {
-            const kit = projectKits.find(k => k.id === kitId);
-            if (!kit) return;
-            const local = await pdfDB.get(kit.id);
-            if (local?.blob) {
-                const url = URL.createObjectURL(local.blob);
-                window.open(url, '_blank');
-                setTimeout(() => URL.revokeObjectURL(url), 60000);
-                return;
-            }
-            if (kit.pdfUrl) {
-                window.open(kit.pdfUrl, '_blank');
-                return;
-            }
-            showToast('PDF not on this device — edit Project Kit to re-upload', 'info');
-        }
-
-        // ==========================================
-        // UNIFIED ONE-CLICK KIT SHARE (BROCHURE + PIN)
-        // ==========================================
-        function openShareKitModal(kitId) {
-            const kit = projectKits.find(k => k.id === kitId);
-            if (!kit) return;
-            activeShareKitId = kitId;
-
-            document.getElementById('share-kit-subtitle').textContent = `${kit.title}${kit.price ? ' • ' + kit.price : ''}`;
-
-            // Render included items badges
-            const badges = [];
-            if (kit.pdfUrl || kit.pdfName) {
-                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200"><i data-lucide="file-text" class="w-3 h-3"></i> PDF Brochure</span>`);
-            }
-            if (kit.mapUrl) {
-                badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200"><i data-lucide="map-pin" class="w-3 h-3"></i> Location Pin</span>`);
-            }
-            badges.push(`<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="sparkles" class="w-3 h-3"></i> Project Pitch</span>`);
-            document.getElementById('share-included-badges').innerHTML = badges.join('');
-
-            document.getElementById('share-lead-filter').value = '';
-            document.getElementById('share-custom-phone').value = '';
-            filterShareLeadOptions();
-
-            document.getElementById('share-kit-modal').classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function filterShareLeadOptions() {
-            const q = (document.getElementById('share-lead-filter')?.value || '').toLowerCase().trim();
-            const select = document.getElementById('share-lead-select');
-            const matches = q
-                ? leads.filter(l => (l.name || '').toLowerCase().includes(q) || (l.phone || '').toLowerCase().includes(q))
-                : leads;
-
-            select.innerHTML = `<option value="">-- Select client (${matches.length}) --</option>` +
-                matches.map(l => `<option value="${escapeHTML(l.phone)}">${escapeHTML(l.name)} (${escapeHTML(l.phone)})</option>`).join('');
-
-            if (q && matches.length === 1) {
-                select.value = matches[0].phone;
-            }
-        }
-
-        function closeShareKitModal() {
-            document.getElementById('share-kit-modal').classList.add('hidden');
-            activeShareKitId = null;
-        }
-
-        function buildKitShareMessage(kit) {
-            const locLine = kit.location ? `\n📌 ${kit.location}` : '';
-            const priceLine = kit.price ? `\n💰 *Price:* ${kit.price}` : '';
-            const highlightsLine = (kit.highlights && kit.highlights.length) ? `\n✨ *Highlights:* ${kit.highlights.join(' • ')}` : '';
-            const descLine = kit.description ? `\n\n${kit.description}` : '';
-            const pdfLine = kit.pdfUrl ? `\n📄 *Brochure PDF:* ${kit.pdfUrl}` : '';
-            const mapLine = kit.mapUrl ? `\n📍 *Location Pin:* ${kit.mapUrl}` : '';
-            return `*${kit.title}*${locLine}${priceLine}${highlightsLine}${descLine}${pdfLine}${mapLine}\n\n— *${crmConfig.owner || 'Aditya'} | ${crmConfig.title || 'TRUE INVEST'}*`;
-        }
-
-        async function executeUnifiedKitShare() {
-            const kit = projectKits.find(k => k.id === activeShareKitId);
-            if (!kit) return;
-
-            const btn = document.getElementById('unified-kit-share-btn');
-            btn.disabled = true;
-
-            const selectedPhone = document.getElementById('share-lead-select').value;
-            const customPhone = document.getElementById('share-custom-phone').value.trim();
-            const targetPhone = customPhone || selectedPhone;
-            const cleanDigits = formatPhoneForWhatsApp(targetPhone);
-            const message = buildKitShareMessage(kit);
-
-            // Auto-log share activity into matching lead's remark history
-            if (cleanDigits) {
-                const matchedLead = leads.find(l => formatPhoneForWhatsApp(l.phone) === cleanDigits);
-                if (matchedLead) {
-                    const logText = `📤 Shared Kit: ${kit.title}`;
-                    const updatedHist = [{ text: logText, time: nowStamp() }, ...(matchedLead.remarkHistory || [])];
-                    db.collection('leads').doc(matchedLead.id).update({
-                        notes: logText,
-                        remark: logText,
-                        remarkHistory: updatedHist,
-                        updatedAt: Date.now()
-                    }).catch(() => {});
-                }
-            }
-
-            try {
-                // 1. Try attaching actual PDF file + Location Pin + Pitch together via native Share Sheet (Mobile/Safari)
-                let file = null;
-                if (kit.pdfUrl || kit.pdfName) {
-                    const local = await pdfDB.get(kit.id);
-                    if (local?.blob) {
-                        file = new File([local.blob], local.name || `${kit.title}.pdf`, { type: 'application/pdf' });
-                    } else if (kit.pdfUrl) {
-                        try {
-                            const res = await fetch(kit.pdfUrl);
-                            const blob = await res.blob();
-                            file = new File([blob], kit.pdfName || `${kit.title}.pdf`, { type: 'application/pdf' });
-                        } catch (e) {}
-                    }
-                }
-
-                if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    if (targetPhone) {
-                        navigator.clipboard?.writeText(targetPhone).catch(() => {});
-                        showToast(`Number ${targetPhone} copied — choose WhatsApp`);
-                    }
-                    await navigator.share({
-                        files: [file],
-                        title: kit.title,
-                        text: message
-                    });
-                    closeShareKitModal();
-                    return;
-                }
-
-                // 2. Fallback: Direct WhatsApp link with Cloud PDF URL + Location Pin + Pitch together
-                const waUrl = cleanDigits
-                    ? `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`
-                    : `https://wa.me/?text=${encodeURIComponent(message)}`;
-
-                window.open(waUrl, '_blank', 'noopener');
-                closeShareKitModal();
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    const waUrl = cleanDigits
-                        ? `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`
-                        : `https://wa.me/?text=${encodeURIComponent(message)}`;
-                    window.open(waUrl, '_blank', 'noopener');
-                    closeShareKitModal();
-                }
-            } finally {
-                btn.disabled = false;
-            }
         }
 
         function escapeHTML(str) {
