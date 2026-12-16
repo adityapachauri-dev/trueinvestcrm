@@ -5,8 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-bar">
-    <meta name="theme-color" content="#ffffff" id="meta-theme-color">
+    <meta name="theme-color" content="#fcfbf8" id="meta-theme-color">
     <title>TRUE INVEST — Aditya</title>
+    <script>
+        try {
+            if (localStorage.getItem('ti_dark_mode') === '1') {
+                document.documentElement.classList.add('dark-mode');
+                document.getElementById('meta-theme-color')?.setAttribute('content', '#000000');
+                document.getElementById('meta-apple-bar')?.setAttribute('content', 'black-translucent');
+            }
+        } catch {}
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,43 +29,257 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { max-width: 100%; overflow-x: hidden; }
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f8fafc; color: #0f172a; min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); -webkit-font-smoothing: antialiased; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f6f4ef;
+            color: #1c1917;
+            min-height: 100dvh;
+            padding-bottom: env(safe-area-inset-bottom);
+            -webkit-font-smoothing: antialiased;
+        }
         header { padding-top: env(safe-area-inset-top); }
         input, select, textarea, button { min-width: 0; }
-        select option { background: #fff; color: #0f172a; }
+        input[type="checkbox"] { accent-color: #059669; }
+        input[type="date"] { min-height: 40px; }
+        select option { background: #fcfbf8; color: #1c1917; }
         @media (max-width: 768px) { input, select, textarea { font-size: 16px !important; } }
         ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-track { background: #efebe2; }
+        ::-webkit-scrollbar-thumb { background: #cfc8ba; border-radius: 9999px; }
         .fade-in { animation: fadeIn .15s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Pure Black (#000000) Dark Mode */
-        html.dark-mode, html.dark-mode body { background: #000 !important; color: #f8fafc !important; color-scheme: dark; }
-        html.dark-mode header { background: rgba(0, 0, 0, .94) !important; border-color: #222 !important; }
-        html.dark-mode .bg-white, html.dark-mode .bg-white\/95 { background: #0d0d0d !important; }
-        html.dark-mode .bg-slate-50, html.dark-mode .bg-slate-50\/90, html.dark-mode .bg-slate-50\/80 { background: #141414 !important; }
-        html.dark-mode .bg-slate-100 { background: #1c1c1c !important; }
-        html.dark-mode .bg-slate-200, html.dark-mode .bg-slate-200\/80 { background: #27272a !important; }
-        html.dark-mode .border-slate-100, html.dark-mode .border-slate-200, html.dark-mode .border-slate-200\/90, html.dark-mode .border-slate-200\/80, html.dark-mode .border-slate-200\/70, html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #242424 !important; }
+        /* =========================================================
+           SOLAR ECLIPSE THEME TRANSITION + ORBITAL BUTTON MORPH
+           ========================================================= */
+        html.no-theme-trans *:not(.theme-orb-icon),
+        html.no-theme-trans *::before,
+        html.no-theme-trans *::after {
+            transition: none !important;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation: none;
+            mix-blend-mode: normal;
+            display: block;
+        }
+        ::view-transition-old(root) { z-index: 1; }
+        ::view-transition-new(root) { z-index: 9999; }
+        html.theme-shrinking::view-transition-old(root) { z-index: 9999; }
+        html.theme-shrinking::view-transition-new(root) { z-index: 1; }
+
+        .theme-orb-icon {
+            position: absolute;
+            transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease !important;
+            will-change: transform, opacity;
+            pointer-events: none;
+        }
+        html:not(.dark-mode) .theme-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+        html:not(.dark-mode) .theme-sun  { opacity: 0; transform: rotate(-120deg) scale(0.3); }
+        html.dark-mode .theme-moon { opacity: 0; transform: rotate(120deg) scale(0.3); }
+        html.dark-mode .theme-sun  { opacity: 1; transform: rotate(0deg) scale(1); }
+
+        #theme-toggle-btn:active { transform: scale(0.92); }
+        @keyframes themePulseRing {
+            0%   { transform: scale(0.85); opacity: 0.9; }
+            100% { transform: scale(1.75); opacity: 0; }
+        }
+        .theme-ring-flash {
+            position: absolute;
+            inset: 0;
+            border-radius: 0.75rem;
+            pointer-events: none;
+            animation: themePulseRing 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* =========================================================
+           VERY LIGHT WARM THEME (Light Mode Default)
+           ========================================================= */
+        html:not(.dark-mode) #login-view { background: #f6f4ef !important; }
+        html:not(.dark-mode) header { background: rgba(252, 251, 248, 0.94) !important; border-color: #e5e0d5 !important; }
+        html:not(.dark-mode) .bg-white,
+        html:not(.dark-mode) .bg-white\/95 { background-color: #fcfbf8 !important; }
+        html:not(.dark-mode) .bg-slate-50,
+        html:not(.dark-mode) .bg-slate-50\/90,
+        html:not(.dark-mode) .bg-slate-50\/80 { background-color: #f4f1ea !important; }
+        html:not(.dark-mode) .bg-slate-100 { background-color: #ece8df !important; }
+        html:not(.dark-mode) .bg-slate-200,
+        html:not(.dark-mode) .bg-slate-200\/80 { background-color: #e2ddd1 !important; }
+        html:not(.dark-mode) .border-slate-100,
+        html:not(.dark-mode) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #eeeae0 !important; }
+        html:not(.dark-mode) .border-slate-200,
+        html:not(.dark-mode) .border-slate-200\/90,
+        html:not(.dark-mode) .border-slate-200\/80,
+        html:not(.dark-mode) .border-slate-200\/70 { border-color: #e4dfd4 !important; }
+        html:not(.dark-mode) .text-slate-900,
+        html:not(.dark-mode) .text-slate-800 { color: #1c1917 !important; }
+        html:not(.dark-mode) .text-slate-700 { color: #44403c !important; }
+        html:not(.dark-mode) .text-slate-600 { color: #57534e !important; }
+        html:not(.dark-mode) .text-slate-500 { color: #78716c !important; }
+        html:not(.dark-mode) .text-slate-400 { color: #8c857b !important; }
+        html:not(.dark-mode) .bg-slate-900 { background-color: #1c1917 !important; }
+        html:not(.dark-mode) .hover\:bg-slate-800:hover { background-color: #292524 !important; }
+        html:not(.dark-mode) .border-slate-900 { border-color: #1c1917 !important; }
+        html:not(.dark-mode) .hover\:bg-slate-50:hover,
+        html:not(.dark-mode) .hover\:bg-slate-50\/90:hover { background-color: #f3efe7 !important; }
+        html:not(.dark-mode) .hover\:bg-slate-100:hover { background-color: #ebe6dc !important; }
+        html:not(.dark-mode) .hover\:bg-slate-200:hover,
+        html:not(.dark-mode) .hover\:bg-slate-200\/80:hover { background-color: #e2dcd0 !important; }
+
+        /* =========================================================
+           PURE BLACK (#000000) DARK MODE — HIGH CONTRAST SYSTEM
+           ========================================================= */
+        html.dark-mode, html.dark-mode body { background: #000000 !important; color: #f4f4f5 !important; color-scheme: dark; }
+        html.dark-mode #login-view { background: #000000 !important; }
+        html.dark-mode header { background: rgba(0, 0, 0, 0.94) !important; border-color: #222227 !important; }
+
+        html.dark-mode .bg-white,
+        html.dark-mode .bg-white\/95 { background-color: #0e0e11 !important; }
+        html.dark-mode .bg-slate-50,
+        html.dark-mode .bg-slate-50\/90,
+        html.dark-mode .bg-slate-50\/80 { background-color: #16161b !important; }
+        html.dark-mode .bg-slate-100 { background-color: #1d1d23 !important; }
+        html.dark-mode .bg-slate-200,
+        html.dark-mode .bg-slate-200\/80 { background-color: #2a2a32 !important; }
+
+        html.dark-mode nav .bg-white,
+        html.dark-mode #wa-lang-hinglish.bg-white,
+        html.dark-mode #wa-lang-english.bg-white {
+            background-color: #2a2a33 !important;
+            color: #ffffff !important;
+            border: 1px solid #3f3f4b !important;
+        }
+
+        html.dark-mode .border-slate-100,
+        html.dark-mode .border-slate-200,
+        html.dark-mode .border-slate-200\/90,
+        html.dark-mode .border-slate-200\/80,
+        html.dark-mode .border-slate-200\/70,
+        html.dark-mode .border-slate-300,
+        html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #26262e !important; }
         html.dark-mode .border-slate-900 { border-color: #10b981 !important; }
-        html.dark-mode .text-slate-900, html.dark-mode .text-slate-800, html.dark-mode .text-indigo-950 { color: #f8fafc !important; }
-        html.dark-mode .text-slate-700, html.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
-        html.dark-mode .text-slate-500, html.dark-mode .text-slate-400 { color: #94a3b8 !important; }
-        html.dark-mode input:not([type="checkbox"]):not([type="radio"]), html.dark-mode select:not(.status-pill), html.dark-mode textarea { background: #141414 !important; color: #f8fafc !important; border-color: #2c2c2c !important; }
-        html.dark-mode select.status-pill { background: #18181b !important; }
-        html.dark-mode select option { background: #0d0d0d !important; color: #f8fafc !important; }
-        html.dark-mode tr:hover { background: #161616 !important; }
-        html.dark-mode ::-webkit-scrollbar-track { background: #000; }
-        html.dark-mode ::-webkit-scrollbar-thumb { background: #333; }
+
+        html.dark-mode .text-slate-900,
+        html.dark-mode .text-slate-800,
+        html.dark-mode .text-indigo-950 { color: #f4f4f5 !important; }
+        html.dark-mode .text-slate-700 { color: #e4e4e7 !important; }
+        html.dark-mode .text-slate-600 { color: #cbd5e1 !important; }
+        html.dark-mode .text-slate-500 { color: #a1a1aa !important; }
+        html.dark-mode .text-slate-400 { color: #8b8b96 !important; }
+
+        html.dark-mode button.bg-slate-900 {
+            background-color: #f4f4f5 !important;
+            color: #09090b !important;
+            border: 1px solid #ffffff !important;
+        }
+        html.dark-mode button.bg-slate-900:hover { background-color: #e4e4e7 !important; }
+        html.dark-mode button.bg-slate-900 .text-emerald-400 { color: #059669 !important; }
+
+        html.dark-mode #brand-logo,
+        html.dark-mode #login-logo,
+        html.dark-mode #toast,
+        html.dark-mode #post-call-bar > div {
+            background-color: #16161b !important;
+            border-color: #32323c !important;
+        }
+
+        html.dark-mode input:not([type="checkbox"]):not([type="radio"]),
+        html.dark-mode select:not(.status-pill),
+        html.dark-mode textarea {
+            background-color: #15151a !important;
+            color: #f4f4f5 !important;
+            border-color: #2e2e38 !important;
+        }
+        html.dark-mode input::placeholder,
+        html.dark-mode textarea::placeholder { color: #71717a !important; }
+        html.dark-mode select option { background-color: #121216 !important; color: #f4f4f5 !important; }
+        html.dark-mode input[type="checkbox"] { accent-color: #10b981; }
+
+        html.dark-mode .bg-blue-50 { background-color: rgba(59, 130, 246, 0.16) !important; }
+        html.dark-mode .border-blue-200 { border-color: rgba(96, 165, 250, 0.38) !important; }
+        html.dark-mode .text-blue-600, html.dark-mode .text-blue-700 { color: #93c5fd !important; }
+
+        html.dark-mode .bg-purple-50 { background-color: rgba(168, 85, 247, 0.16) !important; }
+        html.dark-mode .border-purple-200 { border-color: rgba(192, 132, 252, 0.38) !important; }
+        html.dark-mode .text-purple-700 { color: #d8b4fe !important; }
+
+        html.dark-mode .bg-amber-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
+        html.dark-mode .bg-amber-100 { background-color: rgba(245, 158, 11, 0.28) !important; }
+        html.dark-mode .bg-amber-200\/80 { background-color: rgba(245, 158, 11, 0.28) !important; }
+        html.dark-mode .border-amber-200, html.dark-mode .border-amber-300\/90 { border-color: rgba(251, 191, 36, 0.42) !important; }
+        html.dark-mode .border-amber-600 { border-color: #fbbf24 !important; }
+        html.dark-mode .text-amber-600, html.dark-mode .text-amber-700, html.dark-mode .text-amber-800, html.dark-mode .text-amber-900, html.dark-mode .text-amber-950 { color: #fcd34d !important; }
+
+        html.dark-mode .bg-emerald-50, html.dark-mode .bg-emerald-50\/40 { background-color: rgba(16, 185, 129, 0.16) !important; }
+        html.dark-mode .bg-emerald-50\/30 { background-color: rgba(16, 185, 129, 0.10) !important; }
+        html.dark-mode .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.26) !important; }
+        html.dark-mode .border-emerald-200, html.dark-mode .border-emerald-200\/70, html.dark-mode .border-emerald-200\/60, html.dark-mode .border-emerald-300 { border-color: rgba(52, 211, 153, 0.38) !important; }
+        html.dark-mode .text-emerald-600, html.dark-mode .text-emerald-700, html.dark-mode .text-emerald-800 { color: #6ee7b7 !important; }
+
+        html.dark-mode .bg-rose-50, html.dark-mode .bg-rose-50\/80 { background-color: rgba(244, 63, 94, 0.16) !important; }
+        html.dark-mode .bg-rose-100 { background-color: rgba(244, 63, 94, 0.28) !important; }
+        html.dark-mode .bg-rose-200\/70 { background-color: rgba(244, 63, 94, 0.28) !important; }
+        html.dark-mode .border-rose-200, html.dark-mode .border-rose-200\/90 { border-color: rgba(251, 113, 133, 0.42) !important; }
+        html.dark-mode .border-rose-600 { border-color: #fb7185 !important; }
+        html.dark-mode .text-rose-600, html.dark-mode .text-rose-700, html.dark-mode .text-rose-900, html.dark-mode .text-rose-950 { color: #fda4af !important; }
+
+        html.dark-mode .bg-orange-50 { background-color: rgba(249, 115, 22, 0.16) !important; }
+        html.dark-mode .bg-orange-100 { background-color: rgba(249, 115, 22, 0.28) !important; }
+        html.dark-mode .bg-orange-200\/80 { background-color: rgba(249, 115, 22, 0.28) !important; }
+        html.dark-mode .border-orange-200 { border-color: rgba(251, 146, 60, 0.42) !important; }
+        html.dark-mode .border-orange-600 { border-color: #fb923c !important; }
+        html.dark-mode .text-orange-700, html.dark-mode .text-orange-800, html.dark-mode .text-orange-950 { color: #fdba74 !important; }
+
+        html.dark-mode .bg-sky-50 { background-color: rgba(14, 165, 233, 0.16) !important; }
+        html.dark-mode .border-sky-200 { border-color: rgba(56, 189, 248, 0.38) !important; }
+        html.dark-mode .text-sky-700 { color: #7dd3fc !important; }
+
+        html.dark-mode .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.18) !important; }
+        html.dark-mode .border-indigo-200 { border-color: rgba(129, 140, 248, 0.42) !important; }
+        html.dark-mode .text-indigo-600, html.dark-mode .text-indigo-700 { color: #a5b4fc !important; }
+
+        html.dark-mode .bg-blue-600, html.dark-mode .bg-emerald-600, html.dark-mode .bg-rose-600 { color: #ffffff !important; }
+        html.dark-mode .bg-amber-500 { color: #09090b !important; }
+        html.dark-mode .bg-white\/70 { background-color: rgba(0, 0, 0, 0.35) !important; color: #f4f4f5 !important; }
+
+        html.dark-mode input.peer:checked + .peer-checked\:bg-blue-50 { background-color: rgba(59, 130, 246, 0.24) !important; border-color: #60a5fa !important; color: #bfdbfe !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-purple-50 { background-color: rgba(168, 85, 247, 0.24) !important; border-color: #c084fc !important; color: #e9d5ff !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-amber-50 { background-color: rgba(245, 158, 11, 0.24) !important; border-color: #fbbf24 !important; color: #fde68a !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-emerald-50 { background-color: rgba(16, 185, 129, 0.24) !important; border-color: #34d399 !important; color: #a7f3d0 !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-rose-50 { background-color: rgba(244, 63, 94, 0.24) !important; border-color: #fb7185 !important; color: #fecdd3 !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-orange-50 { background-color: rgba(249, 115, 22, 0.24) !important; border-color: #fb923c !important; color: #fed7aa !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-sky-50 { background-color: rgba(14, 165, 233, 0.24) !important; border-color: #38bdf8 !important; color: #bae6fd !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-indigo-50 { background-color: rgba(99, 102, 241, 0.26) !important; border-color: #818cf8 !important; color: #c7d2fe !important; }
+        html.dark-mode input.peer:checked + .peer-checked\:bg-slate-100 { background-color: #2a2a33 !important; border-color: #71717a !important; color: #ffffff !important; }
+
+        html.dark-mode tr:hover { background-color: #15151a !important; }
+        html.dark-mode .hover\:bg-slate-50:hover,
+        html.dark-mode .hover\:bg-slate-50\/90:hover { background-color: #1c1c22 !important; }
+        html.dark-mode .hover\:bg-slate-100:hover { background-color: #24242c !important; }
+        html.dark-mode .hover\:bg-slate-200:hover,
+        html.dark-mode .hover\:bg-slate-200\/80:hover { background-color: #2c2c36 !important; }
+        html.dark-mode .hover\:bg-amber-50\/70:hover,
+        html.dark-mode .hover\:bg-amber-100:hover { background-color: rgba(245, 158, 11, 0.24) !important; }
+        html.dark-mode .hover\:bg-orange-100:hover { background-color: rgba(249, 115, 22, 0.24) !important; }
+        html.dark-mode .hover\:bg-rose-50:hover,
+        html.dark-mode .hover\:bg-rose-100:hover { background-color: rgba(244, 63, 94, 0.24) !important; }
+        html.dark-mode .hover\:bg-emerald-50:hover { background-color: rgba(16, 185, 129, 0.22) !important; }
+        html.dark-mode .hover\:bg-indigo-100:hover { background-color: rgba(99, 102, 241, 0.28) !important; }
+        html.dark-mode .hover\:bg-blue-100:hover { background-color: rgba(59, 130, 246, 0.26) !important; }
+        html.dark-mode .hover\:text-slate-900:hover,
+        html.dark-mode .hover\:text-slate-800:hover,
+        html.dark-mode .hover\:text-slate-700:hover { color: #ffffff !important; }
+        html.dark-mode .ring-amber-200\/60 { --tw-ring-color: rgba(251, 191, 36, 0.28) !important; }
+        html.dark-mode ::-webkit-scrollbar-track { background: #000000; }
+        html.dark-mode ::-webkit-scrollbar-thumb { background: #33333c; }
     </style>
 </head>
 <body class="flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
 
     <!-- LOGIN VIEW -->
-    <div id="login-view" class="min-h-[100dvh] flex items-center justify-center p-4 bg-black">
-        <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 text-center space-y-5 fade-in">
-            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center mx-auto shadow-md border border-amber-400/40">TI</div>
+    <div id="login-view" class="min-h-[100dvh] flex items-center justify-center p-4 bg-[#f6f4ef]">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200 text-center space-y-5 fade-in">
+            <div id="login-logo" class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center mx-auto shadow-md border border-amber-400/40">TI</div>
             <div>
                 <h1 class="text-xl font-black tracking-tight text-slate-900">TRUE INVEST</h1>
                 <p class="text-xs font-semibold text-slate-500 mt-1">Aditya • Cloud Synced Workspace</p>
@@ -70,7 +293,7 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
                     <div class="relative">
                         <input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter password" class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-emerald-600">
-                        <button type="button" onclick="togglePassVis()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"><i id="pass-eye" data-lucide="eye" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="togglePassVis()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"><span id="pass-eye-wrap"><i data-lucide="eye" class="w-4 h-4"></i></span></button>
                     </div>
                 </div>
                 <button type="submit" id="login-btn" class="w-full py-3 mt-1 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60">Sign In</button>
@@ -95,7 +318,10 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 shrink-0 sm:order-3">
-                        <button type="button" onclick="toggleDarkMode()" title="Light / Pure Black Mode" class="h-9 w-9 flex items-center justify-center text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition shrink-0"><i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i></button>
+                        <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode(event)" title="Warm Light / Pure Black Mode" class="relative h-9 w-9 flex items-center justify-center text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition shrink-0">
+                            <svg class="theme-orb-icon theme-moon w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                            <svg class="theme-orb-icon theme-sun w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        </button>
                         <button type="button" onclick="openSettingsModal()" title="Edit All Settings" class="h-9 inline-flex items-center gap-1.5 px-2.5 sm:px-3 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-xl hover:bg-slate-200/80 transition">
                             <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>Settings</span>
                         </button>
@@ -406,10 +632,10 @@
                     <label class="block text-xs font-bold text-slate-700">Add New Remark</label>
                     <textarea id="remark-popup-input" rows="2" required placeholder="Type your remark..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500"></textarea>
                     <div class="flex items-center justify-between gap-2">
-                        <button type="button" onclick="openFollowupFromRemark()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition truncate">
+                        <button type="button" id="remark-fu-btn" onclick="openFollowupFromRemark()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition truncate">
                             <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i><span id="remark-fu-label" class="truncate">Change Follow-up</span>
                         </button>
-                        <button type="submit" id="save-remark-btn" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition shrink-0 disabled:opacity-60">
+                        <button type="submit" id="save-remark-btn" class="ml-auto inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition shrink-0 disabled:opacity-60">
                             <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i><span>Save Remark</span>
                         </button>
                     </div>
@@ -496,7 +722,7 @@
 
                 <hr class="border-slate-100">
 
-                <!-- 3. Lead Sources (Fully Editable) -->
+                <!-- 3. Lead Sources -->
                 <div id="sec-sources" class="space-y-2.5">
                     <h4 class="text-sm font-extrabold text-slate-900">3. Lead Sources</h4>
                     <form onsubmit="addConfigListItem(event,'sources','new-source-name')" class="flex gap-2">
@@ -508,7 +734,7 @@
 
                 <hr class="border-slate-100">
 
-                <!-- 4. Lead Priorities (Fully Editable) -->
+                <!-- 4. Lead Priorities -->
                 <div id="sec-priorities" class="space-y-2.5">
                     <h4 class="text-sm font-extrabold text-slate-900">4. Lead Priorities</h4>
                     <form onsubmit="addPriorityItem(event)" class="flex gap-2">
@@ -599,9 +825,9 @@
         </div>
     </div>
 
-    <!-- TOP TOAST (Zero Overlap with Post-Call Bar) -->
+    <!-- TOP TOAST -->
     <div id="toast" class="fixed top-[calc(0.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 max-w-[92vw]">
-        <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toast-icon-wrap" class="flex items-center justify-center shrink-0"><i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i></span>
         <span id="toast-message" class="truncate">Done</span>
     </div>
 
@@ -612,6 +838,12 @@
         const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '').trim());
         const todayISO = (d = 0) => { const x = new Date(Date.now() + 19800000 + d * 86400000); return `${x.getUTCFullYear()}-${String(x.getUTCMonth()+1).padStart(2,'0')}-${String(x.getUTCDate()).padStart(2,'0')}`; };
         const nowStamp = () => new Date().toLocaleString('en-IN', { day:'2-digit', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+        function setSlotIcon(wrapId, iconName, cls) {
+            const w = $(wrapId); if (!w) return;
+            w.innerHTML = `<i data-lucide="${iconName}" class="${cls}"></i>`;
+            lucide.createIcons();
+        }
 
         // Firebase Init
         firebase.initializeApp({
@@ -656,7 +888,8 @@
         let activeTab = 'client', activeFilter = 'ALL', multiMode = false;
         let selectedIds = new Set(), remarkLeadId = null, editRemarkIdx = -1, fuLeadId = null, waLeadId = null, calledLeadId = null;
         let confirmFn = null, waLang = 'hinglish', waIntent = '', waVar = 0, toastT = null;
-        let editState = { key: null, idx: -1 }; // Active edit row in Settings
+        let editState = { key: null, idx: -1 };
+        let themeAnimating = false, themeSaveT = null, lastNonThemeSig = '';
 
         // Status Helpers
         const isDeclined = s => /not interested|declin|drop|lost|mana|cancel|reject/i.test(String(s || ''));
@@ -679,12 +912,14 @@
             return (t === cur && n > 0) ? todayISO(n + 1) : t;
         }
 
-        // Phone Helpers (Strict 10-Digit Lock + Excel Scientific Fix)
+        // Phone Helpers (Strict 10-Digit Lock)
         function sanitizePhone10(raw) {
             let s = typeof raw === 'number' && Number.isFinite(raw) ? String(Math.round(raw)) : String(raw || '');
             let d = s.replace(/\D/g, '');
-            if (d.length >= 12 && d.startsWith('91')) d = d.slice(2);
-            else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+            if (d.length >= 14 && d.startsWith('0091')) d = d.slice(4);
+            else if (d.length >= 13 && d.startsWith('091')) d = d.slice(3);
+            else if (d.length >= 12 && d.startsWith('91')) d = d.slice(2);
+            if (d.length >= 11 && d.startsWith('0')) d = d.slice(1);
             return d.slice(0, 10);
         }
         function onPhoneInput(el) { const c = sanitizePhone10(el.value); if (el.value !== c) el.value = c; setPhoneCounter(c); }
@@ -705,6 +940,14 @@
             }
             const s = String(v).trim();
             if (isISO(s)) return s;
+            const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+            if (dmy) {
+                const day = Number(dmy[1]), mon = Number(dmy[2]);
+                const yr = dmy[3].length === 2 ? 2000 + Number(dmy[3]) : Number(dmy[3]);
+                if (mon >= 1 && mon <= 12 && day >= 1 && day <= 31) {
+                    return `${yr}-${String(mon).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                }
+            }
             const p = Date.parse(s);
             if (!Number.isNaN(p)) { const d = new Date(p); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
             return '';
@@ -736,21 +979,104 @@
             $('sync-dot').className = `w-2 h-2 rounded-full shrink-0 ${on ? 'bg-emerald-500' : 'bg-amber-500'}`;
             $('sync-label').textContent = on ? 'Live' : 'Offline';
         }
+
+        // Zero-Lag Instant Theme Applier (No DOM re-scan)
         function applyTheme() {
             const dk = Boolean(cfg.darkMode);
             document.documentElement.classList.toggle('dark-mode', dk);
-            $('meta-theme-color')?.setAttribute('content', dk ? '#000000' : '#ffffff');
+            $('meta-theme-color')?.setAttribute('content', dk ? '#000000' : '#fcfbf8');
             $('meta-apple-bar')?.setAttribute('content', dk ? 'black-translucent' : 'default');
-            const ic = $('theme-icon');
-            if (ic) { ic.setAttribute('data-lucide', dk ? 'sun' : 'moon'); ic.className = dk ? 'w-4 h-4 text-amber-400' : 'w-4 h-4 text-slate-700'; lucide.createIcons(); }
             try { localStorage.setItem('ti_dark_mode', dk ? '1' : '0'); } catch {}
         }
-        function toggleDarkMode() { cfg.darkMode = !cfg.darkMode; applyTheme(); saveCloudCfg(); }
+
+        // Unique Solar Eclipse Animation (Expand into Dark / Reverse-Collapse into Sun)
+        function flashToggleRing(toDark) {
+            const btn = $('theme-toggle-btn'); if (!btn) return;
+            const ring = document.createElement('span');
+            ring.className = 'theme-ring-flash';
+            ring.style.border = `2px solid ${toDark ? '#10b981' : '#f59e0b'}`;
+            btn.appendChild(ring);
+            setTimeout(() => ring.remove(), 520);
+        }
+
+        function runFallbackWave(x, y, endR, nextDark) {
+            themeAnimating = true;
+            const wave = document.createElement('div');
+            const scale = Math.ceil(endR / 10) + 2;
+            wave.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:9999px;pointer-events:none;z-index:9999;background:${nextDark ? '#000000' : '#f6f4ef'};transform:scale(0);opacity:0.96;will-change:transform,opacity;transition:transform 260ms cubic-bezier(0.22,1,0.36,1),opacity 180ms ease;`;
+            document.body.appendChild(wave);
+            requestAnimationFrame(() => { wave.style.transform = `scale(${scale})`; });
+            setTimeout(() => {
+                document.documentElement.classList.add('no-theme-trans');
+                applyTheme();
+                wave.style.opacity = '0';
+                setTimeout(() => {
+                    document.documentElement.classList.remove('no-theme-trans');
+                    wave.remove();
+                    themeAnimating = false;
+                }, 190);
+            }, 220);
+        }
+
+        function toggleDarkMode(ev) {
+            if (themeAnimating) return;
+            const nextDark = !cfg.darkMode;
+            const btn = $('theme-toggle-btn');
+            const rect = btn ? btn.getBoundingClientRect() : null;
+            const x = rect ? rect.left + rect.width / 2 : (ev?.clientX ?? window.innerWidth - 40);
+            const y = rect ? rect.top + rect.height / 2 : (ev?.clientY ?? 32);
+            const endR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            const scheduleSave = () => {
+                clearTimeout(themeSaveT);
+                themeSaveT = setTimeout(() => saveCloudCfg(), 540);
+            };
+
+            flashToggleRing(nextDark);
+
+            if (reduced || typeof document.startViewTransition !== 'function') {
+                cfg.darkMode = nextDark;
+                if (reduced) applyTheme();
+                else runFallbackWave(x, y, endR, nextDark);
+                scheduleSave();
+                return;
+            }
+
+            themeAnimating = true;
+            const shrinking = !nextDark;
+            if (shrinking) document.documentElement.classList.add('theme-shrinking');
+
+            const vt = document.startViewTransition(() => {
+                document.documentElement.classList.add('no-theme-trans');
+                cfg.darkMode = nextDark;
+                applyTheme();
+            });
+
+            vt.ready.then(() => {
+                const clip = [`circle(0px at ${x}px ${y}px)`, `circle(${endR}px at ${x}px ${y}px)`];
+                document.documentElement.animate(
+                    { clipPath: shrinking ? [...clip].reverse() : clip },
+                    {
+                        duration: shrinking ? 440 : 480,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        fill: 'both',
+                        pseudoElement: shrinking ? '::view-transition-old(root)' : '::view-transition-new(root)'
+                    }
+                );
+            }).catch(() => {});
+
+            vt.finished.finally(() => {
+                document.documentElement.classList.remove('theme-shrinking', 'no-theme-trans');
+                themeAnimating = false;
+                scheduleSave();
+            });
+        }
+
         function togglePassVis() {
             const inp = $('login-password'), isP = inp.type === 'password';
             inp.type = isP ? 'text' : 'password';
-            $('pass-eye').setAttribute('data-lucide', isP ? 'eye-off' : 'eye');
-            lucide.createIcons();
+            setSlotIcon('pass-eye-wrap', isP ? 'eye-off' : 'eye', 'w-4 h-4');
         }
 
         // Modal Utilities
@@ -768,17 +1094,22 @@
         const onBackdrop = (e, fn) => { if (e.target === e.currentTarget) fn(); };
         const closeAllModals = () => ['lead-modal','remark-modal','followup-modal','settings-modal','confirm-modal','wa-ai-modal'].forEach(closeModal);
 
+        function clearListeners() {
+            if (unsubLeads) { unsubLeads(); unsubLeads = null; }
+            if (unsubUser) { unsubUser(); unsubUser = null; }
+        }
+
         // Auth & Cloud Subscriptions
         auth.onAuthStateChanged(user => {
-            currentUser = user; cfgLoaded = false;
+            currentUser = user; cfgLoaded = false; lastNonThemeSig = '';
             $('login-view').classList.toggle('hidden', !!user);
             $('app-shell').classList.toggle('hidden', !user);
             if (!user) {
-                if (unsubLeads) unsubLeads(); if (unsubUser) unsubUser();
+                clearListeners();
                 rawDocs = []; leads = []; selectedIds.clear(); multiMode = false;
                 closePostCallBar(); closeAllModals(); return;
             }
-            if (unsubUser) unsubUser();
+            clearListeners();
             unsubUser = db.collection('users').doc(user.uid).onSnapshot(doc => {
                 const d = doc.exists ? doc.data() : {}, c = d.crmConfig || {};
                 let save = false;
@@ -804,17 +1135,36 @@
                     statuses: sts.length ? sts : JSON.parse(JSON.stringify(DEF_CFG.statuses))
                 };
                 if (save) saveCloudCfg();
-                waLang = cfg.defaultWaLang || 'hinglish';
-                applyTheme(); applyBrandUI(); syncDropdowns(!cfgLoaded); cfgLoaded = true;
+
+                // Skip heavy DOM re-render when only darkMode synced back from Firestore
+                const nonThemeSig = JSON.stringify({
+                    logo: cfg.logo, title: cfg.title, owner: cfg.owner,
+                    clientLabel: cfg.clientLabel, brokerLabel: cfg.brokerLabel,
+                    defaultWaLang: cfg.defaultWaLang, savedStatusFilter: cfg.savedStatusFilter,
+                    savedPropertyFilter: cfg.savedPropertyFilter, propertyTypes: cfg.propertyTypes,
+                    sources: cfg.sources, priorities: cfg.priorities, statuses: cfg.statuses
+                });
+                const onlyThemeChanged = cfgLoaded && nonThemeSig === lastNonThemeSig;
+                lastNonThemeSig = nonThemeSig;
+
+                if (onlyThemeChanged) {
+                    if (!themeAnimating && Boolean(cfg.darkMode) !== document.documentElement.classList.contains('dark-mode')) {
+                        applyTheme();
+                    }
+                    return;
+                }
+
+                if ($('wa-ai-modal').classList.contains('hidden')) waLang = cfg.defaultWaLang || 'hinglish';
+                if (!themeAnimating) applyTheme();
+                applyBrandUI(); syncDropdowns(!cfgLoaded); cfgLoaded = true;
                 recomputeLeads();
                 if (!$('settings-modal').classList.contains('hidden') && editState.key === null) renderAllSettingsLists();
             }, () => { applyBrandUI(); syncDropdowns(false); });
 
-            if (unsubLeads) unsubLeads();
             unsubLeads = db.collection('leads').where('ownerId', 'in', [user.uid, 'WEBSITE_LEAD']).onSnapshot(snap => {
                 rawDocs = snap.docs.map(d => ({ id: d.id, data: d.data() }));
                 recomputeLeads();
-            }, () => toast('Cloud sync error — check internet', 'error'));
+            }, () => { if (currentUser) toast('Cloud sync error — check internet', 'error'); });
         });
 
         function handleLogin(e) {
@@ -827,7 +1177,10 @@
                 })
                 .finally(() => { btn.disabled = false; btn.textContent = 'Sign In'; });
         }
-        const handleLogout = () => auth.signOut().catch(() => toast('Sign out failed', 'error'));
+        function handleLogout() {
+            clearListeners();
+            auth.signOut().catch(() => toast('Sign out failed', 'error'));
+        }
         const saveCloudCfg = () => currentUser ? db.collection('users').doc(currentUser.uid).set({ crmConfig: cfg }, { merge: true }).catch(() => toast('Sync error', 'error')) : Promise.resolve();
 
         function applyBrandUI() {
@@ -882,6 +1235,17 @@
             }
         }
 
+        function renderStatusRadios(extraStatus = '') {
+            const list = [...cfg.statuses];
+            if (extraStatus && !list.some(s => s.name.toLowerCase() === extraStatus.toLowerCase())) {
+                list.push({ name: extraStatus, color: isDeclined(extraStatus) ? 'rose' : 'slate', autoDays: inferDays(extraStatus) });
+            }
+            $('lead-status-radios').innerHTML = list.map((s, i) => {
+                const cs = COLORS[s.color] || COLORS.slate;
+                return `<label class="cursor-pointer"><input type="radio" name="lead-status" value="${esc(s.name)}" onchange="$('lead-followup').value=autoFollowup(this.value,$('lead-followup').value)" class="peer sr-only" ${i===0?'checked':''}><div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 ${cs.radio} transition truncate">${esc(s.name)}</div></label>`;
+            }).join('');
+        }
+
         // Dynamic Dropdowns (Protects Open Lead Modal from Background Reset)
         function syncDropdowns(applySaved = false) {
             const modalOpen = !$('lead-modal').classList.contains('hidden');
@@ -908,10 +1272,7 @@
                 $('lead-property').innerHTML = `<option value="">-- Select Property Type --</option>` + pOpts;
                 $('lead-priority').innerHTML = `<option value="">-- None --</option>` + prOpts;
                 $('lead-source').innerHTML = `<option value="">-- Select Source --</option>` + srcOpts;
-                $('lead-status-radios').innerHTML = cfg.statuses.map((s, i) => {
-                    const cs = COLORS[s.color] || COLORS.slate;
-                    return `<label class="cursor-pointer"><input type="radio" name="lead-status" value="${esc(s.name)}" onchange="$('lead-followup').value=autoFollowup(this.value,$('lead-followup').value)" class="peer sr-only" ${i===0?'checked':''}><div class="text-center py-2 px-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 ${cs.radio} transition truncate">${esc(s.name)}</div></label>`;
-                }).join('');
+                renderStatusRadios();
             }
             highlightFilters();
         }
@@ -983,7 +1344,7 @@
             $('custom-status-chips').innerHTML = extras.map(s => {
                 const cnt = list.filter(l => l.status.toLowerCase() === s.name.toLowerCase()).length;
                 const act = activeFilter.toLowerCase() === s.name.toLowerCase(), cs = COLORS[s.color] || COLORS.slate;
-                return `<button type="button" data-st="${esc(s.name)}" onclick="toggleQuickFilter(this.dataset.st)" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border ${act ? 'border-2 border-slate-900 bg-slate-900 text-white' : cs.badge} transition"><span>${esc(s.name)}</span><span class="px-1.5 py-0.5 rounded-md ${act ? 'bg-white/20 text-white' : 'bg-white/70 text-slate-800'} text-[11px] font-extrabold">${cnt}</span></button>`;
+                return `<button type="button" data-st="${esc(s.name)}" onclick="toggleQuickFilter(this.dataset.st)" class="h-9 inline-flex items-center gap-1.5 px-3 text-xs font-bold rounded-xl border ${act ? 'border-2 border-slate-900 bg-slate-900 text-white' : cs.badge} transition"><span>${esc(s.name)}</span><span class="px-1.5 py-0.5 rounded-md ${act ? 'bg-black/20' : 'bg-white/70 text-slate-800'} text-[11px] font-extrabold">${cnt}</span></button>`;
             }).join('');
         }
 
@@ -1071,7 +1432,7 @@
                 </tr>`;
             }).join('');
 
-            // Mobile Cards (Single Select + Single-Click Multi-Select)
+            // Mobile Cards
             $('leads-mobile-list').innerHTML = list.map(l => {
                 const href = telHref(l.phone), sel = selectedIds.has(l.id), cs = getStatusColor(l.status), fu = fuBadge(l, true);
                 const isDue = !isTerminal(l.status) && isISO(l.followupDate) && l.followupDate <= td;
@@ -1205,6 +1566,7 @@
             $('lead-form').reset();
             if (id) {
                 const l = leads.find(x => x.id === id); if (!l) return;
+                renderStatusRadios(l.status);
                 $('lead-id').value = l.id; $('lead-name').value = l.name;
                 const p10 = sanitizePhone10(l.phone); $('lead-phone').value = p10; setPhoneCounter(p10);
                 const tr = document.querySelector(`input[name="lead-contact-type"][value="${l.contactType}"]`); if (tr) tr.checked = true;
@@ -1214,6 +1576,7 @@
                 $('lead-budget').value = l.budget; $('lead-followup').value = isISO(l.followupDate) ? l.followupDate : ''; $('lead-notes').value = l.notes;
                 const sr = [...document.querySelectorAll('input[name="lead-status"]')].find(r => r.value.toLowerCase() === l.status.toLowerCase()); if (sr) sr.checked = true;
             } else {
+                renderStatusRadios();
                 $('lead-id').value = ''; setPhoneCounter('');
                 const tr = document.querySelector(`input[name="lead-contact-type"][value="${activeTab}"]`); if (tr) tr.checked = true;
                 syncModalLabels(activeTab);
@@ -1279,7 +1642,7 @@
             });
         }
 
-        // Remarks Modal (Add + Edit + Delete)
+        // Remarks Modal
         function openRemarkModal(id) {
             const l = leads.find(x => x.id === id); if (!l) return;
             remarkLeadId = id; editRemarkIdx = -1;
@@ -1293,7 +1656,9 @@
         function renderRemarkList(l) {
             const h = l.remarkHistory || [];
             $('remark-total-badge').textContent = `${h.length} total`;
-            $('remark-fu-label').textContent = l.followupDate ? `Follow-up: ${fmtDate(l.followupDate)}` : 'Set Follow-up';
+            const term = isTerminal(l.status);
+            $('remark-fu-btn').classList.toggle('hidden', term);
+            if (!term) $('remark-fu-label').textContent = l.followupDate ? `Follow-up: ${fmtDate(l.followupDate)}` : 'Set Follow-up';
             if (!h.length) { $('remark-history-list').innerHTML = `<div class="text-xs text-slate-400 text-center py-6">No remarks saved yet.</div>`; return; }
             $('remark-history-list').innerHTML = h.map((item, idx) => editRemarkIdx === idx
                 ? `<div class="bg-emerald-50/40 border border-emerald-300 rounded-xl p-2.5 space-y-2">
@@ -1346,13 +1711,15 @@
         // Follow-up & Post-Call Bar
         function openFollowupModal(id) {
             const l = leads.find(x => x.id === id); if (!l) return;
+            if (isTerminal(l.status)) return toast('Closed / Not Interested lead par follow-up nahi lagta', 'info');
             fuLeadId = id; $('fu-modal-client').textContent = `${l.name} (${l.phone})`;
             $('fu-custom-date').value = isISO(l.followupDate) ? l.followupDate : todayISO(0);
             openModal('followup-modal');
         }
-        async function applyFollowup(dateStr, strict = false) {
+        async function applyFollowup(dateStr, strict = false, explicitId = null) {
             if (strict && !isISO(dateStr)) return toast('Select a valid date', 'info');
-            const id = fuLeadId; closeModal('followup-modal');
+            const id = explicitId || fuLeadId;
+            if (!explicitId) closeModal('followup-modal');
             if (!id) return;
             try { await db.collection('leads').doc(id).update({ followupDate: dateStr, followup: dateStr, updatedAt: Date.now() }); toast(dateStr ? `Follow-up: ${fmtDate(dateStr)}` : 'Follow-up removed'); }
             catch { toast('Update failed', 'error'); }
@@ -1363,7 +1730,7 @@
         async function postCallAction(act) {
             const id = calledLeadId; closePostCallBar(); if (!id) return;
             if (act === 'remark') openRemarkModal(id);
-            else if (act === 'tomorrow') { fuLeadId = id; await applyFollowup(todayISO(1)); }
+            else if (act === 'tomorrow') await applyFollowup(todayISO(1), false, id);
             else if (act === 'visit') await quickField(id, 'status', cfg.statuses.find(s => isVisit(s.name))?.name || 'Site Visit');
             else if (act === 'declined') await quickField(id, 'status', cfg.statuses.find(s => isDeclined(s.name))?.name || 'Not Interested');
         }
@@ -1385,7 +1752,6 @@
             const colorOpts = sel => Object.keys(COLORS).map(c => `<option value="${c}" ${sel===c?'selected':''}>${c}</option>`).join('');
             const autoOpts = sel => [['0','Today'],['1','+1d'],['2','+2d'],['3','+3d'],['7','+7d'],['clear','Clear']].map(([v,t]) => `<option value="${v}" ${String(sel)===v?'selected':''}>${t}</option>`).join('');
 
-            // Simple string lists: propertyTypes & sources
             [['propertyTypes','property','No property types yet.'], ['sources','source','No sources yet.']].forEach(([key, leadField, emptyMsg]) => {
                 const arr = cfg[key] || [];
                 $('list-' + key).innerHTML = !arr.length ? `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">${emptyMsg}</div>`
@@ -1407,7 +1773,6 @@
                     }).join('');
             });
 
-            // Statuses list
             $('list-statuses').innerHTML = cfg.statuses.map((s, i) => {
                 const isEd = editState.key === 'statuses' && editState.idx === i, cs = COLORS[s.color] || COLORS.slate;
                 const autoLbl = s.autoDays === 'clear' ? 'Clear' : s.autoDays === '0' ? 'Today' : `+${s.autoDays}d`;
@@ -1428,7 +1793,6 @@
                        </div>`;
             }).join('');
 
-            // Priorities list
             $('list-priorities').innerHTML = !cfg.priorities.length ? `<div class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-dashed border-slate-200">No priorities yet.</div>`
                 : cfg.priorities.map((p, i) => {
                     const isEd = editState.key === 'priorities' && editState.idx === i, cs = COLORS[p.color] || COLORS.orange;
@@ -1518,12 +1882,16 @@
                 if (key === 'statuses') {
                     const fb = cfg.statuses[0].name, aff = leads.filter(l => l.status.toLowerCase() === removed.toLowerCase());
                     if (aff.length) await commitBatch(aff, (b, l) => b.update(db.collection('leads').doc(l.id), { status: fb }));
+                    if (activeFilter.toLowerCase() === removed.toLowerCase()) { activeFilter = 'ALL'; cfg.savedStatusFilter = 'ALL'; }
                 } else if (key === 'priorities') {
                     const aff = leads.filter(l => l.priority.toLowerCase() === removed.toLowerCase());
                     if (aff.length) await commitBatch(aff, (b, l) => b.update(db.collection('leads').doc(l.id), { priority: '' }));
                 } else {
                     const field = key === 'propertyTypes' ? 'property' : 'source', aff = leads.filter(l => l[field] === removed);
                     if (aff.length) await commitBatch(aff, (b, l) => b.update(db.collection('leads').doc(l.id), field === 'property' ? { property: '', propertyType: '' } : { source: '' }));
+                    if (key === 'propertyTypes' && ($('filter-property').value === removed || cfg.savedPropertyFilter === removed)) {
+                        $('filter-property').value = 'ALL'; cfg.savedPropertyFilter = 'ALL';
+                    }
                 }
                 editState = { key: null, idx: -1 };
                 await saveCloudCfg(); renderAllSettingsLists(); toast(`Deleted "${removed}"`);
@@ -1605,12 +1973,22 @@
             const l = leads.find(x => x.id === waLeadId), txt = $('wa-ai-output').value.trim();
             if (!l || !txt) return toast('Write a message first', 'info');
             const p = waPhone(l.phone), url = p ? `https://wa.me/${p}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`;
-            const win = window.open(url, '_blank', 'noopener');
-            if (!win) window.location.href = url;
+            const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
             closeModal('wa-ai-modal');
+            if (isStandalone) {
+                window.location.href = url;
+            } else {
+                const a = document.createElement('a');
+                a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                document.body.appendChild(a); a.click(); a.remove();
+            }
         }
 
         // Excel Import & Export
+        function pickCol(normRow, keys) {
+            for (const k of keys) { if (normRow[k] !== undefined && String(normRow[k]).trim() !== '') return normRow[k]; }
+            return '';
+        }
         function handleExcelImport(e) {
             const file = e.target.files[0]; if (!file || !currentUser) return;
             const r = new FileReader();
@@ -1620,39 +1998,41 @@
                     const existing = new Set(leads.map(l => sanitizePhone10(l.phone)).filter(d => d.length === 10));
                     const docs = []; let cfgDirty = false, skipped = 0;
                     wb.SheetNames.forEach(sn => {
-                        XLSX.utils.sheet_to_json(wb.Sheets[sn], { defval: '' }).forEach((row, i) => {
-                            const name = row['Name'] || row['Client Name'] || row['Broker Name'] || row['name'] || row['Full Name'] || '';
-                            const rawPh = row['Phone'] || row['Mobile'] || row['Contact'] || row['phone'] || row['WhatsApp'] || '';
+                        XLSX.utils.sheet_to_json(wb.Sheets[sn], { defval: '' }).forEach((rawRow, i) => {
+                            const row = {};
+                            Object.keys(rawRow).forEach(k => { row[String(k).trim().toLowerCase().replace(/[\s_.\-]+/g, ' ')] = rawRow[k]; });
+                            const name = pickCol(row, ['name','client name','broker name','full name','customer name','lead name']);
+                            const rawPh = pickCol(row, ['phone','phone number','mobile','mobile no','mobile number','contact','contact no','contact number','whatsapp','whatsapp number']);
                             if (!name && !rawPh) return;
                             const ph = sanitizePhone10(rawPh);
                             if (ph.length !== 10) { skipped++; return; }
                             if (existing.has(ph)) return; existing.add(ph);
 
-                            const rTag = String(row['Tag'] || row['Contact Tag'] || row['Role'] || '').toLowerCase();
+                            const rTag = String(pickCol(row, ['tag','contact tag','role','category'])).toLowerCase();
                             const cType = rTag ? (/broker|dealer|agent|cp/.test(rTag) ? 'broker' : 'client') : activeTab;
 
-                            const rPrio = String(row['Priority'] || row['Lead Priority'] || row['priority'] || '').trim();
+                            const rPrio = String(pickCol(row, ['priority','lead priority'])).trim();
                             const prio = cfg.priorities.find(p => p.name.toLowerCase() === rPrio.toLowerCase())?.name || '';
 
-                            const rSrc = String(row['Source'] || row['Lead Source'] || row['Platform'] || row['source'] || '').trim();
+                            const rSrc = String(pickCol(row, ['source','lead source','platform','campaign'])).trim();
                             let source = rSrc;
                             if (rSrc) { const ex = cfg.sources.find(s => s.toLowerCase() === rSrc.toLowerCase()); if (ex) source = ex; else { cfg.sources.push(rSrc); cfgDirty = true; } }
 
-                            const rProp = String(row['Property'] || row['Property Type'] || row['Property Interest'] || row['Type'] || '').trim();
+                            const rProp = String(pickCol(row, ['property','property type','property interest','type','configuration','project'])).trim();
                             let property = rProp;
                             if (rProp) { const ex = cfg.propertyTypes.find(p => p.toLowerCase() === rProp.toLowerCase()); if (ex) property = ex; else { cfg.propertyTypes.push(rProp); cfgDirty = true; } }
 
-                            const rSt = String(row['Status'] || row['status'] || '').trim();
+                            const rSt = String(pickCol(row, ['status','lead status','stage'])).trim();
                             const status = cfg.statuses.find(s => s.name.toLowerCase() === rSt.toLowerCase())?.name || cfg.statuses[0]?.name || 'New';
-                            const impFu = parseExcelDate(row['Follow-up Date'] || row['Followup'] || row['Follow-up'] || row['followupDate']);
+                            const impFu = parseExcelDate(pickCol(row, ['follow up date','followup date','followup','follow up','next follow up']));
                             const fu = isTerminal(status) ? '' : (impFu || autoFollowup(status, ''));
-                            const notes = String(row['Latest Remark'] || row['Notes'] || row['Remarks'] || row['Remark'] || row['notes'] || '').trim();
+                            const notes = String(pickCol(row, ['latest remark','notes','remarks','remark','comment','comments'])).trim();
 
                             docs.push({
                                 ownerId: currentUser.uid, assignBy: cfg.owner, leadDate: todayISO(0),
                                 contactType: cType, isBroker: cType === 'broker', priority: prio, source,
                                 name: String(name || 'Contact ' + (i + 1)).trim(), phone: ph, property, propertyType: property,
-                                budget: String(row['Budget'] || row['budget'] || row['Deal Range'] || '').trim(),
+                                budget: String(pickCol(row, ['budget','deal range','price','range'])).trim(),
                                 followupDate: fu, followup: fu, status, notes, remark: notes,
                                 remarkHistory: notes ? [{ text: notes, time: nowStamp() }] : [], updatedAt: Date.now()
                             });
@@ -1694,11 +2074,12 @@
             } catch { toast('Copy failed', 'info'); }
         }
         function toast(msg, type = 'success') {
-            const el = $('toast'), ic = $('toast-icon');
+            const el = $('toast');
             $('toast-message').textContent = msg;
-            ic.setAttribute('data-lucide', type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle');
-            ic.className = `w-4 h-4 shrink-0 ${type === 'error' ? 'text-rose-400' : type === 'info' ? 'text-blue-400' : 'text-emerald-400'}`;
-            el.classList.remove('hidden'); el.classList.add('flex'); lucide.createIcons();
+            const icon = type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle';
+            const cls = `w-4 h-4 ${type === 'error' ? 'text-rose-400' : type === 'info' ? 'text-blue-400' : 'text-emerald-400'}`;
+            setSlotIcon('toast-icon-wrap', icon, cls);
+            el.classList.remove('hidden'); el.classList.add('flex');
             clearTimeout(toastT); toastT = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2800);
         }
     </script>
