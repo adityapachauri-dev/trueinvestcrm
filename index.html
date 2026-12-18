@@ -39,10 +39,45 @@
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #efebe2; }
         ::-webkit-scrollbar-thumb { background: #cfc8ba; border-radius: 9999px; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
         .fade-in { animation: fadeIn .15s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Solar Eclipse Theme Transition + Orbital Icon */
+        /* Logo Flight & Login Feedback Animations */
+        @keyframes loginShake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-8px); }
+            36% { transform: translateX(7px); }
+            54% { transform: translateX(-5px); }
+            72% { transform: translateX(4px); }
+            88% { transform: translateX(-2px); }
+        }
+        .login-shake { animation: loginShake .42s cubic-bezier(.36,.07,.19,.97) both; border-color: #f43f5e !important; }
+        @keyframes logoLandPop {
+            0%   { transform: scale(.9); }
+            55%  { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16,185,129,.22); }
+            100% { transform: scale(1); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+        }
+        .logo-land-pop { animation: logoLandPop .32s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes dashGlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .dash-glide { animation: dashGlide .38s cubic-bezier(.22,1,.36,1) both; }
+        .logo-flight-clone {
+            position: fixed; z-index: 10000; pointer-events: none; transform-origin: 0 0;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; letter-spacing: .05em; will-change: transform, border-radius, box-shadow;
+            background: #1c1917; color: #fbbf24; border: 1px solid rgba(251,191,36,.5);
+            box-shadow: 0 16px 38px rgba(0,0,0,.28), 0 0 0 4px rgba(251,191,36,.16);
+        }
+        html.dark-mode .logo-flight-clone {
+            background: #16161b; border-color: rgba(251,191,36,.55);
+            box-shadow: 0 16px 42px rgba(0,0,0,.85), 0 0 0 4px rgba(16,185,129,.24);
+        }
+
+        /* Solar Eclipse Theme Transition */
         html.no-theme-trans *:not(.theme-orb-icon), html.no-theme-trans *::before, html.no-theme-trans *::after { transition: none !important; }
         ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; display: block; }
         ::view-transition-old(root) { z-index: 1; }
@@ -57,8 +92,14 @@
         @keyframes themePulseRing { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.75); opacity: 0; } }
         .theme-ring-flash { position: absolute; inset: 0; border-radius: .75rem; pointer-events: none; animation: themePulseRing .5s cubic-bezier(.22,1,.36,1) forwards; }
 
+        /* Date Box Active Pill (Light + Pure Black Contrast) */
+        .box-pill-active { background: #1c1917; color: #fff; border-color: #1c1917; }
+        .box-pill-active .box-cnt { background: rgba(255,255,255,.2); color: #fff; }
+        html.dark-mode .box-pill-active { background: #f4f4f5 !important; color: #09090b !important; border-color: #fff !important; }
+        html.dark-mode .box-pill-active .box-cnt { background: rgba(9,9,11,.14) !important; color: #09090b !important; }
+
         /* Warm Light Default */
-        html:not(.dark-mode) #login-view { background: #f6f4ef !important; }
+        html:not(.dark-mode) :is(#login-view,#boot-splash) { background: #f6f4ef !important; }
         html:not(.dark-mode) header { background: rgba(252,251,248,.94) !important; border-color: #e5e0d5 !important; }
         html:not(.dark-mode) :is(.bg-white,.bg-white\/95) { background-color: #fcfbf8 !important; }
         html:not(.dark-mode) :is(.bg-slate-50,.bg-slate-50\/90,.bg-slate-50\/80) { background-color: #f4f1ea !important; }
@@ -79,7 +120,7 @@
         html:not(.dark-mode) :is(.hover\:bg-slate-200:hover,.hover\:bg-slate-200\/80:hover) { background-color: #e2dcd0 !important; }
 
         /* Pure Black (#000000) Dark Mode */
-        html.dark-mode, html.dark-mode body, html.dark-mode #login-view { background: #000 !important; color: #f4f4f5 !important; color-scheme: dark; }
+        html.dark-mode, html.dark-mode body, html.dark-mode :is(#login-view,#boot-splash) { background: #000 !important; color: #f4f4f5 !important; color-scheme: dark; }
         html.dark-mode header { background: rgba(0,0,0,.94) !important; border-color: #222227 !important; }
         html.dark-mode :is(.bg-white,.bg-white\/95) { background-color: #0e0e11 !important; }
         html.dark-mode :is(.bg-slate-50,.bg-slate-50\/90,.bg-slate-50\/80) { background-color: #16161b !important; }
@@ -97,7 +138,7 @@
         html.dark-mode button.bg-slate-900:hover { background-color: #e4e4e7 !important; }
         html.dark-mode button.bg-slate-900 .text-emerald-400 { color: #059669 !important; }
         html.dark-mode button.bg-slate-900 kbd { background-color: rgba(0,0,0,.12) !important; color: #09090b !important; border-color: rgba(0,0,0,.2) !important; }
-        html.dark-mode :is(#brand-logo,#login-logo,#toast,#post-call-bar>div) { background-color: #16161b !important; border-color: #32323c !important; }
+        html.dark-mode :is(#brand-logo,#login-logo,#boot-logo,#toast,#post-call-bar>div) { background-color: #16161b !important; border-color: #32323c !important; }
         html.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]),select:not(.status-pill),textarea) { background-color: #15151a !important; color: #f4f4f5 !important; border-color: #2e2e38 !important; }
         html.dark-mode :is(input::placeholder,textarea::placeholder) { color: #71717a !important; }
         html.dark-mode select option { background-color: #121216 !important; color: #f4f4f5 !important; }
@@ -164,13 +205,18 @@
 </head>
 <body class="flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
 
+    <!-- BOOT SPLASH (Eliminates login flash on reload) -->
+    <div id="boot-splash" class="fixed inset-0 z-50 flex items-center justify-center bg-[#f6f4ef]">
+        <div id="boot-logo" class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center shadow-md border border-amber-400/40 animate-pulse">TI</div>
+    </div>
+
     <!-- LOGIN VIEW -->
-    <div id="login-view" class="min-h-[100dvh] flex items-center justify-center p-4 bg-[#f6f4ef]">
-        <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200 text-center space-y-5 fade-in">
+    <div id="login-view" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#f6f4ef]">
+        <div id="login-card" class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200 text-center space-y-5 fade-in transition-all duration-300">
             <div id="login-logo" class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center mx-auto shadow-md border border-amber-400/40">TI</div>
             <div>
-                <h1 class="text-xl font-black tracking-tight text-slate-900">TRUE INVEST</h1>
-                <p class="text-xs font-semibold text-slate-500 mt-1">Aditya • Cloud Synced Workspace</p>
+                <h1 id="login-title" class="text-xl font-black tracking-tight text-slate-900">TRUE INVEST</h1>
+                <p class="text-xs font-semibold text-slate-500 mt-1"><span id="login-owner">Aditya</span> • Cloud Synced Workspace</p>
             </div>
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3 text-left">
                 <div>
@@ -184,7 +230,7 @@
                         <button type="button" onclick="togglePassVis()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"><span id="pass-eye-wrap"><i data-lucide="eye" class="w-4 h-4"></i></span></button>
                     </div>
                 </div>
-                <button type="submit" id="login-btn" class="w-full py-3 mt-1 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60">Sign In</button>
+                <button type="submit" id="login-btn" class="w-full py-3 mt-1 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition disabled:opacity-60 inline-flex items-center justify-center gap-2">Sign In</button>
             </form>
         </div>
     </div>
@@ -228,8 +274,8 @@
             </div>
         </header>
 
-        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28">
-            <section class="space-y-4 sm:space-y-5 fade-in">
+        <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28">
+            <section class="space-y-4 sm:space-y-5">
                 <!-- KPI Cards -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                     <button type="button" onclick="filterByKPI('ALL')" id="kpi-all" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-sm transition hover:shadow-md active:scale-[0.99]">
@@ -252,8 +298,7 @@
 
                 <!-- Toolbar -->
                 <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
-                    <!-- Date Range Boxes Strip -->
-                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                         <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1"><i data-lucide="package" class="w-3.5 h-3.5"></i>Boxes</span>
                         <div id="date-box-bar" class="flex items-center gap-1.5 shrink-0"></div>
                         <button type="button" onclick="openBoxModal()" class="h-8 inline-flex items-center gap-1 px-2.5 text-xs font-bold rounded-xl border border-dashed border-emerald-400 text-emerald-700 bg-emerald-50/40 hover:bg-emerald-50 transition shrink-0"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New Box</span></button>
@@ -429,7 +474,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: CREATE / EDIT DATE BOX -->
+    <!-- MODAL 2: DATE BOX -->
     <div id="box-modal" onclick="onBackdrop(event,()=>closeModal('box-modal'))" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 overflow-hidden fade-in">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -505,7 +550,7 @@
         </div>
     </div>
 
-    <!-- MODAL 5: FULLY EDITABLE SETTINGS -->
+    <!-- MODAL 5: SETTINGS -->
     <div id="settings-modal" onclick="onBackdrop(event,()=>closeModal('settings-modal'))" class="app-modal fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden fade-in max-h-[92dvh] flex flex-col">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 gap-2">
@@ -677,6 +722,7 @@
         let selectedIds = new Set(), remarkLeadId = null, editRemarkIdx = -1, fuLeadId = null, waLeadId = null, calledLeadId = null;
         let confirmFn = null, waLang = 'hinglish', waIntent = '', waVar = 0, toastT = null;
         let editState = { key: null, idx: -1 }, themeAnimating = false, themeSaveT = null, lastNonThemeSig = '';
+        let pendingFlight = false, flightCleanupT = null;
 
         const isDeclined = s => /not interested|declin|drop|lost|mana|cancel|reject/i.test(String(s || ''));
         const isWon = s => !isDeclined(s) && /close|won|book|deal done/i.test(String(s || ''));
@@ -720,7 +766,7 @@
 
         function parseExcelDate(v) {
             if (!v) return '';
-            if (v instanceof Date && !Number.isNaN(v.getTime())) return isoFromMs(v.getTime());
+            if (v instanceof Date && !Number.isNaN(v.getTime())) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
             if (typeof v?.toDate === 'function') return isoFromMs(v.toDate().getTime());
             if (typeof v === 'number') {
                 if (v > 25569 && v < 70000) {
@@ -746,8 +792,19 @@
             }
         }
 
+        function hydrateCachedBrand() {
+            try {
+                const b = JSON.parse(localStorage.getItem('ti_brand_cache') || 'null');
+                if (!b) return;
+                if (b.logo) { $('boot-logo').textContent = $('login-logo').textContent = $('brand-logo').textContent = b.logo; }
+                if (b.title) { $('login-title').textContent = $('brand-title').textContent = b.title; }
+                if (b.owner) { $('login-owner').textContent = $('brand-owner').textContent = b.owner; }
+            } catch {}
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             try { if (localStorage.getItem('ti_dark_mode') === '1') { cfg.darkMode = true; applyTheme(); } } catch {}
+            hydrateCachedBrand();
             lucide.createIcons(); updateOnline();
             window.addEventListener('online', updateOnline);
             window.addEventListener('offline', updateOnline);
@@ -755,7 +812,9 @@
                 if (e.key === 'Escape') closeAllModals();
                 if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) {
                     if (!currentUser || [...document.querySelectorAll('.app-modal')].some(m => !m.classList.contains('hidden'))) return;
-                    e.preventDefault(); openLeadModal();
+                    e.preventDefault();
+                    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+                    openLeadModal();
                 }
             });
             document.addEventListener('visibilitychange', () => { if (!document.hidden && calledLeadId) showPostCallBar(calledLeadId); });
@@ -821,6 +880,102 @@
             }
         }
 
+        // Logo Flight Login Animation (Mobile + Desktop)
+        function resetLoginUI() {
+            clearTimeout(flightCleanupT);
+            document.querySelectorAll('.logo-flight-clone').forEach(el => el.remove());
+            const lv = $('login-view'), lc = $('login-card'), ll = $('login-logo'), bl = $('brand-logo'), sh = $('app-shell'), am = $('app-main');
+            if (lv) { lv.style.transition = ''; lv.style.opacity = ''; lv.style.pointerEvents = ''; }
+            if (lc) { lc.style.transition = ''; lc.style.opacity = ''; lc.style.transform = ''; lc.classList.remove('login-shake'); }
+            if (ll) ll.style.visibility = '';
+            if (bl) { bl.style.visibility = ''; bl.classList.remove('logo-land-pop'); }
+            if (sh) { sh.style.transition = ''; sh.style.opacity = ''; }
+            if (am) am.classList.remove('dash-glide');
+        }
+
+        function playLogoFlight() {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const lv = $('login-view'), lc = $('login-card'), ll = $('login-logo'), bl = $('brand-logo'), sh = $('app-shell'), am = $('app-main');
+            window.scrollTo(0, 0);
+
+            if (reduced || lv.classList.contains('hidden')) {
+                resetLoginUI();
+                lv.classList.add('hidden');
+                sh.classList.remove('hidden');
+                return;
+            }
+
+            // Wait 1 frame so iOS keyboard blur/viewport settles before measuring
+            requestAnimationFrame(() => {
+                const from = ll.getBoundingClientRect();
+                sh.style.opacity = '0';
+                sh.classList.remove('hidden');
+                const to = bl.getBoundingClientRect();
+
+                if (!from.width || !to.width) {
+                    resetLoginUI();
+                    lv.classList.add('hidden');
+                    sh.classList.remove('hidden');
+                    return;
+                }
+
+                const clone = document.createElement('div');
+                clone.className = 'logo-flight-clone';
+                clone.textContent = ll.textContent;
+                clone.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;border-radius:16px;font-size:${getComputedStyle(ll).fontSize};transform:translate3d(0,0,0) scale(1);`;
+                document.body.appendChild(clone);
+
+                ll.style.visibility = 'hidden';
+                bl.style.visibility = 'hidden';
+                lv.style.pointerEvents = 'none';
+
+                // Force reflow so start position commits before transition
+                clone.getBoundingClientRect();
+
+                const dx = to.left - from.left, dy = to.top - from.top;
+                const sx = to.width / from.width, sy = to.height / from.height;
+
+                lc.style.transition = 'opacity 220ms ease, transform 240ms cubic-bezier(.4,0,1,1)';
+                lc.style.opacity = '0';
+                lc.style.transform = 'scale(.93) translateY(8px)';
+
+                lv.style.transition = 'opacity 360ms ease 80ms';
+                lv.style.opacity = '0';
+
+                clone.style.transition = 'transform 520ms cubic-bezier(.22,1,.36,1), border-radius 520ms ease, box-shadow 520ms ease';
+                clone.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`;
+                clone.style.borderRadius = '15px';
+
+                setTimeout(() => {
+                    sh.style.transition = 'opacity 300ms ease';
+                    sh.style.opacity = '1';
+                    am.classList.remove('dash-glide');
+                    void am.offsetWidth;
+                    am.classList.add('dash-glide');
+                }, 140);
+
+                flightCleanupT = setTimeout(() => {
+                    clone.remove();
+                    lv.classList.add('hidden');
+                    lv.style.transition = lv.style.opacity = lv.style.pointerEvents = '';
+                    lc.style.transition = lc.style.opacity = lc.style.transform = '';
+                    ll.style.visibility = '';
+                    sh.style.transition = sh.style.opacity = '';
+                    bl.style.visibility = '';
+                    bl.classList.add('logo-land-pop');
+                    setTimeout(() => { bl.classList.remove('logo-land-pop'); am.classList.remove('dash-glide'); }, 360);
+                }, 530);
+            });
+        }
+
+        function triggerLoginShake() {
+            const lc = $('login-card'); if (!lc) return;
+            lc.classList.remove('login-shake');
+            void lc.offsetWidth;
+            lc.classList.add('login-shake');
+            setTimeout(() => lc.classList.remove('login-shake'), 480);
+        }
+
         function togglePassVis() { const i = $('login-password'), p = i.type === 'password'; i.type = p ? 'text' : 'password'; setSlotIcon('pass-eye-wrap', p ? 'eye-off' : 'eye', 'w-4 h-4'); }
         const syncScroll = () => { document.body.style.overflow = [...document.querySelectorAll('.app-modal')].some(m => !m.classList.contains('hidden')) ? 'hidden' : ''; };
         const openModal = id => { $(id).classList.remove('hidden'); syncScroll(); lucide.createIcons(); };
@@ -838,11 +993,29 @@
         const clearListeners = () => { unsubLeads?.(); unsubUser?.(); unsubLeads = unsubUser = null; };
 
         auth.onAuthStateChanged(user => {
+            $('boot-splash')?.classList.add('hidden');
             currentUser = user; cfgLoaded = false; lastNonThemeSig = '';
-            $('login-view').classList.toggle('hidden', !!user);
-            $('app-shell').classList.toggle('hidden', !user);
             clearListeners();
-            if (!user) { rawDocs = []; leads = []; selectedIds.clear(); multiMode = false; closePostCallBar(); closeAllModals(); return; }
+
+            if (!user) {
+                pendingFlight = false;
+                resetLoginUI();
+                $('app-shell').classList.add('hidden');
+                $('login-view').classList.remove('hidden');
+                rawDocs = []; leads = []; selectedIds.clear(); multiMode = false;
+                closePostCallBar(); closeAllModals();
+                lucide.createIcons();
+                return;
+            }
+
+            if (pendingFlight) {
+                pendingFlight = false;
+                playLogoFlight();
+            } else {
+                resetLoginUI();
+                $('login-view').classList.add('hidden');
+                $('app-shell').classList.remove('hidden');
+            }
 
             unsubUser = db.collection('users').doc(user.uid).onSnapshot(doc => {
                 const c = (doc.exists ? doc.data() : {}).crmConfig || {};
@@ -884,18 +1057,31 @@
         });
 
         function handleLogin(e) {
-            e.preventDefault(); const btn = $('login-btn'); btn.disabled = true; btn.textContent = 'Signing in...';
+            e.preventDefault();
+            if (document.activeElement) document.activeElement.blur();
+            window.scrollTo(0, 0);
+            const btn = $('login-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56" stroke-linecap="round"/></svg><span>Signing in...</span>`;
+            pendingFlight = true;
             auth.signInWithEmailAndPassword($('login-email').value.trim(), $('login-password').value)
-                .catch(err => toast({ 'auth/invalid-credential':'Incorrect email or password.', 'auth/wrong-password':'Incorrect password.', 'auth/user-not-found':'Account not found.', 'auth/too-many-requests':'Too many attempts. Wait 1 min.', 'auth/network-request-failed':'Check internet connection.' }[err.code] || err.message, 'error'))
+                .catch(err => {
+                    pendingFlight = false;
+                    triggerLoginShake();
+                    toast({ 'auth/invalid-credential':'Incorrect email or password.', 'auth/wrong-password':'Incorrect password.', 'auth/user-not-found':'Account not found.', 'auth/too-many-requests':'Too many attempts. Wait 1 min.', 'auth/network-request-failed':'Check internet connection.' }[err.code] || err.message, 'error');
+                })
                 .finally(() => { btn.disabled = false; btn.textContent = 'Sign In'; });
         }
         const handleLogout = () => { clearListeners(); auth.signOut().catch(() => toast('Sign out failed', 'error')); };
         const saveCloudCfg = () => currentUser ? db.collection('users').doc(currentUser.uid).set({ crmConfig: cfg }, { merge: true }).catch(() => toast('Sync error', 'error')) : Promise.resolve();
 
         function applyBrandUI() {
-            $('brand-logo').textContent = cfg.logo; $('brand-title').textContent = cfg.title; $('brand-owner').textContent = cfg.owner;
+            $('brand-logo').textContent = $('login-logo').textContent = $('boot-logo').textContent = cfg.logo;
+            $('brand-title').textContent = $('login-title').textContent = cfg.title;
+            $('brand-owner').textContent = $('login-owner').textContent = cfg.owner;
             $('nav-client-label').textContent = cfg.clientLabel; $('nav-broker-label').textContent = cfg.brokerLabel;
             document.title = `${cfg.title} — ${cfg.owner}`; updateTabLabels();
+            try { localStorage.setItem('ti_brand_cache', JSON.stringify({ logo: cfg.logo, title: cfg.title, owner: cfg.owner })); } catch {}
         }
 
         function normalizeLead(id, raw) {
@@ -1019,10 +1205,10 @@
         function renderDateBoxes() {
             const all = tabLeads();
             const pill = (id, label, range, cnt, act, editable) =>
-                `<div class="inline-flex items-center rounded-xl border transition shrink-0 ${act ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                `<div class="inline-flex items-center rounded-xl border transition shrink-0 ${act ? 'box-pill-active shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
                     <button type="button" data-bx="${esc(id)}" onclick="selectBox(this.dataset.bx)" class="h-8 inline-flex items-center gap-1.5 pl-2.5 ${editable ? 'pr-1.5' : 'pr-2.5'} text-xs font-bold">
                         <span>${esc(label)}</span>${range && range !== label ? `<span class="text-[10px] opacity-70 font-medium">(${esc(range)})</span>` : ''}
-                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${act ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-700'}">${cnt}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${act ? 'box-cnt' : 'bg-slate-200/80 text-slate-700'}">${cnt}</span>
                     </button>${editable ? `<button type="button" data-bx="${esc(id)}" onclick="openBoxModal(this.dataset.bx)" title="Edit Box" class="h-8 pr-2 pl-0.5 opacity-70 hover:opacity-100"><i data-lucide="pencil" class="w-3 h-3"></i></button>` : ''}
                 </div>`;
             $('date-box-bar').innerHTML = pill('ALL', 'All Dates', '', all.length, activeBoxId === 'ALL', false) +
@@ -1076,10 +1262,10 @@
             if (!list.length) {
                 $('leads-table-body').innerHTML = ''; $('leads-mobile-list').innerHTML = '';
                 $('leads-empty-state').classList.remove('hidden');
-                const hasF = Boolean(q || activeFilter !== 'ALL' || pf !== 'ALL' || activeBoxId !== 'ALL');
+                const bx = getActiveBox(), hasF = Boolean(q || activeFilter !== 'ALL' || pf !== 'ALL' || bx);
                 const noun = (activeTab === 'broker' ? cfg.brokerLabel : cfg.clientLabel).toLowerCase();
                 $('reset-filters-btn').classList.toggle('hidden', !hasF);
-                $('empty-state-title').textContent = hasF ? `No matching ${noun}` : `No ${noun} yet`;
+                $('empty-state-title').textContent = bx ? `No ${noun} in "${bx.name}"` : (hasF ? `No matching ${noun}` : `No ${noun} yet`);
                 $('empty-state-sub').textContent = hasF ? `Clear search, box, or filters to view all ${noun}.` : `Add a lead (Alt+N) or import Excel to sync across devices.`;
                 lucide.createIcons(); return;
             }
@@ -1189,13 +1375,13 @@
             } else {
                 const nid = 'bx_' + Date.now().toString(36);
                 cfg.dateBoxes.push({ id: nid, name, start, end });
-                activeBoxId = nid; cfg.savedBoxFilter = nid;
+                activeBoxId = cfg.savedBoxFilter = nid;
             }
             closeModal('box-modal'); await saveCloudCfg(); renderLeads(); toast(id ? 'Box updated' : `Box "${name}" created`);
         }
         async function deleteBox(id) {
             cfg.dateBoxes = cfg.dateBoxes.filter(b => b.id !== id);
-            if (activeBoxId === id) { activeBoxId = 'ALL'; cfg.savedBoxFilter = 'ALL'; }
+            if (activeBoxId === id) activeBoxId = cfg.savedBoxFilter = 'ALL';
             closeModal('box-modal'); await saveCloudCfg();
             if (!$('settings-modal').classList.contains('hidden')) renderAllSettingsLists();
             renderLeads(); toast('Box removed (leads safe)');
@@ -1569,7 +1755,7 @@
                 'broker-inv': [`Hi ${fn}, ${ow} from ${co}. Direct inventory ready${p?' for '+p+b:''} — let me know if you have active buyers.`, `Hello ${fn}, ${ow} here from ${co}. Fresh units available${p?' ('+p+')':''} with clean paperwork. Let's connect if you have a matching client.`, `Hi ${fn}, ${ow} from ${co}. Reach out anytime for details or a site visit slot${p?' for '+p:''}.`],
                 'broker-req': [`Hi ${fn}, ${ow} from ${co}. Working on a genuine buyer requirement${p?' for '+p+b:''} — please share direct options if available.`, `Hello ${fn}, ${ow} here from ${co}. Have a ready client${p?' looking for '+p+b:''}. Let's close together if you have a matching unit.`, `Hi ${fn}, ${ow} from ${co}. Let's connect for 2 mins to discuss an active requirement${p?' ('+p+')':''}.`],
                 'site-visit': [`Hi ${fn}, ${ow} from ${co}. Would love to arrange a site visit${p?' for '+p:''} — which day and time suits best?`, `Hello ${fn}, ${ow} here from ${co}. Shall we plan a quick visit${p?' to see '+p:''} this week?`, `Hi ${fn}, ${ow} from ${co}. Seeing the property in person gives great clarity${p?' ('+p+')':''}. Tomorrow or weekend?`],
-                'brochure': [`Hi ${fn}, ${ow} from ${co}. Sharing the brochure and details for ${prE} — let me know your thoughts.`, `Hello ${fn}, ${ow} from ${co}. Sending over layout and pricing for ${prE}. Reach out with any questions.`, `Hi ${fn}, ${ow} from ${co}. As discussed, here are the complete details for ${prE}.`],
+                'brochure': [`Hi ${fn}, ${ow} from ${co}. Sharing the brochure and details for ${prE} — let me know your thoughts.`, `Hello ${fn}, ${ow} here from ${co}. Sending over layout and pricing for ${prE}. Reach out with any questions.`, `Hi ${fn}, ${ow} from ${co}. As discussed, here are the complete details for ${prE}.`],
                 'offer': [`Hi ${fn}, ${ow} from ${co}. Competitive pricing window available${p?' on '+p:''} right now — quick call?`, `Hello ${fn}, ${ow} from ${co}. Keeping your budget${b} in mind, we can work out a strong deal${p?' for '+p:''}.`, `Hi ${fn}, ${ow} from ${co}. Great value offer available${p?' on '+p:''} with flexible payment terms.`],
                 'missed': [`Hi ${fn}, ${ow} from ${co}. Tried calling you just now${p?' regarding '+p:''}. Let me know a good time to connect.`, `Hello ${fn}, ${ow} from ${co}. Missed connecting on call — drop a text whenever free.`, `Hi ${fn}, ${ow} from ${co}. Couldn't get through earlier — what time works best for a quick chat?`],
                 'closing': [`Hi ${fn}, ${ow} from ${co}. Let's have a quick call today to finalize next steps${p?' for '+p:''}.`, `Hello ${fn}, ${ow} from ${co}. Everything is ready for a smooth booking${p?' for '+p:''}. When can we connect?`, `Hi ${fn}, ${ow} from ${co}. Ready to move forward with ${prE} whenever you are.`],
