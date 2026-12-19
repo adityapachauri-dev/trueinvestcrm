@@ -27,12 +27,10 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } };</script>
     <style>
-        :root { --ease: cubic-bezier(.22,1,.36,1); --dur: 340ms; }
         *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { max-width: 100%; overflow-x: hidden; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f6f4ef; color: #1c1917; min-height: 100dvh; padding-bottom: env(safe-area-inset-bottom); -webkit-font-smoothing: antialiased; }
-        header { padding-top: env(safe-area-inset-top); -webkit-backdrop-filter: blur(12px); }
-        .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); }
+        header { padding-top: env(safe-area-inset-top); }
         input, select, textarea, button { min-width: 0; }
         input[type="checkbox"] { accent-color: #059669; }
         input[type="date"] { min-height: 40px; }
@@ -43,60 +41,41 @@
         ::-webkit-scrollbar-thumb { background: #cfc8ba; border-radius: 9999px; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
+        .fade-in { animation: fadeIn .15s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* 340ms Smooth Animations & iOS Spring Motion */
-        @keyframes fadeIn { from { opacity: 0; transform: translate3d(0,10px,0) scale(.985); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
-        @keyframes sheetUp { from { opacity: 0; transform: translate3d(0,28px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
-        @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes toastDrop { from { opacity: 0; transform: translate3d(-50%,-14px,0) scale(.95); } to { opacity: 1; transform: translate3d(-50%,0,0) scale(1); } }
-        @keyframes cardIn { from { opacity: 0; transform: translate3d(0,8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
-        .fade-in { animation: fadeIn var(--dur) var(--ease) both; }
-        .app-modal { animation: backdropIn var(--dur) ease both; }
-        @media (max-width: 639px) { .app-modal > .fade-in { animation: sheetUp var(--dur) var(--ease) both; } }
-        #toast.flex { animation: toastDrop var(--dur) var(--ease) both; }
-        #post-call-bar:not(.hidden) { animation: sheetUp var(--dur) var(--ease) both; }
-        .card-enter { animation: cardIn var(--dur) var(--ease) both; animation-delay: var(--d, 0ms); }
-        .kpi-card { transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-
-        /* Pack 1: Sliding Pill Nav & Date Boxes (340ms) */
-        #nav-pill, #box-pill {
-            position: absolute; top: 4px; left: 0; z-index: 0; pointer-events: none; opacity: 0;
-            will-change: transform, width;
-            transition: transform var(--dur) var(--ease), width var(--dur) var(--ease), opacity 180ms ease;
+        /* Logo Flight & Login Feedback Animations */
+        @keyframes loginShake {
+            0%, 100% { transform: translateX(0); }
+            18% { transform: translateX(-8px); }
+            36% { transform: translateX(7px); }
+            54% { transform: translateX(-5px); }
+            72% { transform: translateX(4px); }
+            88% { transform: translateX(-2px); }
         }
-        #nav-pill { height: calc(100% - 8px); border-radius: .5rem; background: #fcfbf8; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-        #box-pill { top: 0; height: 100%; border-radius: .75rem; background: #1c1917; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-        .pill-instant { transition: none !important; }
-        .box-pill-active { background: transparent !important; border-color: transparent !important; color: #fff !important; }
-        .box-pill-active .box-cnt { background: rgba(255,255,255,.22) !important; color: #fff !important; }
-        html.dark-mode #nav-pill { background: #2a2a33 !important; border: 1px solid #3f3f4b; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
-        html.dark-mode #box-pill { background: #f4f4f5 !important; }
-        html.dark-mode .box-pill-active { color: #09090b !important; }
-        html.dark-mode .box-pill-active .box-cnt { background: rgba(9,9,11,.14) !important; color: #09090b !important; }
-
-        /* Pack 2: iOS Swipe Card (340ms Snap-back) */
-        .swipe-wrap { position: relative; overflow: hidden; border-radius: 1rem; transform: translateZ(0); }
-        .swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; z-index: 0; }
-        .swipe-act { display: flex; align-items: center; gap: .45rem; height: 100%; padding: 0 1.2rem; font-size: 12px; font-weight: 800; color: #fff; opacity: 0; transform: scale(.86); transition: opacity 160ms ease, transform 180ms var(--ease); }
-        .swipe-act.show { opacity: 1; transform: scale(1); }
-        .swipe-act.armed { transform: scale(1.08); }
-        .swipe-card { position: relative; z-index: 1; touch-action: pan-y; will-change: transform; }
-        .swipe-card.snap { transition: transform var(--dur) var(--ease); }
-
-        /* Logo Flight & Login Feedback */
-        @keyframes loginShake { 0%,100%{transform:translateX(0)} 18%{transform:translateX(-8px)} 36%{transform:translateX(7px)} 54%{transform:translateX(-5px)} 72%{transform:translateX(4px)} 88%{transform:translateX(-2px)} }
         .login-shake { animation: loginShake .42s cubic-bezier(.36,.07,.19,.97) both; border-color: #f43f5e !important; }
-        @keyframes logoLandPop { 0%{transform:scale(.9)} 55%{transform:scale(1.1);box-shadow:0 0 0 6px rgba(16,185,129,.22)} 100%{transform:scale(1);box-shadow:0 1px 2px rgba(0,0,0,.08)} }
-        .logo-land-pop { animation: logoLandPop var(--dur) var(--ease) both; }
-        @keyframes dashGlide { from { opacity: 0; transform: translate3d(0,12px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
-        .dash-glide { animation: dashGlide var(--dur) var(--ease) both; }
+        @keyframes logoLandPop {
+            0%   { transform: scale(.9); }
+            55%  { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16,185,129,.22); }
+            100% { transform: scale(1); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+        }
+        .logo-land-pop { animation: logoLandPop .32s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes dashGlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .dash-glide { animation: dashGlide .38s cubic-bezier(.22,1,.36,1) both; }
         .logo-flight-clone {
             position: fixed; z-index: 10000; pointer-events: none; transform-origin: 0 0;
-            display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: .05em;
-            will-change: transform, border-radius, box-shadow; background: #1c1917; color: #fbbf24;
-            border: 1px solid rgba(251,191,36,.5); box-shadow: 0 16px 38px rgba(0,0,0,.28), 0 0 0 4px rgba(251,191,36,.16);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; letter-spacing: .05em; will-change: transform, border-radius, box-shadow;
+            background: #1c1917; color: #fbbf24; border: 1px solid rgba(251,191,36,.5);
+            box-shadow: 0 16px 38px rgba(0,0,0,.28), 0 0 0 4px rgba(251,191,36,.16);
         }
-        html.dark-mode .logo-flight-clone { background: #16161b; border-color: rgba(251,191,36,.55); box-shadow: 0 16px 42px rgba(0,0,0,.85), 0 0 0 4px rgba(16,185,129,.24); }
+        html.dark-mode .logo-flight-clone {
+            background: #16161b; border-color: rgba(251,191,36,.55);
+            box-shadow: 0 16px 42px rgba(0,0,0,.85), 0 0 0 4px rgba(16,185,129,.24);
+        }
 
         /* Solar Eclipse Theme Transition */
         html.no-theme-trans *:not(.theme-orb-icon), html.no-theme-trans *::before, html.no-theme-trans *::after { transition: none !important; }
@@ -111,11 +90,13 @@
         html.dark-mode .theme-moon { opacity: 0; transform: rotate(120deg) scale(.3); }
         #theme-toggle-btn:active { transform: scale(.92); }
         @keyframes themePulseRing { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.75); opacity: 0; } }
-        .theme-ring-flash { position: absolute; inset: 0; border-radius: .75rem; pointer-events: none; animation: themePulseRing .5s var(--ease) forwards; }
+        .theme-ring-flash { position: absolute; inset: 0; border-radius: .75rem; pointer-events: none; animation: themePulseRing .5s cubic-bezier(.22,1,.36,1) forwards; }
 
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
-        }
+        /* Date Box Active Pill (Light + Pure Black Contrast) */
+        .box-pill-active { background: #1c1917; color: #fff; border-color: #1c1917; }
+        .box-pill-active .box-cnt { background: rgba(255,255,255,.2); color: #fff; }
+        html.dark-mode .box-pill-active { background: #f4f4f5 !important; color: #09090b !important; border-color: #fff !important; }
+        html.dark-mode .box-pill-active .box-cnt { background: rgba(9,9,11,.14) !important; color: #09090b !important; }
 
         /* Warm Light Default */
         html:not(.dark-mode) :is(#login-view,#boot-splash) { background: #f6f4ef !important; }
@@ -145,7 +126,7 @@
         html.dark-mode :is(.bg-slate-50,.bg-slate-50\/90,.bg-slate-50\/80) { background-color: #16161b !important; }
         html.dark-mode .bg-slate-100 { background-color: #1d1d23 !important; }
         html.dark-mode :is(.bg-slate-200,.bg-slate-200\/80) { background-color: #2a2a32 !important; }
-        html.dark-mode :is(#wa-lang-hinglish.bg-white,#wa-lang-english.bg-white) { background-color: #2a2a33 !important; color: #fff !important; border: 1px solid #3f3f4b !important; }
+        html.dark-mode :is(nav .bg-white,#wa-lang-hinglish.bg-white,#wa-lang-english.bg-white) { background-color: #2a2a33 !important; color: #fff !important; border: 1px solid #3f3f4b !important; }
         html.dark-mode :is(.border-slate-100,.border-slate-200,.border-slate-200\/90,.border-slate-200\/80,.border-slate-200\/70,.border-slate-300,.divide-slate-100>:not([hidden])~:not([hidden])) { border-color: #26262e !important; }
         html.dark-mode .border-slate-900 { border-color: #10b981 !important; }
         html.dark-mode :is(.text-slate-900,.text-slate-800,.text-indigo-950) { color: #f4f4f5 !important; }
@@ -224,7 +205,7 @@
 </head>
 <body class="flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
 
-    <!-- BOOT SPLASH -->
+    <!-- BOOT SPLASH (Eliminates login flash on reload) -->
     <div id="boot-splash" class="fixed inset-0 z-50 flex items-center justify-center bg-[#f6f4ef]">
         <div id="boot-logo" class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 font-black text-xl tracking-wider flex items-center justify-center shadow-md border border-amber-400/40 animate-pulse">TI</div>
     </div>
@@ -281,13 +262,12 @@
                         <button type="button" onclick="handleLogout()" title="Sign Out" class="h-9 w-9 flex items-center justify-center text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200 rounded-xl transition shrink-0"><i data-lucide="log-out" class="w-4 h-4"></i></button>
                     </div>
 
-                    <nav id="contact-nav" class="relative w-full sm:w-auto sm:order-2 grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-                        <span id="nav-pill" aria-hidden="true"></span>
-                        <button type="button" id="tab-client" onclick="switchContactTab('client')" class="relative z-[1] flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-300 text-slate-900">
-                            <i data-lucide="users" class="w-4 h-4 text-emerald-600 shrink-0"></i><span id="nav-client-label" class="truncate">Clients</span><span id="nav-client-count" class="text-[11px] bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
+                    <nav class="w-full sm:w-auto sm:order-2 grid grid-cols-2 sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+                        <button type="button" id="tab-client" onclick="switchContactTab('client')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm">
+                            <i data-lucide="users" class="w-4 h-4 text-emerald-600 shrink-0"></i><span id="nav-client-label" class="truncate">Clients</span><span id="nav-client-count" class="text-[11px] bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
                         </button>
-                        <button type="button" id="tab-broker" onclick="switchContactTab('broker')" class="relative z-[1] flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-300 text-slate-600 hover:text-slate-900">
-                            <i data-lucide="handshake" class="w-4 h-4 text-indigo-600 shrink-0"></i><span id="nav-broker-label" class="truncate">Brokers</span><span id="nav-broker-count" class="text-[11px] bg-slate-200/70 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
+                        <button type="button" id="tab-broker" onclick="switchContactTab('broker')" class="flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                            <i data-lucide="handshake" class="w-4 h-4 text-indigo-600 shrink-0"></i><span id="nav-broker-label" class="truncate">Brokers</span><span id="nav-broker-count" class="text-[11px] bg-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded-full font-extrabold shrink-0">0</span>
                         </button>
                     </nav>
                 </div>
@@ -298,19 +278,19 @@
             <section class="space-y-4 sm:space-y-5">
                 <!-- KPI Cards -->
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                    <button type="button" onclick="filterByKPI('ALL')" id="kpi-all" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-sm hover:shadow-md active:scale-[0.98]">
+                    <button type="button" onclick="filterByKPI('ALL')" id="kpi-all" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border-2 border-slate-900 shadow-sm transition hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1"><span id="kpi-total-label" class="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Clients</span><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0"><i data-lucide="briefcase" class="w-4 h-4"></i></span></div>
                         <div class="mt-2 flex items-baseline gap-1.5"><span id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span><span id="kpi-total-unit" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">buyers</span></div>
                     </button>
-                    <button type="button" onclick="filterByKPI('ACTIVE')" id="kpi-active" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm hover:border-blue-400 hover:shadow-md active:scale-[0.98]">
+                    <button type="button" onclick="filterByKPI('ACTIVE')" id="kpi-active" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm transition hover:border-blue-400 hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] font-bold text-blue-600 uppercase tracking-wider truncate">New & Follow-up</span><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0"><i data-lucide="phone-call" class="w-4 h-4"></i></span></div>
                         <div class="mt-2 flex items-baseline gap-1.5"><span id="stat-active" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span><span id="stat-due-badge" class="text-[11px] sm:text-xs text-blue-600 font-semibold truncate">to connect</span></div>
                     </button>
-                    <button type="button" onclick="filterByKPI('VISIT')" id="kpi-visit" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm hover:border-amber-400 hover:shadow-md active:scale-[0.98]">
+                    <button type="button" onclick="filterByKPI('VISIT')" id="kpi-visit" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm transition hover:border-amber-400 hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] font-bold text-amber-600 uppercase tracking-wider truncate">Site Visits</span><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0"><i data-lucide="map-pin" class="w-4 h-4"></i></span></div>
                         <div class="mt-2 flex items-baseline gap-1.5"><span id="stat-visits" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span><span class="text-[11px] sm:text-xs text-amber-700 font-medium truncate">visits</span></div>
                     </button>
-                    <button type="button" onclick="filterByKPI('CLOSED')" id="kpi-closed" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm hover:border-emerald-400 hover:shadow-md active:scale-[0.98]">
+                    <button type="button" onclick="filterByKPI('CLOSED')" id="kpi-closed" class="kpi-card text-left bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm transition hover:border-emerald-400 hover:shadow-md active:scale-[0.99]">
                         <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] font-bold text-emerald-600 uppercase tracking-wider truncate">Closed Deals</span><span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span></div>
                         <div class="mt-2 flex items-baseline gap-1.5"><span id="stat-closed" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span><span class="text-[11px] sm:text-xs text-emerald-600 font-semibold truncate">won</span></div>
                     </button>
@@ -320,10 +300,7 @@
                 <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-sm space-y-3">
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                         <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 mr-1"><i data-lucide="package" class="w-3.5 h-3.5"></i>Boxes</span>
-                        <div id="date-box-track" class="relative flex items-center shrink-0">
-                            <span id="box-pill" aria-hidden="true"></span>
-                            <div id="date-box-bar" class="relative z-[1] flex items-center gap-1.5 shrink-0"></div>
-                        </div>
+                        <div id="date-box-bar" class="flex items-center gap-1.5 shrink-0"></div>
                         <button type="button" onclick="openBoxModal()" class="h-8 inline-flex items-center gap-1 px-2.5 text-xs font-bold rounded-xl border border-dashed border-emerald-400 text-emerald-700 bg-emerald-50/40 hover:bg-emerald-50 transition shrink-0"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New Box</span></button>
                     </div>
 
@@ -351,12 +328,12 @@
                             <label class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 shrink-0"></i><span class="truncate">Import Excel</span><input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden"></label>
                             <button type="button" onclick="exportLeadsToExcel()" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition"><i data-lucide="download" class="w-4 h-4 text-slate-500 shrink-0"></i><span class="truncate">Export Excel</span></button>
                             <button type="button" onclick="openDeleteAllModal()" class="h-10 inline-flex items-center justify-center gap-1.5 px-3 text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50/80 border border-rose-200 rounded-xl hover:bg-rose-100 transition"><i data-lucide="trash-2" class="w-4 h-4 shrink-0"></i><span class="truncate">Delete All</span></button>
-                            <button type="button" onclick="openLeadModal()" title="Shortcut: Alt + N" class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-sm transition active:scale-[0.98]"><i data-lucide="plus" class="w-4 h-4 text-emerald-400 shrink-0"></i><span id="add-btn-label" class="truncate">Add Client</span><kbd class="hidden sm:inline-block ml-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-white/15 text-slate-200 border border-white/20">Alt+N</kbd></button>
+                            <button type="button" onclick="openLeadModal()" title="Shortcut: Alt + N" class="h-10 inline-flex items-center justify-center gap-1.5 px-4 text-xs sm:text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-slate-800 shadow-sm transition"><i data-lucide="plus" class="w-4 h-4 text-emerald-400 shrink-0"></i><span id="add-btn-label" class="truncate">Add Client</span><kbd class="hidden sm:inline-block ml-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold rounded bg-white/15 text-slate-200 border border-white/20">Alt+N</kbd></button>
                         </div>
                     </div>
 
                     <!-- Bulk Selection Bar -->
-                    <div id="bulk-bar" class="hidden pt-3 border-t border-slate-100 space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-2 bg-slate-50/90 px-3 py-2.5 rounded-xl fade-in">
+                    <div id="bulk-bar" class="hidden pt-3 border-t border-slate-100 space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:justify-between gap-2 bg-slate-50/90 px-3 py-2.5 rounded-xl">
                         <div class="flex items-center justify-between sm:justify-start gap-2 text-xs font-semibold text-slate-700">
                             <div class="flex items-center gap-2"><span id="bulk-count" class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-extrabold">0</span><span>selected</span></div>
                             <button type="button" onclick="clearAllSelection()" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline sm:ml-2">Clear</button>
@@ -399,11 +376,11 @@
                     </div>
                 </div>
 
-                <!-- Mobile Cards Stack (iOS Swipe Enabled) -->
+                <!-- Mobile Cards Stack -->
                 <div id="leads-mobile-list" class="md:hidden space-y-3"></div>
 
                 <!-- Empty State -->
-                <div id="leads-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm py-16 px-4 text-center fade-in">
+                <div id="leads-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm py-16 px-4 text-center">
                     <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="users" class="w-6 h-6"></i></div>
                     <h3 id="empty-state-title" class="text-base font-bold text-slate-900">No leads found</h3>
                     <p id="empty-state-sub" class="text-sm text-slate-500 max-w-sm mx-auto mt-1"></p>
@@ -417,7 +394,7 @@
     </div>
 
     <!-- POST-CALL QUICK UPDATE BAR -->
-    <div id="post-call-bar" class="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-40 hidden">
+    <div id="post-call-bar" class="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-lg z-40 hidden fade-in">
         <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="post-call-title" class="text-xs font-extrabold truncate">Update after call</span></div>
@@ -745,7 +722,7 @@
         let selectedIds = new Set(), remarkLeadId = null, editRemarkIdx = -1, fuLeadId = null, waLeadId = null, calledLeadId = null;
         let confirmFn = null, waLang = 'hinglish', waIntent = '', waVar = 0, toastT = null;
         let editState = { key: null, idx: -1 }, themeAnimating = false, themeSaveT = null, lastNonThemeSig = '';
-        let pendingFlight = false, flightCleanupT = null, swipeLockUntil = 0, navPillReady = false, boxPillReady = false;
+        let pendingFlight = false, flightCleanupT = null;
 
         const isDeclined = s => /not interested|declin|drop|lost|mana|cancel|reject/i.test(String(s || ''));
         const isWon = s => !isDeclined(s) && /close|won|book|deal done/i.test(String(s || ''));
@@ -792,7 +769,10 @@
             if (v instanceof Date && !Number.isNaN(v.getTime())) return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
             if (typeof v?.toDate === 'function') return isoFromMs(v.toDate().getTime());
             if (typeof v === 'number') {
-                if (v > 25569 && v < 70000) { const d = new Date(Math.round((v - 25569) * 86400000)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`; }
+                if (v > 25569 && v < 70000) {
+                    const d = new Date(Math.round((v - 25569) * 86400000));
+                    return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
+                }
                 if (v > 946684800000) return isoFromMs(v);
             }
             const s = String(v).trim();
@@ -812,97 +792,22 @@
             }
         }
 
-        // Pack 1: Sliding Pill Engine (Nav + Date Boxes)
-        function movePill(pillEl, targetEl, instant) {
-            if (!pillEl || !targetEl || !targetEl.offsetWidth) return;
-            if (instant) pillEl.classList.add('pill-instant');
-            pillEl.style.width = `${targetEl.offsetWidth}px`;
-            pillEl.style.transform = `translate3d(${targetEl.offsetLeft}px,0,0)`;
-            pillEl.style.opacity = '1';
-            if (instant) { pillEl.offsetWidth; pillEl.classList.remove('pill-instant'); }
-        }
-        function syncNavPill(instant = false) {
-            const target = $(activeTab === 'broker' ? 'tab-broker' : 'tab-client');
-            if (!target?.offsetWidth) return;
-            movePill($('nav-pill'), target, instant || !navPillReady);
-            navPillReady = true;
-        }
-        function syncBoxPill(instant = false) {
-            const target = $('date-box-bar')?.querySelector('.box-pill-active');
-            if (!target?.offsetWidth) return;
-            movePill($('box-pill'), target, instant || !boxPillReady);
-            boxPillReady = true;
-        }
-
-        // Pack 2: iOS Touch Swipe Cards (Delegated, Axis-Locked, 340ms Snap-back)
-        function initMobileSwipe() {
-            const host = $('leads-mobile-list'); if (!host) return;
-            let st = null;
-            host.addEventListener('touchstart', e => {
-                if (multiMode || e.touches.length !== 1) return;
-                if (e.target.closest('select,input,textarea')) return;
-                const card = e.target.closest('.swipe-card'); if (!card) return;
-                const wrap = card.closest('.swipe-wrap');
-                const t = e.touches[0];
-                st = { card, id: card.dataset.id, sx: t.clientX, sy: t.clientY, dx: 0, lock: null, armed: false, lAct: wrap.querySelector('.swipe-call'), rAct: wrap.querySelector('.swipe-wa') };
-                card.classList.remove('snap');
-            }, { passive: true });
-
-            host.addEventListener('touchmove', e => {
-                if (!st || e.touches.length !== 1) return;
-                const t = e.touches[0], dx = t.clientX - st.sx, dy = t.clientY - st.sy;
-                if (!st.lock) {
-                    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-                    st.lock = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'h' : 'v';
-                }
-                if (st.lock !== 'h') { st = null; return; }
-                e.preventDefault();
-                const abs = Math.abs(dx), damped = abs > 88 ? 88 + (abs - 88) * 0.24 : abs;
-                st.dx = dx > 0 ? damped : -damped;
-                st.card.style.transform = `translate3d(${st.dx}px,0,0)`;
-                const showCall = st.dx > 14, showWa = st.dx < -14, arm = Math.abs(st.dx) >= 72;
-                st.lAct.classList.toggle('show', showCall); st.lAct.classList.toggle('armed', showCall && arm);
-                st.rAct.classList.toggle('show', showWa);   st.rAct.classList.toggle('armed', showWa && arm);
-                if (arm && !st.armed) { st.armed = true; navigator.vibrate?.(12); }
-                else if (!arm && st.armed) st.armed = false;
-            }, { passive: false });
-
-            const finish = () => {
-                if (!st) return;
-                const { card, id, dx, lAct, rAct } = st; st = null;
-                card.classList.add('snap');
-                card.style.transform = 'translate3d(0,0,0)';
-                lAct.classList.remove('show', 'armed'); rAct.classList.remove('show', 'armed');
-                if (Math.abs(dx) > 10) swipeLockUntil = Date.now() + 360;
-                if (dx >= 72) {
-                    const l = leads.find(x => x.id === id), href = l ? telHref(l.phone) : '';
-                    if (href) { onCall(id); window.location.href = href; } else toast('Invalid phone', 'info');
-                } else if (dx <= -72) {
-                    openWaModal(id);
-                }
-            };
-            host.addEventListener('touchend', finish, { passive: true });
-            host.addEventListener('touchcancel', finish, { passive: true });
-        }
-
         function hydrateCachedBrand() {
             try {
-                const b = JSON.parse(localStorage.getItem('ti_brand_cache') || 'null'); if (!b) return;
-                if (b.logo) $('boot-logo').textContent = $('login-logo').textContent = $('brand-logo').textContent = b.logo;
-                if (b.title) $('login-title').textContent = $('brand-title').textContent = b.title;
-                if (b.owner) $('login-owner').textContent = $('brand-owner').textContent = b.owner;
+                const b = JSON.parse(localStorage.getItem('ti_brand_cache') || 'null');
+                if (!b) return;
+                if (b.logo) { $('boot-logo').textContent = $('login-logo').textContent = $('brand-logo').textContent = b.logo; }
+                if (b.title) { $('login-title').textContent = $('brand-title').textContent = b.title; }
+                if (b.owner) { $('login-owner').textContent = $('brand-owner').textContent = b.owner; }
             } catch {}
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             try { if (localStorage.getItem('ti_dark_mode') === '1') { cfg.darkMode = true; applyTheme(); } } catch {}
-            hydrateCachedBrand(); initMobileSwipe(); lucide.createIcons(); updateOnline();
+            hydrateCachedBrand();
+            lucide.createIcons(); updateOnline();
             window.addEventListener('online', updateOnline);
             window.addEventListener('offline', updateOnline);
-            const resync = () => requestAnimationFrame(() => { syncNavPill(true); syncBoxPill(true); });
-            window.addEventListener('resize', resync);
-            window.addEventListener('orientationchange', () => setTimeout(resync, 120));
-            document.fonts?.ready?.then(resync);
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') closeAllModals();
                 if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyN' || e.key.toLowerCase() === 'n')) {
@@ -980,11 +885,11 @@
             clearTimeout(flightCleanupT);
             document.querySelectorAll('.logo-flight-clone').forEach(el => el.remove());
             const lv = $('login-view'), lc = $('login-card'), ll = $('login-logo'), bl = $('brand-logo'), sh = $('app-shell'), am = $('app-main');
-            if (lv) lv.style.transition = lv.style.opacity = lv.style.pointerEvents = '';
-            if (lc) { lc.style.transition = lc.style.opacity = lc.style.transform = ''; lc.classList.remove('login-shake'); }
+            if (lv) { lv.style.transition = ''; lv.style.opacity = ''; lv.style.pointerEvents = ''; }
+            if (lc) { lc.style.transition = ''; lc.style.opacity = ''; lc.style.transform = ''; lc.classList.remove('login-shake'); }
             if (ll) ll.style.visibility = '';
             if (bl) { bl.style.visibility = ''; bl.classList.remove('logo-land-pop'); }
-            if (sh) sh.style.transition = sh.style.opacity = '';
+            if (sh) { sh.style.transition = ''; sh.style.opacity = ''; }
             if (am) am.classList.remove('dash-glide');
         }
 
@@ -992,48 +897,82 @@
             const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const lv = $('login-view'), lc = $('login-card'), ll = $('login-logo'), bl = $('brand-logo'), sh = $('app-shell'), am = $('app-main');
             window.scrollTo(0, 0);
+
             if (reduced || lv.classList.contains('hidden')) {
-                resetLoginUI(); lv.classList.add('hidden'); sh.classList.remove('hidden');
-                requestAnimationFrame(() => { syncNavPill(true); syncBoxPill(true); });
+                resetLoginUI();
+                lv.classList.add('hidden');
+                sh.classList.remove('hidden');
                 return;
             }
+
+            // Wait 1 frame so iOS keyboard blur/viewport settles before measuring
             requestAnimationFrame(() => {
                 const from = ll.getBoundingClientRect();
-                sh.style.opacity = '0'; sh.classList.remove('hidden');
-                syncNavPill(true); syncBoxPill(true);
+                sh.style.opacity = '0';
+                sh.classList.remove('hidden');
                 const to = bl.getBoundingClientRect();
-                if (!from.width || !to.width) { resetLoginUI(); lv.classList.add('hidden'); sh.classList.remove('hidden'); return; }
+
+                if (!from.width || !to.width) {
+                    resetLoginUI();
+                    lv.classList.add('hidden');
+                    sh.classList.remove('hidden');
+                    return;
+                }
+
                 const clone = document.createElement('div');
-                clone.className = 'logo-flight-clone'; clone.textContent = ll.textContent;
+                clone.className = 'logo-flight-clone';
+                clone.textContent = ll.textContent;
                 clone.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;border-radius:16px;font-size:${getComputedStyle(ll).fontSize};transform:translate3d(0,0,0) scale(1);`;
                 document.body.appendChild(clone);
-                ll.style.visibility = bl.style.visibility = 'hidden'; lv.style.pointerEvents = 'none';
+
+                ll.style.visibility = 'hidden';
+                bl.style.visibility = 'hidden';
+                lv.style.pointerEvents = 'none';
+
+                // Force reflow so start position commits before transition
                 clone.getBoundingClientRect();
-                const dx = to.left - from.left, dy = to.top - from.top, sx = to.width / from.width, sy = to.height / from.height;
+
+                const dx = to.left - from.left, dy = to.top - from.top;
+                const sx = to.width / from.width, sy = to.height / from.height;
+
                 lc.style.transition = 'opacity 220ms ease, transform 240ms cubic-bezier(.4,0,1,1)';
-                lc.style.opacity = '0'; lc.style.transform = 'scale(.93) translateY(8px)';
-                lv.style.transition = 'opacity 340ms ease 80ms'; lv.style.opacity = '0';
-                clone.style.transition = 'transform 480ms cubic-bezier(.22,1,.36,1), border-radius 480ms ease, box-shadow 480ms ease';
-                clone.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`; clone.style.borderRadius = '15px';
+                lc.style.opacity = '0';
+                lc.style.transform = 'scale(.93) translateY(8px)';
+
+                lv.style.transition = 'opacity 360ms ease 80ms';
+                lv.style.opacity = '0';
+
+                clone.style.transition = 'transform 520ms cubic-bezier(.22,1,.36,1), border-radius 520ms ease, box-shadow 520ms ease';
+                clone.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`;
+                clone.style.borderRadius = '15px';
+
                 setTimeout(() => {
-                    sh.style.transition = 'opacity 300ms ease'; sh.style.opacity = '1';
-                    am.classList.remove('dash-glide'); void am.offsetWidth; am.classList.add('dash-glide');
-                }, 130);
+                    sh.style.transition = 'opacity 300ms ease';
+                    sh.style.opacity = '1';
+                    am.classList.remove('dash-glide');
+                    void am.offsetWidth;
+                    am.classList.add('dash-glide');
+                }, 140);
+
                 flightCleanupT = setTimeout(() => {
-                    clone.remove(); lv.classList.add('hidden');
+                    clone.remove();
+                    lv.classList.add('hidden');
                     lv.style.transition = lv.style.opacity = lv.style.pointerEvents = '';
                     lc.style.transition = lc.style.opacity = lc.style.transform = '';
-                    ll.style.visibility = sh.style.transition = sh.style.opacity = bl.style.visibility = '';
+                    ll.style.visibility = '';
+                    sh.style.transition = sh.style.opacity = '';
+                    bl.style.visibility = '';
                     bl.classList.add('logo-land-pop');
-                    syncNavPill(true); syncBoxPill(true);
                     setTimeout(() => { bl.classList.remove('logo-land-pop'); am.classList.remove('dash-glide'); }, 360);
-                }, 490);
+                }, 530);
             });
         }
 
         function triggerLoginShake() {
             const lc = $('login-card'); if (!lc) return;
-            lc.classList.remove('login-shake'); void lc.offsetWidth; lc.classList.add('login-shake');
+            lc.classList.remove('login-shake');
+            void lc.offsetWidth;
+            lc.classList.add('login-shake');
             setTimeout(() => lc.classList.remove('login-shake'), 480);
         }
 
@@ -1059,19 +998,23 @@
             clearListeners();
 
             if (!user) {
-                pendingFlight = navPillReady = boxPillReady = false;
+                pendingFlight = false;
                 resetLoginUI();
                 $('app-shell').classList.add('hidden');
                 $('login-view').classList.remove('hidden');
                 rawDocs = []; leads = []; selectedIds.clear(); multiMode = false;
-                closePostCallBar(); closeAllModals(); lucide.createIcons();
+                closePostCallBar(); closeAllModals();
+                lucide.createIcons();
                 return;
             }
 
-            if (pendingFlight) { pendingFlight = false; playLogoFlight(); }
-            else {
-                resetLoginUI(); $('login-view').classList.add('hidden'); $('app-shell').classList.remove('hidden');
-                requestAnimationFrame(() => { syncNavPill(true); syncBoxPill(true); });
+            if (pendingFlight) {
+                pendingFlight = false;
+                playLogoFlight();
+            } else {
+                resetLoginUI();
+                $('login-view').classList.add('hidden');
+                $('app-shell').classList.remove('hidden');
             }
 
             unsubUser = db.collection('users').doc(user.uid).onSnapshot(doc => {
@@ -1117,12 +1060,14 @@
             e.preventDefault();
             if (document.activeElement) document.activeElement.blur();
             window.scrollTo(0, 0);
-            const btn = $('login-btn'); btn.disabled = true;
+            const btn = $('login-btn');
+            btn.disabled = true;
             btn.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.22-8.56" stroke-linecap="round"/></svg><span>Signing in...</span>`;
             pendingFlight = true;
             auth.signInWithEmailAndPassword($('login-email').value.trim(), $('login-password').value)
                 .catch(err => {
-                    pendingFlight = false; triggerLoginShake();
+                    pendingFlight = false;
+                    triggerLoginShake();
                     toast({ 'auth/invalid-credential':'Incorrect email or password.', 'auth/wrong-password':'Incorrect password.', 'auth/user-not-found':'Account not found.', 'auth/too-many-requests':'Too many attempts. Wait 1 min.', 'auth/network-request-failed':'Check internet connection.' }[err.code] || err.message, 'error');
                 })
                 .finally(() => { btn.disabled = false; btn.textContent = 'Sign In'; });
@@ -1212,15 +1157,14 @@
 
         function updateTabLabels() {
             const isB = activeTab === 'broker', c = cfg.clientLabel, b = cfg.brokerLabel, s = (isB ? b : c).replace(/s$/i,'');
-            $('tab-client').className = `relative z-[1] flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-300 ${!isB ? 'text-slate-900' : 'text-slate-600 hover:text-slate-900'}`;
-            $('tab-broker').className = `relative z-[1] flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors duration-300 ${isB ? 'text-indigo-950' : 'text-slate-600 hover:text-slate-900'}`;
+            $('tab-client').className = `flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${!isB ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+            $('tab-broker').className = `flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${isB ? 'bg-white text-indigo-950 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
             $('kpi-total-label').textContent = `Total ${isB ? b : c}`;
             $('kpi-total-unit').textContent = isB ? 'partners' : 'buyers';
             $('add-btn-label').textContent = `Add ${s}`;
             $('empty-add-label').textContent = `Add ${s}`;
             $('th-contact-col').textContent = `${s} Details`;
             $('bulk-switch-tag-label').textContent = isB ? `Move to ${c}` : `Tag as ${b.replace(/s$/i,'')}`;
-            requestAnimationFrame(() => syncNavPill(false));
         }
 
         function switchContactTab(t) { activeTab = t; selectedIds.clear(); multiMode = false; updateTabLabels(); renderLeads(); }
@@ -1261,7 +1205,7 @@
         function renderDateBoxes() {
             const all = tabLeads();
             const pill = (id, label, range, cnt, act, editable) =>
-                `<div class="inline-flex items-center rounded-xl border transition-colors duration-300 shrink-0 ${act ? 'box-pill-active' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                `<div class="inline-flex items-center rounded-xl border transition shrink-0 ${act ? 'box-pill-active shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
                     <button type="button" data-bx="${esc(id)}" onclick="selectBox(this.dataset.bx)" class="h-8 inline-flex items-center gap-1.5 pl-2.5 ${editable ? 'pr-1.5' : 'pr-2.5'} text-xs font-bold">
                         <span>${esc(label)}</span>${range && range !== label ? `<span class="text-[10px] opacity-70 font-medium">(${esc(range)})</span>` : ''}
                         <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${act ? 'box-cnt' : 'bg-slate-200/80 text-slate-700'}">${cnt}</span>
@@ -1269,7 +1213,6 @@
                 </div>`;
             $('date-box-bar').innerHTML = pill('ALL', 'All Dates', '', all.length, activeBoxId === 'ALL', false) +
                 cfg.dateBoxes.map(b => pill(b.id, b.name, `${fmtShort(b.start)} – ${fmtShort(b.end)}`, all.filter(l => inBox(l, b)).length, activeBoxId === b.id, true)).join('');
-            requestAnimationFrame(() => syncBoxPill(false));
         }
 
         function renderCounters() {
@@ -1277,7 +1220,6 @@
             const td = todayISO(0), list = scopedLeads();
             $('nav-client-count').textContent = leads.filter(l => l.contactType === 'client').length;
             $('nav-broker-count').textContent = leads.filter(l => l.contactType === 'broker').length;
-            requestAnimationFrame(() => syncNavPill(true));
             const due = list.filter(l => !isTerminal(l.status) && isISO(l.followupDate) && l.followupDate <= td).length;
             $('stat-total').textContent = list.length;
             $('stat-active').textContent = list.filter(l => !isTerminal(l.status) && !isVisit(l.status)).length;
@@ -1329,11 +1271,11 @@
             }
             $('leads-empty-state').classList.add('hidden');
 
-            $('leads-table-body').innerHTML = list.map((l, idx) => {
+            $('leads-table-body').innerHTML = list.map(l => {
                 const href = telHref(l.phone), chk = selectedIds.has(l.id) ? 'checked' : '', cs = getStatusColor(l.status), fu = fuBadge(l, false);
                 const pC = l.property && !cfg.propertyTypes.includes(l.property) ? [l.property, ...cfg.propertyTypes] : cfg.propertyTypes;
                 const sC = cfg.statuses.some(s => s.name.toLowerCase() === l.status.toLowerCase()) ? cfg.statuses : [{ name: l.status, color: isDeclined(l.status) ? 'rose' : 'slate' }, ...cfg.statuses];
-                return `<tr style="--d:${Math.min(idx,8)*24}ms" class="card-enter hover:bg-slate-50/90 transition ${chk ? 'bg-emerald-50/30' : ''} ${isDeclined(l.status) ? 'opacity-80' : ''}">
+                return `<tr class="hover:bg-slate-50/90 transition ${chk ? 'bg-emerald-50/30' : ''} ${isDeclined(l.status) ? 'opacity-80' : ''}">
                     <td class="py-4 pl-4 pr-2 align-top"><input type="checkbox" data-id="${esc(l.id)}" ${chk} onchange="toggleSel(this.dataset.id,this.checked)" class="w-4 h-4 rounded border-slate-300 text-emerald-600 cursor-pointer mt-1"></td>
                     <td class="py-4 px-3 align-top">
                         <div class="flex items-center gap-1.5 flex-wrap">
@@ -1365,52 +1307,46 @@
                 </tr>`;
             }).join('');
 
-            $('leads-mobile-list').innerHTML = list.map((l, idx) => {
+            $('leads-mobile-list').innerHTML = list.map(l => {
                 const href = telHref(l.phone), sel = selectedIds.has(l.id), cs = getStatusColor(l.status), fu = fuBadge(l, true);
                 const isDue = !isTerminal(l.status) && isISO(l.followupDate) && l.followupDate <= td;
                 const sC = cfg.statuses.some(s => s.name.toLowerCase() === l.status.toLowerCase()) ? cfg.statuses : [{ name: l.status, color: isDeclined(l.status) ? 'rose' : 'slate' }, ...cfg.statuses];
                 const bdr = sel ? 'border-2 border-emerald-500 ring-2 ring-emerald-500/20' : isDue ? 'border-amber-300/90 ring-1 ring-amber-200/60' : isDeclined(l.status) ? 'border-rose-200/90 opacity-90' : 'border-slate-200/90';
-                return `<div style="--d:${Math.min(idx,8)*24}ms" class="swipe-wrap card-enter">
-                    <div class="swipe-bg">
-                        <div class="swipe-act swipe-call bg-blue-600 rounded-l-2xl"><i data-lucide="phone" class="w-4 h-4"></i><span>Call</span></div>
-                        <div class="swipe-act swipe-wa bg-emerald-600 rounded-r-2xl ml-auto"><span>WA AI</span><i data-lucide="message-circle" class="w-4 h-4"></i></div>
-                    </div>
-                    <article data-id="${esc(l.id)}" onclick="onCardTap(this.dataset.id)" class="swipe-card bg-white rounded-2xl border ${bdr} border-l-4 ${cs.bar} shadow-sm p-3.5 space-y-3 ${multiMode ? 'cursor-pointer select-none' : ''}">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                                <label onclick="event.stopPropagation()" class="pt-0.5 shrink-0 cursor-pointer"><input type="checkbox" data-id="${esc(l.id)}" ${sel?'checked':''} onchange="toggleSel(this.dataset.id,this.checked)" class="w-5 h-5 rounded-md border-slate-300 text-emerald-600 cursor-pointer"></label>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        <h4 class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">${esc(l.name)}</h4>
-                                        ${l.contactType === 'broker' ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase">Broker</span>` : ''}
-                                        ${prioBadge(l.priority)}
-                                    </div>
-                                    <div class="mt-1 flex items-center gap-1.5 flex-wrap">
-                                        <button type="button" data-p="${esc(l.phone)}" onclick="event.stopPropagation();copyVal(this.dataset.p,'Copied '+this.dataset.p)" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-xs font-mono font-semibold text-slate-700"><span>${esc(l.phone||'N/A')}</span><i data-lucide="copy" class="w-3 h-3 text-slate-400"></i></button>
-                                        ${l.leadDate ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md"><i data-lucide="calendar-days" class="w-2.5 h-2.5"></i>${fmtShort(l.leadDate)}</span>` : ''}
-                                        ${l.source ? `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">${esc(l.source)}</span>` : ''}
-                                    </div>
+                return `<article data-id="${esc(l.id)}" onclick="onCardTap(this.dataset.id)" class="bg-white rounded-2xl border ${bdr} border-l-4 ${cs.bar} shadow-sm p-3.5 space-y-3 transition ${multiMode ? 'cursor-pointer select-none' : ''}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            <label onclick="event.stopPropagation()" class="pt-0.5 shrink-0 cursor-pointer"><input type="checkbox" data-id="${esc(l.id)}" ${sel?'checked':''} onchange="toggleSel(this.dataset.id,this.checked)" class="w-5 h-5 rounded-md border-slate-300 text-emerald-600 cursor-pointer"></label>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h4 class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">${esc(l.name)}</h4>
+                                    ${l.contactType === 'broker' ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase">Broker</span>` : ''}
+                                    ${prioBadge(l.priority)}
+                                </div>
+                                <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" data-p="${esc(l.phone)}" onclick="event.stopPropagation();copyVal(this.dataset.p,'Copied '+this.dataset.p)" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-xs font-mono font-semibold text-slate-700"><span>${esc(l.phone||'N/A')}</span><i data-lucide="copy" class="w-3 h-3 text-slate-400"></i></button>
+                                    ${l.leadDate ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md"><i data-lucide="calendar-days" class="w-2.5 h-2.5"></i>${fmtShort(l.leadDate)}</span>` : ''}
+                                    ${l.source ? `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">${esc(l.source)}</span>` : ''}
                                 </div>
                             </div>
-                            <select data-id="${esc(l.id)}" onclick="event.stopPropagation()" onchange="quickField(this.dataset.id,'status',this.value)" class="status-pill max-w-[136px] text-xs font-bold rounded-full px-2.5 py-1.5 border shrink-0 truncate ${cs.badge}">${sC.map(s => `<option value="${esc(s.name)}" ${l.status.toLowerCase()===s.name.toLowerCase()?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
                         </div>
-                        ${(l.property || l.budget || fu) ? `<div class="flex flex-wrap items-center gap-1.5">
-                            ${l.property ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg max-w-full truncate"><i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i><span class="truncate">${esc(l.property)}</span></span>` : ''}
-                            ${l.budget ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg"><i data-lucide="indian-rupee" class="w-3 h-3 text-emerald-600 shrink-0"></i><span>${esc(l.budget)}</span></span>` : ''}
-                            ${fu}
-                        </div>` : ''}
-                        <button type="button" data-id="${esc(l.id)}" onclick="event.stopPropagation();if(Date.now()>swipeLockUntil)openRemarkModal(this.dataset.id)" class="w-full text-left flex items-center justify-between gap-2.5 bg-slate-50/90 border border-slate-200/80 px-3 py-2.5 rounded-xl text-xs transition">
-                            <div class="min-w-0 flex-1"><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Remark</span><span class="block ${l.notes ? 'text-slate-800 font-medium line-clamp-2 break-words' : 'text-slate-400 italic'}">${esc(l.notes || 'Tap to add remark...')}</span></div>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm"><i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-emerald-600"></i><span>${l.remarkHistory.length}</span></span>
-                        </button>
-                        <div class="grid grid-cols-12 gap-2 pt-0.5" onclick="event.stopPropagation()">
-                            <a href="${href||'javascript:void(0)'}" data-id="${esc(l.id)}" onclick="${href ? 'if(Date.now()<swipeLockUntil)return false;onCall(this.dataset.id)' : 'toast(\'Invalid phone\',\'info\');return false;'}" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition"><i data-lucide="phone" class="w-3.5 h-3.5"></i><span>Call</span></a>
-                            <button type="button" data-id="${esc(l.id)}" onclick="if(Date.now()>swipeLockUntil)openWaModal(this.dataset.id)" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WA AI</span></button>
-                            <button type="button" data-id="${esc(l.id)}" onclick="if(Date.now()>swipeLockUntil)openLeadModal(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-slate-100 text-slate-700 active:scale-[0.98] transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
-                            <button type="button" data-id="${esc(l.id)}" onclick="if(Date.now()>swipeLockUntil)askDeleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:scale-[0.98] transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                        </div>
-                    </article>
-                </div>`;
+                        <select data-id="${esc(l.id)}" onclick="event.stopPropagation()" onchange="quickField(this.dataset.id,'status',this.value)" class="status-pill max-w-[136px] text-xs font-bold rounded-full px-2.5 py-1.5 border shrink-0 truncate ${cs.badge}">${sC.map(s => `<option value="${esc(s.name)}" ${l.status.toLowerCase()===s.name.toLowerCase()?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+                    </div>
+                    ${(l.property || l.budget || fu) ? `<div class="flex flex-wrap items-center gap-1.5">
+                        ${l.property ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg max-w-full truncate"><i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i><span class="truncate">${esc(l.property)}</span></span>` : ''}
+                        ${l.budget ? `<span class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg"><i data-lucide="indian-rupee" class="w-3 h-3 text-emerald-600 shrink-0"></i><span>${esc(l.budget)}</span></span>` : ''}
+                        ${fu}
+                    </div>` : ''}
+                    <button type="button" data-id="${esc(l.id)}" onclick="event.stopPropagation();openRemarkModal(this.dataset.id)" class="w-full text-left flex items-center justify-between gap-2.5 bg-slate-50/90 border border-slate-200/80 px-3 py-2.5 rounded-xl text-xs transition">
+                        <div class="min-w-0 flex-1"><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Remark</span><span class="block ${l.notes ? 'text-slate-800 font-medium line-clamp-2 break-words' : 'text-slate-400 italic'}">${esc(l.notes || 'Tap to add remark...')}</span></div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-700 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm"><i data-lucide="message-square-plus" class="w-3.5 h-3.5 text-emerald-600"></i><span>${l.remarkHistory.length}</span></span>
+                    </button>
+                    <div class="grid grid-cols-12 gap-2 pt-0.5" onclick="event.stopPropagation()">
+                        <a href="${href||'javascript:void(0)'}" data-id="${esc(l.id)}" onclick="${href ? 'onCall(this.dataset.id)' : 'toast(\'Invalid phone\',\'info\');return false;'}" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition"><i data-lucide="phone" class="w-3.5 h-3.5"></i><span>Call</span></a>
+                        <button type="button" data-id="${esc(l.id)}" onclick="openWaModal(this.dataset.id)" class="col-span-4 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-[0.98] transition"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>WA AI</span></button>
+                        <button type="button" data-id="${esc(l.id)}" onclick="openLeadModal(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-slate-100 text-slate-700 active:scale-[0.98] transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button type="button" data-id="${esc(l.id)}" onclick="askDeleteLead(this.dataset.id)" class="col-span-2 inline-flex items-center justify-center py-2.5 rounded-xl bg-rose-50 text-rose-600 active:scale-[0.98] transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </article>`;
             }).join('');
             lucide.createIcons();
         }
@@ -1419,10 +1355,13 @@
         function openBoxModal(id = null) {
             const b = id ? cfg.dateBoxes.find(x => x.id === id) : null;
             $('box-modal-title').textContent = b ? 'Edit Date Box' : 'Create Date Box';
-            $('box-id').value = b ? b.id : ''; $('box-name').value = b ? b.name : '';
-            $('box-start').value = b ? b.start : todayISO(0); $('box-end').value = b ? b.end : todayISO(10);
+            $('box-id').value = b ? b.id : '';
+            $('box-name').value = b ? b.name : '';
+            $('box-start').value = b ? b.start : todayISO(0);
+            $('box-end').value = b ? b.end : todayISO(10);
             $('box-del-btn').classList.toggle('hidden', !b);
-            openModal('box-modal'); setTimeout(() => $('box-name')?.focus(), 80);
+            openModal('box-modal');
+            setTimeout(() => $('box-name')?.focus(), 80);
         }
         async function saveBox(e) {
             e.preventDefault();
@@ -1430,8 +1369,14 @@
             if (!isISO(start) || !isISO(end)) return toast('Select valid start & end dates', 'error');
             if (start > end) return toast('From Date cannot be after To Date', 'error');
             const name = $('box-name').value.trim() || `${fmtShort(start)} – ${fmtShort(end)}`;
-            if (id) { const i = cfg.dateBoxes.findIndex(b => b.id === id); if (i !== -1) cfg.dateBoxes[i] = { id, name, start, end }; }
-            else { const nid = 'bx_' + Date.now().toString(36); cfg.dateBoxes.push({ id: nid, name, start, end }); activeBoxId = cfg.savedBoxFilter = nid; }
+            if (id) {
+                const i = cfg.dateBoxes.findIndex(b => b.id === id);
+                if (i !== -1) cfg.dateBoxes[i] = { id, name, start, end };
+            } else {
+                const nid = 'bx_' + Date.now().toString(36);
+                cfg.dateBoxes.push({ id: nid, name, start, end });
+                activeBoxId = cfg.savedBoxFilter = nid;
+            }
             closeModal('box-modal'); await saveCloudCfg(); renderLeads(); toast(id ? 'Box updated' : `Box "${name}" created`);
         }
         async function deleteBox(id) {
@@ -1444,7 +1389,7 @@
 
         // Selection & Bulk Actions
         const toggleSel = (id, on) => { on ? selectedIds.add(id) : selectedIds.delete(id); renderLeads(); };
-        const onCardTap = id => { if (!multiMode || Date.now() < swipeLockUntil) return; selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id); renderLeads(); };
+        const onCardTap = id => { if (!multiMode) return; selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id); renderLeads(); };
         const toggleMobileMultiSelect = () => { multiMode = !multiMode; renderLeads(); };
         const toggleSelectAll = on => { getFiltered().forEach(l => on ? selectedIds.add(l.id) : selectedIds.delete(l.id)); renderLeads(); };
         const toggleMobileSelectAll = () => { const v = getFiltered(); toggleSelectAll(!(v.length && v.every(l => selectedIds.has(l.id)))); };
@@ -1535,7 +1480,8 @@
                 syncModalLabels(activeTab);
                 $('lead-followup').value = autoFollowup(cfg.statuses[0]?.name || 'New', '');
             }
-            openModal('lead-modal'); setTimeout(() => $('lead-name')?.focus(), 60);
+            openModal('lead-modal');
+            setTimeout(() => $('lead-name')?.focus(), 60);
         }
 
         async function saveLead(e) {
@@ -1810,10 +1756,10 @@
                 'broker-req': [`Hi ${fn}, ${ow} from ${co}. Working on a genuine buyer requirement${p?' for '+p+b:''} — please share direct options if available.`, `Hello ${fn}, ${ow} here from ${co}. Have a ready client${p?' looking for '+p+b:''}. Let's close together if you have a matching unit.`, `Hi ${fn}, ${ow} from ${co}. Let's connect for 2 mins to discuss an active requirement${p?' ('+p+')':''}.`],
                 'site-visit': [`Hi ${fn}, ${ow} from ${co}. Would love to arrange a site visit${p?' for '+p:''} — which day and time suits best?`, `Hello ${fn}, ${ow} here from ${co}. Shall we plan a quick visit${p?' to see '+p:''} this week?`, `Hi ${fn}, ${ow} from ${co}. Seeing the property in person gives great clarity${p?' ('+p+')':''}. Tomorrow or weekend?`],
                 'brochure': [`Hi ${fn}, ${ow} from ${co}. Sharing the brochure and details for ${prE} — let me know your thoughts.`, `Hello ${fn}, ${ow} here from ${co}. Sending over layout and pricing for ${prE}. Reach out with any questions.`, `Hi ${fn}, ${ow} from ${co}. As discussed, here are the complete details for ${prE}.`],
-                'offer': [`Hi ${fn}, ${ow} from ${co}. Competitive pricing window available${p?' on '+p:''} right now — quick call?`, `Hello ${fn}, ${ow} here from ${co}. Keeping your budget${b} in mind, we can work out a strong deal${p?' for '+p:''}.`, `Hi ${fn}, ${ow} from ${co}. Great value offer available${p?' on '+p:''} with flexible payment terms.`],
-                'missed': [`Hi ${fn}, ${ow} from ${co}. Tried calling you just now${p?' regarding '+p:''}. Let me know a good time to connect.`, `Hello ${fn}, ${ow} here from ${co}. Missed connecting on call — drop a text whenever free.`, `Hi ${fn}, ${ow} from ${co}. Couldn't get through earlier — what time works best for a quick chat?`],
-                'closing': [`Hi ${fn}, ${ow} from ${co}. Let's have a quick call today to finalize next steps${p?' for '+p:''}.`, `Hello ${fn}, ${ow} here from ${co}. Everything is ready for a smooth booking${p?' for '+p:''}. When can we connect?`, `Hi ${fn}, ${ow} from ${co}. Ready to move forward with ${prE} whenever you are.`],
-                'custom': [`Hi ${fn}, ${ow} from ${co}${p?' regarding '+p+b:''}. ${raw} — let me know what works best.`, `Hello ${fn}, ${ow} here from ${co}${p?' ('+p+b+')':''}. ${raw}. Looking forward to your reply.`, `Hi ${fn}, ${ow} from ${co}. ${raw}${p?' regarding '+p:''}. Please share your thoughts when free.`]
+                'offer': [`Hi ${fn}, ${ow} from ${co}. Competitive pricing window available${p?' on '+p:''} right now — quick call?`, `Hello ${fn}, ${ow} from ${co}. Keeping your budget${b} in mind, we can work out a strong deal${p?' for '+p:''}.`, `Hi ${fn}, ${ow} from ${co}. Great value offer available${p?' on '+p:''} with flexible payment terms.`],
+                'missed': [`Hi ${fn}, ${ow} from ${co}. Tried calling you just now${p?' regarding '+p:''}. Let me know a good time to connect.`, `Hello ${fn}, ${ow} from ${co}. Missed connecting on call — drop a text whenever free.`, `Hi ${fn}, ${ow} from ${co}. Couldn't get through earlier — what time works best for a quick chat?`],
+                'closing': [`Hi ${fn}, ${ow} from ${co}. Let's have a quick call today to finalize next steps${p?' for '+p:''}.`, `Hello ${fn}, ${ow} from ${co}. Everything is ready for a smooth booking${p?' for '+p:''}. When can we connect?`, `Hi ${fn}, ${ow} from ${co}. Ready to move forward with ${prE} whenever you are.`],
+                'custom': [`Hi ${fn}, ${ow} from ${co}${p?' regarding '+p+b:''}. ${raw} — let me know what works best.`, `Hello ${fn}, ${ow} from ${co}${p?' ('+p+b+')':''}. ${raw}. Looking forward to your reply.`, `Hi ${fn}, ${ow} from ${co}. ${raw}${p?' regarding '+p:''}. Please share your thoughts when free.`]
             };
             const pool = T[k] || T['follow-up'];
             $('wa-ai-output').value = pool[waVar % pool.length];
